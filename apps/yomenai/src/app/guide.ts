@@ -4,7 +4,7 @@
 // 주소창도 뒤로가기도 없어 갇히므로, 안내서 자신이 「앱으로 돌아가기」 를 들고 있다
 // (public/guide.html 의 `.backbar`). 둘은 같이 움직여야 한다.
 //
-// BASE_URL 로 붙인다 — dev 는 '/', 배포는 '/yomenai/' 라 문자열을 박으면 한쪽이 깨진다.
+// BASE_URL 로 붙인다 — dev 는 '/', 배포는 '/dokugakusha/yomenai/' 라 문자열을 박으면 한쪽이 깨진다.
 export function openGuide(): void {
   window.open(`${import.meta.env.BASE_URL}guide.html`, '_blank', 'noopener')
 }

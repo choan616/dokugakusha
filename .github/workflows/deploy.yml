@@ -39,10 +39,12 @@ jobs:
       - run: npm run build -w apps/yomenai
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
+      # 사이트 하나에 앱마다 하위 폴더 — choan616.github.io/dokugakusha/<앱>/ (vite base 와 맞춘다)
+      - run: mkdir -p _site && cp -r apps/yomenai/dist _site/yomenai
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/yomenai/dist
+          path: _site
 
   deploy:
     needs: build

@@ -3,14 +3,14 @@ import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
-// GitHub Pages 는 choan616/yomenai 프로젝트 페이지라 choan616.github.io/yomenai/ 서브패스로
-// 뜬다. `npm run dev` 는 base 영향 없이 '/' 그대로 두고, build·preview 에서만 서브패스를 쓴다.
+// GitHub Pages 는 choan616/dokugakusha 모노레포의 프로젝트 페이지라 앱마다 choan616.github.io/dokugakusha/<앱>/
+// 서브패스로 뜬다(2026-12-06 저장소 이름 변경, 산출물 배치는 deploy.yml). `npm run dev` 는 base 영향 없이 '/' 그대로 두고, build·preview 에서만 서브패스를 쓴다.
 //
 // 서비스 워커: mmtm(choan616.github.io 루트)의 SW 가 스코프 '/' 로 오리진 전체를 가로채
-// /yomenai/ 진입 시 mmtm 셸이 뜨는 일이 있었다. yomenai 가 '/yomenai/' 스코프 SW 를
+// /yomenai/ 진입 시 mmtm 셸이 뜨는 일이 있었다. yomenai 가 자기 서브패스 스코프 SW 를
 // 직접 등록하면 그 경로에선 더 좁은 등록이 이긴다. 겸사겸사 오프라인(로컬 우선 PWA, PLAN §2).
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/yomenai/' : '/',
+  base: command === 'build' || isPreview ? '/dokugakusha/yomenai/' : '/',
   plugins: [
     react(),
     VitePWA({
@@ -30,8 +30,8 @@ export default defineConfig(({ command, isPreview }) => ({
         short_name: 'yomenai',
         description: '일본어 한자 읽기를 진단하고 교정하는 앱',
         lang: 'ko',
-        start_url: '/yomenai/',
-        scope: '/yomenai/',
+        start_url: '/dokugakusha/yomenai/',
+        scope: '/dokugakusha/yomenai/',
         display: 'standalone',
         background_color: '#141210',
         theme_color: '#141210',
