@@ -19,7 +19,7 @@ import { spawn } from 'node:child_process'
 const HOME = 'src/app/Home.tsx'
 const MARK = '일본어 한자, 당황하지 말자!'
 const PORT = 4173
-const URL = `http://localhost:${PORT}/yomenai/`
+const URL = `http://localhost:${PORT}/dokugakusha/yomenai/`
 
 const orig = readFileSync(HOME, 'utf8')
 if (!orig.includes(MARK)) {
