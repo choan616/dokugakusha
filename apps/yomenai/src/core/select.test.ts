@@ -105,16 +105,45 @@ describe('selectSession — 구성 규칙', () => {
       .toEqual([])
   })
 
-  it('기한 초과가 큰 카드를 먼저 낸다', () => {
+  it('기억 확률이 높은 카드를 먼저 낸다 — 초과가 더 커도 (B2, 2026-12-06)', () => {
     const state = emptyState()
-    put(state, 'a', 'reading', { ...newCard(T0), due: new Date(T0 - DAY) })
-    put(state, 'b', 'reading', { ...newCard(T0), due: new Date(T0 - 5 * DAY) })
+    const reviewed = (stability: number, dueDaysAgo: number): Card => ({
+      ...newCard(T0 - 20 * DAY), state: State.Review, stability,
+      last_review: new Date(T0 - 10 * DAY), due: new Date(T0 - dueDaysAgo * DAY),
+    })
+    put(state, 'shaky', 'reading', reviewed(2, 1))
+    put(state, 'solid', 'reading', reviewed(30, 5))
     const picked = selectSession(
-      [candidate('a', 1, 'correction'), candidate('b', 1, 'correction')],
+      [candidate('shaky', 1, 'correction'), candidate('solid', 1, 'correction')],
       state,
-      { now: T0, limit: 2 },
+      { now: T0, limit: 1 },
     )
-    expect(picked.map((p) => p.idiomId)).toEqual(['b', 'a'])
+    expect(picked.map((p) => p.idiomId)).toEqual(['solid'])
+  })
+
+  it('적체가 있어도 신규 최소 몫(1/5)이 나온다 (B1\', 2026-12-06)', () => {
+    const state = emptyState()
+    const cands: SessionCandidate[] = []
+    for (let i = 0; i < 30; i++) {
+      put(state, `o${i}`, 'reading', { ...newCard(T0 - 10 * DAY), due: new Date(T0 - DAY) })
+      cands.push(candidate(`o${i}`, 1, 'correction'), candidate(`n${i}`, 1, 'correction'))
+    }
+    const picked = selectSession(cands, state, { now: T0, limit: 28, questionLimit: 20 })
+    expect(picked).toHaveLength(28)
+    expect(picked.filter((p) => !p.due)).toHaveLength(4)
+  })
+
+  it('신규가 모자라면 남은 몫은 복습이 채운다', () => {
+    const state = emptyState()
+    const cands: SessionCandidate[] = []
+    for (let i = 0; i < 30; i++) {
+      put(state, `o${i}`, 'reading', { ...newCard(T0 - 10 * DAY), due: new Date(T0 - DAY) })
+      cands.push(candidate(`o${i}`, 1, 'correction'))
+    }
+    cands.push(candidate('n', 1, 'correction'))
+    const picked = selectSession(cands, state, { now: T0, limit: 20 })
+    expect(picked).toHaveLength(20)
+    expect(picked.filter((p) => !p.due).map((p) => p.idiomId)).toEqual(['n'])
   })
 
   it('신규는 낮은 밴드부터, 같은 밴드면 미숙 음독을 품은 쪽부터', () => {
@@ -234,7 +263,8 @@ describe('selectSession — 구성 규칙', () => {
     it('seed 없이는 자리 순서가 곧 rank 다 — 0 이 가장 먼저 뽑힌 카드', () => {
       const { state, cands } = setup()
       const picked = selectSession(cands, state, { now: T0, limit: 4 })
-      expect(picked.map((p) => p.idiomId)).toEqual(['o3', 'o2', 'o1', 'n1'])
+      // 신규 몫(4 × 1/5 → 1장)이 먼저, 기한 지난 셋은 기억 확률이 같아(복습 전) 초과가 작은 순
+      expect(picked.map((p) => p.idiomId)).toEqual(['n1', 'o1', 'o2', 'o3'])
       expect(picked.map((p) => p.rank)).toEqual([0, 1, 2, 3])
     })
 
@@ -244,7 +274,7 @@ describe('selectSession — 구성 규칙', () => {
       for (const seed of [1, 2, 3, 4, 5]) {
         for (const p of selectSession(cands, state, { now: T0, limit: 4, seed })) byRank.set(p.idiomId, p.rank)
       }
-      expect(Object.fromEntries(byRank)).toEqual({ o3: 0, o2: 1, o1: 2, n1: 3 })
+      expect(Object.fromEntries(byRank)).toEqual({ n1: 0, o1: 1, o2: 2, o3: 3 })
     })
 
     it('limit 이 하나 적으면 rank 가 가장 큰 카드가 빠진다', () => {
@@ -296,7 +326,21 @@ describe('selectSession — 구성 규칙', () => {
   })
 })
 
-describe('담아 둔 표현 — 신규 도입 우선권 (2026-09-21)', () => {
+describe('담아 둔 표현 — 하루 묵혀 코스 신규에 섞는다 (B1·B1\'\', 2026-12-06)', () => {
+  /** 담은 시각과 함께 담는다 */
+  const star = (state: ReplayState, id: string, at = T0 - 2 * DAY) => {
+    state.starred.add(id)
+    state.wordlist.set(id, { list: '기본', at })
+  }
+  const backlog = (state: ReplayState, n: number): SessionCandidate[] => {
+    const cands: SessionCandidate[] = []
+    for (let i = 0; i < n; i++) {
+      put(state, `o${i}`, 'reading', { ...newCard(T0 - 10 * DAY), due: new Date(T0 - DAY) })
+      cands.push(candidate(`o${i}`, 1, 'correction'))
+    }
+    return cands
+  }
+
   it('밴드 0 은 그냥은 안 나오지만 담으면 나온다', () => {
     const state = emptyState()
     const cands = [candidate('b0', 0, 'correction'), candidate('b1', 1, 'correction')]
@@ -304,44 +348,46 @@ describe('담아 둔 표현 — 신규 도입 우선권 (2026-09-21)', () => {
     const before = selectSession(cands, state, { now: T0, limit: 10 })
     expect(before.map((c) => c.idiomId)).toEqual(['b1'])
 
-    state.starred.add('b0')
+    star(state, 'b0')
     const after = selectSession(cands, state, { now: T0, limit: 10 })
     expect(after.map((c) => c.idiomId)).toContain('b0')
   })
 
-  it('기한이 지난 카드보다 먼저 나온다', () => {
+  it('담은 지 하루가 안 된 말은 안 나온다 — 밴드 안이어도', () => {
     const state = emptyState()
-    const overdue = { ...newCard(T0), due: new Date(T0 - 30 * DAY) }
-    put(state, 'old', 'reading', overdue)
-    state.starred.add('new')
-
-    const picked = selectSession(
-      [candidate('old', 1, 'correction'), candidate('new', 1, 'correction')],
-      state,
-      { now: T0, limit: 10 },
-    )
-    expect(picked[0].idiomId).toBe('new')
-    expect(picked.map((c) => c.idiomId)).toContain('old')
+    star(state, 'fresh', T0 - 6 * 3_600_000)
+    expect(selectSession([candidate('fresh', 1, 'correction')], state, { now: T0, limit: 10 })).toEqual([])
+    expect(selectSession([candidate('fresh', 1, 'correction')], state, { now: T0 + DAY, limit: 10 }))
+      .toHaveLength(1)
   })
 
-  it('세션 정원의 1/3 까지만 — 나머지는 다음 세션으로 넘어간다', () => {
+  it('적체가 있어도 하루 지난 담은 말 한 장은 신규 몫에 나온다 — 소개 순서가 코스보다 늦어도', () => {
     const state = emptyState()
-    const cands: SessionCandidate[] = []
+    const cands = backlog(state, 30)
+    for (let i = 0; i < 10; i++) cands.push(candidate(`c${i}`, 1, 'correction'))
+    cands.push(candidate('mine', 3, 'correction'))
+    star(state, 'mine')
+    const picked = selectSession(cands, state, { now: T0, limit: 20 })
+    expect(picked.filter((p) => !p.due)).toHaveLength(4)
+    expect(picked.map((p) => p.idiomId)).toContain('mine')
+  })
+
+  it('담은 말도 신규 몫 밖에서는 기한 지난 카드보다 먼저가 아니다', () => {
+    const state = emptyState()
+    const cands = backlog(state, 30)
     for (let i = 0; i < 9; i++) {
-      const id = `s${i}`
-      cands.push(candidate(id, 1, 'correction'))
-      state.starred.add(id)
+      cands.push(candidate(`s${i}`, 1, 'correction'))
+      star(state, `s${i}`)
     }
-    const picked = selectSession(cands, state, { now: T0, limit: 9 })
-    // 9 장 중 담은 것은 3 장까지. 나머지 6 장은 평범한 신규 도입으로 채워진다
-    expect(picked).toHaveLength(9)
-    expect(picked.slice(0, 3).every((c) => state.starred.has(c.idiomId))).toBe(true)
+    const picked = selectSession(cands, state, { now: T0, limit: 10 })
+    // 신규 몫 10 × 1/5 = 2 장. 나머지 8 장은 기한 지난 카드
+    expect(picked.filter((p) => p.idiomId.startsWith('s'))).toHaveLength(2)
   })
 
   it('이미 카드가 있으면 별은 아무 일도 안 한다 — 기한이 안 지났으면 안 나온다', () => {
     const state = emptyState()
     put(state, 'known', 'reading', { ...newCard(T0), due: new Date(T0 + 30 * DAY) })
-    state.starred.add('known')
+    star(state, 'known')
 
     const picked = selectSession([candidate('known', 1, 'correction')], state, {
       now: T0,
@@ -350,26 +396,26 @@ describe('담아 둔 표현 — 신규 도입 우선권 (2026-09-21)', () => {
     expect(picked).toHaveLength(0)
   })
 
-  it('상한을 넘은 것도 밴드 안이면 평범한 신규로 나온다 — 담았다고 기회가 줄지 않는다', () => {
+  it('담아도 나올 기회가 줄지 않는다', () => {
     const state = emptyState()
     const cands: SessionCandidate[] = []
     for (let i = 0; i < 5; i++) cands.push(candidate(`s${i}`, 1, 'correction'))
     const plain = selectSession(cands, state, { now: T0, limit: 5 }).length
 
-    for (const c of cands) state.starred.add(c.idiomId)
+    for (const c of cands) star(state, c.idiomId)
     expect(selectSession(cands, state, { now: T0, limit: 5 })).toHaveLength(plain)
   })
 
-  it('섞어도 담은 것이 앞에 남는다 — 뒤로 밀리면 planIntros 의 자르기에 잘린다', () => {
+  it('섞어도 신규 몫이 앞에 남는다 — 뒤로 밀리면 planIntros 의 자르기에 잘린다', () => {
     const state = emptyState()
-    const cands: SessionCandidate[] = []
-    for (let i = 0; i < 12; i++) cands.push(candidate(`x${i}`, 1, 'correction'))
-    state.starred.add('x11')
+    const cands = backlog(state, 12)
+    cands.push(candidate('mine', 1, 'correction'))
+    star(state, 'mine')
 
-    // 시드를 바꿔 가며 섞어도 담은 것은 늘 첫 장이다
+    // 12 × 1/5 → 신규 몫 2 장. 시드를 바꿔 가며 섞어도 담은 것은 앞 두 자리 안이다
     for (const seed of [1, 2, 3, 99, 12345]) {
       const picked = selectSession(cands, state, { now: T0, limit: 12, seed })
-      expect(picked[0].idiomId, `seed ${seed}`).toBe('x11')
+      expect(picked.slice(0, 2).map((p) => p.idiomId), `seed ${seed}`).toContain('mine')
     }
   })
 

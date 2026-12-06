@@ -2,8 +2,10 @@
 //
 // 퀴즈는 「세션에 단독 신규 카드가 있고, 지나온 숙어에서 같은 읽기 다른 표기 문항이 둘 나올 때」만 선다.
 // 기록이 없는 새 기기에서는 신규가 읽기·뜻 한 쌍이라 거의 안 서므로, 동형동의(교정 모드 → 읽기 한 장)이면서
-// 보기를 셋 이상 낼 수 있는 표현 여섯을 담아(`star`) 앞자리에 세운다. 담은 것은 신규 도입에서 면제되고
-// 앞자리를 지킨다(`select.ts`). 사전이 다시 빌드돼 이 여섯이 조건을 잃으면 이 파일이 먼저 깨진다.
+// 보기를 셋 이상 낼 수 있는 표현 여섯을 한 시간 전에 맞힌 것으로 심어 「예전에 푼 표현」(`learned`) 재료로 쓴다.
+// 담기(`star`)도 같이 심는다 — 이미 담긴 보기가 ★ 로 시작하는지 보는 테스트가 있다. 2026-12-06 까지는 담은 것이
+// 세션 앞자리를 지켜 그 자리가 재료였는데, 이제 담은 말은 신규 몫 한 장만 보장된다(`select.ts`).
+// 사전이 다시 빌드돼 이 여섯이 조건을 잃으면 이 파일이 먼저 깨진다.
 import { expect, test, type Page } from '@playwright/test'
 
 test.setTimeout(180_000)
@@ -42,20 +44,30 @@ async function putEvents(page: Page, events: Record<string, unknown>[]): Promise
 }
 
 const star = (id: string, i: number) => ({
-  id: `quiz-star-${i}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 1000 + i,
+  id: `quiz-star-${i}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 2 * 86_400_000 + i,
   idiomId: id, cardType: 'reading', mistakeType: null, deletedAt: null, type: 'star', on: true,
 })
+
+/** 한 시간 전에 맞힌 읽기 — 기한 전이라 세션에는 안 나오고 퀴즈 재료(`learned`)가 된다 */
+function learnedRows(ids: string[]) {
+  return ids.map((idiomId, i) => ({
+    id: `quiz-learned-${i}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 3_600_000 - i,
+    idiomId, cardType: 'reading', mistakeType: null, deletedAt: null,
+    type: 'review', grade: 3, answer: 'x', expected: 'x', correct: true, elapsedMs: 1000,
+  }))
+}
 
 /** 담은 여섯을 심고 보통 세션을 연다 */
 async function startNormal(page: Page): Promise<void> {
   await ready(page)
-  await putEvents(page, QUIZ_IDS.map(star))
+  await putEvents(page, [...QUIZ_IDS.map(star), ...learnedRows(QUIZ_IDS)])
   await page.reload()
   await page.getByRole('button', { name: '세션 시작', exact: true }).click()
   await expect(page.locator('.study-bar')).toBeVisible({ timeout: 15_000 })
 }
 
-/** 채점 이벤트(`review`) 수 — 퀴즈가 기록을 남기면 여기서 늘어난다. 지연 검수 응답 등은 세지 않는다 */
+/** 이 세션에서 쌓인 채점 이벤트(`review`) 수 — 퀴즈가 기록을 남기면 여기서 늘어난다. 지연 검수 응답 등은 세지 않는다.
+    심은 기록(`deviceId: 'e2e'`)은 뺀다 */
 async function reviewCount(page: Page): Promise<number> {
   return page.evaluate(
     () =>
@@ -64,7 +76,11 @@ async function reviewCount(page: Page): Promise<number> {
         req.onsuccess = () => {
           const all = req.result.transaction('events', 'readonly').objectStore('events').getAll()
           all.onsuccess = () =>
-            res((all.result as { type: string }[]).filter((e) => e.type === 'review').length)
+            res(
+              (all.result as { type: string; deviceId: string }[]).filter(
+                (e) => e.type === 'review' && e.deviceId !== 'e2e',
+              ).length,
+            )
           all.onerror = () => res(-1)
         }
         req.onerror = () => res(-1)

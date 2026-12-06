@@ -1,7 +1,7 @@
 // 세션 종료 요약 — 리포트의 축소판과 "오늘의 발견" 한 줄.
 // 진단 리포트가 이 앱의 얼굴이라면 매 세션 끝에 그 얼굴을 봐야 한다 (PLAN §7)
 import type { OnyomiPair } from '../dict/load.ts'
-import { correctedSummary, type CorrectedSummary } from './corrected.ts'
+import { bookReadable, correctedSummary, readableIds, type BookReadable, type CorrectedSummary } from './corrected.ts'
 import { replay } from './replay.ts'
 import { compareEvents, type LearningEvent, type MistakeType, type ReviewEvent } from './types.ts'
 
@@ -36,6 +36,8 @@ export interface SessionSummary {
   trend: number[]
   /** 「바로잡은 표현」 누적 수와 이번 세션에 늘어난 수 */
   corrected: CorrectedSummary
+  /** 이번 세션에 「읽게 된 말」이 늘어난 단어장 묶음 (B3) */
+  books: BookReadable[]
   finding: Finding | null
 }
 
@@ -90,6 +92,9 @@ export function buildSessionSummary(input: SummaryInput): SessionSummary {
     topMistake,
     trend,
     corrected: correctedSummary(input.prior, all),
+    books: bookReadable(replay(all).wordlist, readableIds(all), readableIds(input.prior)).filter(
+      (b) => b.gained > 0,
+    ),
     finding: pickFinding({ input, reviews, total, correct, topMistake, trend, newPairs }),
   }
 }

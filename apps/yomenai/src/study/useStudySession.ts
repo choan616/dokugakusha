@@ -361,7 +361,7 @@ export function useStudySession({
                 buildSession(loaded, events, {
                   now,
                   limit: buildLimit,
-                  // 담은 것 상한은 **여유분을 뺀 실제 문제 수**로 센다 (2026-09-21)
+                  // 신규 최소 몫은 **여유분을 뺀 실제 문제 수**로 센다 (2026-09-21 담은 것 상한 → 2026-12-06)
                   questionLimit: limit,
                   ratio,
                   // 훈독 몫. 풀에 섞는 것으로는 이 비율이 안 나온다 (select.ts 의 kunShare 주석)

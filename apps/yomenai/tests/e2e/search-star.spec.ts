@@ -60,7 +60,8 @@ test('담은 표현이 다음 세션에 나온다 — 밴드 0 이라 담지 않
   await openWordlist(page)
   await expect(page.locator('.r-main').filter({ hasText: WORD })).toBeVisible()
 
-  // 세션을 돌며 실제로 만나는지 본다
+  // 세션을 돌며 실제로 만나는지 본다. 담은 말은 하루가 지나야 나온다 (select.ts `STAR_REST_MS`, 2026-12-06)
+  await page.clock.setFixedTime(Date.now() + 2 * 86_400_000)
   await page.getByRole('button', { name: '홈', exact: true }).click()
   await page.getByRole('button', { name: '세션 시작' }).click()
 
