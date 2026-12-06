@@ -1,73 +1,36 @@
-﻿# CLAUDE.md — yomenai 프로젝트 규칙
+# CLAUDE.md — 저장소 공통 규칙
 
-전역 CLAUDE.md 규칙을 그대로 따르고, 아래를 추가로 적용한다.
+전역 CLAUDE.md 규칙을 그대로 따른다. 이 파일은 저장소 전체에 걸리는 규칙만 담는다.
+앱별 규칙·결정·체크리스트는 각 앱 디렉터리에 있다.
 
-## 작업 시작 전
+## 구조
 
-`checklist.md`(열린 항목만), `decisions.md`(지금 유효한 결정과 기각한 대안), 필요하면 `PLAN.md` 를 읽는다.
-**`context-notes.md` 와 `docs/archive/` 는 통째로 읽지 않는다** — 보관본이 수백 KB 라 읽는 비용이 크다.
-만질 영역의 키워드로 찾는다: `grep -n "키워드" decisions.md docs/archive/rejected-index.md`
-(줄 번호가 가리키는 보관본의 그 절만 읽는다).
-**이미 기각된 대안을 다시 제안하지 않는다.** 제안·변경 전에 위 grep 으로 확인한다.
+npm workspaces 모노레포다 (`workspaces: ["apps/*", "packages/*"]`).
 
-## 결정을 적는 법
+- `apps/yomenai/` — 일본어 한자 읽기 학습 PWA. 규칙은 `apps/yomenai/CLAUDE.md`,
+  열린 일은 `apps/yomenai/checklist.md`, 결정은 `apps/yomenai/decisions.md`.
+- `packages/` — 아직 없다. 두 앱 이상이 같은 코드를 쓰게 될 때 만든다.
 
-- 새 결정은 `decisions.md` 의 해당 절에 한두 줄로 적는다 — 상태(`[유효]` / `[폐기 → 대체]`), 기각한 대안, 출처.
-  **결정이 바뀌는 커밋에는 `decisions.md` 수정이 들어간다.** 폐기해도 줄은 지우지 않는다(다시 제안하는 것을 막는 기록이다).
-- `context-notes.md` 에는 필요한 근거만 6줄 이내(결정·기각·검증)로 적는다.
-- 코드가 하는 일은 코드 주석에, 변경 내역은 커밋 메시지에, 열린 일은 `checklist.md` 에(끝나면 지운다). 같은 말을 세 곳에 적지 않는다.
-- 결정을 어기면 막히는 단위·e2e 테스트를 가능한 한 함께 둔다 — 세션 기억에 기대지 않는 가장 확실한 장치다.
+한 앱 안의 작업은 그 앱의 `CLAUDE.md` 를 먼저 읽는다. 앱 안 경로(`src/`, `tools/`, `data/`
+등)는 모두 그 앱 디렉터리 기준이다.
 
-## 스키마 불변 조건
+## 의존성·락파일
 
-IndexedDB는 primary key 변경이 불가능하다. 아래는 v1부터 반드시 포함한다.
-
-- 모든 사용자 데이터 테이블의 복합 PK에 `userId` 포함 (값은 당분간 고정)
-- `deletedAt` 소프트 삭제 필드
-- 학습 기록은 **append-only 이벤트 로그**. 상태를 덮어쓰지 않는다
-- 이벤트에 `cardType` (`reading` | `meaning`)
-- 이벤트에 오답 유형 필드 (`ONYOMI_CHOICE` | `RENDAKU` | `SOKUON` | `CHOON` |
-  `MIXED_READING` | `KO_INTERFERENCE` | `OKURIGANA` | `null`).
-  `OKURIGANA` 는 동사·형용사형(오쿠리가나 포함) 확장 대비 예약 슬롯이며 분류기는 아직 안 낸다
-- 뜻 필드에 `source` (`stdict` | `jmdict` | `llm` | `manual`) + `verified` (boolean)
-
-스키마 변경이 필요하다고 판단되면 **먼저 사용자에게 알린다.** 조용히 마이그레이션을
-추가하지 않는다.
-
-## 사전 DB와 사용자 DB 분리
-
-- **사전 DB** — 읽기 전용, 재생성 가능한 빌드 산출물. 정적 자산으로 배포. IndexedDB에
-  넣지 않는다
-- **사용자 DB** — IndexedDB. 유일한 원본. 백업 대상
-
-이 경계를 넘는 코드를 쓰지 않는다. 사전 데이터를 사용자 DB에 복사하면 백업 용량이
-수십 MB가 되고 사전 갱신마다 마이그레이션이 발생한다.
-
-## 일본어 렌더링
-
-- 일본어 텍스트를 출력하는 모든 요소에 `lang="ja"`를 명시한다
-- 일본어 폰트 스택에 한국어 폰트나 일반 `serif`/`sans-serif` 폴백만 남기지 않는다.
-  한중일 한자는 코드포인트가 통합돼 있어 **한국 자형으로 렌더링되면 사용자가 잘못된
-  글자 모양을 학습한다**
-- 통합 CJK OTC 폰트를 도입하지 않는다 (`context-notes.md` 참조)
-
-## 데이터 출처 기록
-
-외부 사전 데이터를 가공해 저장할 때 출처를 필드 단위로 남긴다.
-CC BY-SA 라이선스 대응과 나중의 출처 교체를 위한 장치다.
+- 락파일(`package-lock.json`)과 `node_modules/` 는 **루트에 하나**만 둔다. 앱 디렉터리에서
+  `npm install` 하지 않는다.
+- `npm install` 은 사용자 확인 후 실행한다.
 
 ## 명령 실행
 
-- `npm install`은 사용자 확인 후 실행한다
-- `data/raw/`의 사전 원본 파일은 커밋하지 않는다
-- stdict API 키는 `.env`에만 둔다. 코드·로그·커밋 메시지에 값을 출력하지 않는다
+앱 명령은 앱 디렉터리에서 돌리거나 루트에서 `-w apps/<앱>` 으로 돌린다.
 
-## 완료 기준
+```
+npm test -w apps/yomenai
+npm run build -w apps/yomenai
+npm run e2e -w apps/yomenai
+```
 
-`checklist.md`의 각 항목에 붙은 **검증 기준을 실제로 실행해서 통과한 뒤** 체크한다.
-"구현했다"는 완료가 아니다. 검증 실행 결과를 보고에 포함한다.
+## 배포
 
-## 성능 제약
-
-카드 전환은 150ms 이하로 유지한다. 하루 수백 회 반복되는 루프라 애니메이션 지연이
-누적되면 학습을 방해한다. 느린 모션은 셸과 리포트 화면에만 쓴다.
+`.github/workflows/deploy.yml` 이 `main` 푸시마다 `apps/yomenai` 를 빌드해 GitHub Pages 에
+올린다. `main` 에 직접 푸시하지 않는다 — 새 브랜치에서 작업하고 PR 로 올린다.

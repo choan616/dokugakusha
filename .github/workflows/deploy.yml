@@ -1,5 +1,6 @@
 # main 에 푸시될 때마다 정적 빌드를 만들어 GitHub Pages 에 배포한다.
-# 사전 데이터(public/dict)·서브셋 폰트(public/fonts)는 CI 가 만들지 않고 저장소에
+# npm workspaces 모노레포라 npm ci 는 루트에서, 빌드는 apps/yomenai 에서 한다.
+# 사전 데이터(apps/yomenai/public/dict)·서브셋 폰트(public/fonts)는 CI 가 만들지 않고 저장소에
 # 커밋된 걸 그대로 쓴다 — data/dict/ 가 Phase 3 검수 결과라 원본만으로 재생성이 안 된다
 # (context-notes 2026-09-05 "배포 데이터 공백").
 #
@@ -35,13 +36,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - run: npm run build -w apps/yomenai
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: apps/yomenai/dist
 
   deploy:
     needs: build
