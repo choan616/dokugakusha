@@ -23,6 +23,38 @@ import { googleDrive, type DriveClient, type DriveFileMeta } from './googleDrive
 export const BACKUP_FILE_NAME = 'backup.json'
 /** 2026-09-13 이전의 보관 파일 이름. 읽어서 백업에 접고 지운다 */
 export const LEGACY_BACKUP_NAME = 'reviews-archive.json'
+/**
+ * 설정 파일 (2026-12-06). 백업은 이벤트 배열이라 형식을 바꾸면 옛 앱이 못 읽는다 — 따로 둔다.
+ * 옛 앱은 이 이름을 백업·전송 어느 쪽으로도 안 보아 건드리지 않는다
+ */
+export const SETTINGS_FILE_NAME = 'settings.json'
+
+/**
+ * 동기화가 기기 설정을 읽고 쓰는 길. 나중에 바꾼 쪽(`at`)이 이긴다.
+ * `stamp` 는 마지막으로 바꾼 시각, 저장한 적이 없으면 -1 (새 설치 — 어떤 Drive 값에도 진다)
+ */
+export interface SettingsPort {
+  stamp(): number
+  read(): unknown
+  apply(settings: unknown, at: number): void
+}
+
+/** Drive 의 설정 파일 내용 */
+interface SettingsFile {
+  at: number
+  settings: unknown
+}
+
+function parseSettingsFile(text: string): SettingsFile | null {
+  try {
+    const p = JSON.parse(text) as Partial<SettingsFile>
+    return typeof p.at === 'number' && typeof p.settings === 'object' && p.settings !== null
+      ? { at: p.at, settings: p.settings }
+      : null
+  } catch {
+    return null // 깨진 설정 파일 때문에 학습 기록 동기화를 멈추지 않는다 — 다음 쓰기가 덮는다
+  }
+}
 
 const TRANSPORT_PREFIX = 'sync-'
 const LEGACY_TRANSPORT_PREFIX = 'reviews-'
@@ -100,6 +132,7 @@ export async function syncNow(
   deviceId: string,
   drive: DriveClient = googleDrive,
   onProgress?: (p: SyncProgress) => void,
+  settings?: SettingsPort,
 ): Promise<SyncResult> {
   if (!drive.isAuthenticated()) throw new Error('로그인이 필요합니다')
 
@@ -177,6 +210,18 @@ export async function syncNow(
     if (!foldNames.has(file.name)) continue
     await drive.deleteFile(file.id)
     if (preexisting.has(file.name)) folded++
+  }
+
+  // 설정은 학습 기록을 다 쓴 **뒤에** 맞춘다 — 설정 쪽 실패가 기록을 막지 않게
+  if (settings !== undefined) {
+    const meta = files.find((f) => f.name === SETTINGS_FILE_NAME)
+    const remote = meta === undefined ? null : parseSettingsFile(await drive.downloadFile(meta.id))
+    const local = settings.stamp()
+    if (remote !== null && remote.at > local) settings.apply(remote.settings, remote.at)
+    else if (local >= 0 && (remote === null || local > remote.at)) {
+      const file: SettingsFile = { at: local, settings: settings.read() }
+      await drive.uploadOrReplace(SETTINGS_FILE_NAME, JSON.stringify(file))
+    }
   }
 
   onProgress?.({ phase: 'done', done: total, total })
