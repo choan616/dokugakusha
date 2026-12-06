@@ -55,7 +55,7 @@ const wrong = (idiomId: string, answer: string, expected: string, ago = 3 * 86_4
   review(idiomId, false, answer, expected, ago)
 const right = (idiomId: string, expected: string) => review(idiomId, true, expected, expected, 5000)
 const star = (idiomId: string) => ({
-  id: `repeat-star-${seq++}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 1000,
+  id: `repeat-star-${seq++}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 2 * 86_400_000, // 담은 지 하루 지나야 나온다 (STAR_REST_MS)
   idiomId, cardType: 'reading', mistakeType: null, deletedAt: null, type: 'star', on: true,
 })
 

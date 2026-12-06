@@ -22,6 +22,24 @@ export function isDue(card: Card, now: number): boolean {
   return card.due.getTime() <= now
 }
 
+const DAY_MS = 864e5
+
+/** 마지막 복습 뒤 지난 *내림* 일수. get_retrievability 의 t 와 같다 */
+export function elapsedDays(card: Card, now: number): number {
+  if (card.last_review === undefined) return 0
+  return Math.max(Math.floor((now - card.last_review.getTime()) / DAY_MS), 0)
+}
+
+/**
+ * FSRS 기억 확률. `get_retrievability` 와 같은 식(`forgetting_curve`)을 직접 부른다 —
+ * get_retrievability 는 호출마다 카드를 복사해 느리다(세션 구성·소진 모의가 많이 부른다).
+ * 같은 값임은 tools/simulate-return.test.ts 가 대조한다.
+ */
+export function retrievability(card: Card, now: number): number {
+  if (card.state === State.New || card.last_review === undefined) return 0
+  return scheduler.forgetting_curve(elapsedDays(card, now), +card.stability.toFixed(8))
+}
+
 /** 자신감 보정 버튼. 정답일 때만 노출한다 (PLAN §7) */
 export type Confidence = 'easy' | 'hard' | null
 

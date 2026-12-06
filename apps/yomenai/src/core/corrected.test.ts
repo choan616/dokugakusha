@@ -1,6 +1,6 @@
 // 「바로잡은 표현」 판정 검증 — 상습 전 제외, 7일 경계, 연속 끊김, 한 번 세면 유지, 미래 정보 금지, 삭제·뜻 카드·중복 제외
 import { describe, expect, it } from 'vitest'
-import { correctedIds, correctedIndex, correctedSummary, readingReviews } from './corrected.ts'
+import { bookReadable, correctedIds, correctedIndex, correctedSummary, readableIds, readingReviews } from './corrected.ts'
 import type { ReviewEvent } from './types.ts'
 
 const DAY = 864e5
@@ -136,5 +136,33 @@ describe('correctedSummary', () => {
   it('세션에서 틀려도 total 이 줄지 않는다', () => {
     const before = chronicThen('a', [[d(3), true], [d(10), true]])
     expect(correctedSummary(before, [...before, ev('a', d(11), false)])).toEqual({ total: 1, gained: 0 })
+  })
+})
+
+describe('읽게 된 말 (B3)', () => {
+  it('상습이 아니어도 7일 넘게 이어진 연속 정답 2회면 센다', () => {
+    const list = [ev('a', d(0), true), ev('a', d(7), true)]
+    expect(readableIds(list).has('a')).toBe(true)
+    expect(correctedIds(list).size).toBe(0)
+  })
+
+  it('같은 날 두 번 맞힌 것은 안 센다', () => {
+    expect(readableIds([ev('a', d(0), true), ev('a', d(0, 5), true)]).size).toBe(0)
+  })
+
+  it('한 번 세면 뒤에 틀려도 그대로다', () => {
+    expect(readableIds([ev('a', d(0), true), ev('a', d(7), true), ev('a', d(9), false)]).has('a')).toBe(true)
+  })
+
+  it('묶음별로 담긴 수·읽게 된 수·늘어난 수를 센다', () => {
+    const wordlist = new Map([
+      ['a', { list: '法廷占拠' }],
+      ['b', { list: '法廷占拠' }],
+      ['c', { list: '爆弾' }],
+    ])
+    expect(bookReadable(wordlist, new Set(['a', 'b', 'x']), new Set(['a']))).toEqual([
+      { list: '法廷占拠', size: 2, readable: 2, gained: 1 },
+      { list: '爆弾', size: 1, readable: 0, gained: 0 },
+    ])
   })
 })

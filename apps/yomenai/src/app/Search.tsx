@@ -4,8 +4,8 @@
 // 잡음으로 쌓여 리포트 정답률이 흔들린다 — 「지금 풀어보기」는 계속 기각 상태다
 // (context-notes 2026-09-16).
 //
-// 대신 **담아 두기**가 있다 (2026-09-21 사용자 요청). 담은 표현은 다음 세션에 소개로
-// 먼저 나온다 — 시험이 아니라 보여주는 자리라 위 문제를 안 만든다. `star` 이벤트 하나만
+// 대신 **담아 두기**가 있다 (2026-09-21 사용자 요청). 담은 표현은 하루가 지나면 코스 신규에
+// 섞여 나온다(select.ts, 2026-12-06) — 시험이 아니라 보여주는 자리라 위 문제를 안 만든다. `star` 이벤트 하나만
 // 남고 FSRS 는 그대로다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CameraIcon, CloseIcon } from './icons.tsx'

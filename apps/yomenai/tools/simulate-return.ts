@@ -4,9 +4,10 @@
 // 입력 — data/events/*.json (같은 id 한 번, deletedAt 제외). 카드 상태는 src/core/replay.ts 의 replay 로 만든다.
 //
 // 정책 (복습 기한이 지난 카드 풀에서 SESSION 장)
-//  P0 기한 초과량 순 — select.ts 의 byOverdue 와 같은 정렬(초과 큰 순 → idiomId → 읽기 먼저).
-//     main 이 selectSession 과 뽑은 집합이 같은지 매번 대조한다.
+//  P0 기한 초과량 순 — 옛 select.ts 의 byOverdue 와 같은 정렬(초과 큰 순 → idiomId → 읽기 먼저).
+//     2026-12-06 까지의 앱 정렬이다.
 //  P1 FSRS 기억 확률(retrievability) 높은 순 — 같으면 초과가 작은 쪽, 그다음 P0 와 같은 타이브레이크.
+//     2026-12-06(B2)부터 select.ts 의 정렬이다. main 이 selectSession 과 뽑은 집합이 같은지 매번 대조한다.
 //
 // 모델 (단순화) — 뺀 것: 신규 도입, 담은 것(star) 몫, 훈독 정원(kunShare), 7:3 교정/확장 배분,
 //  읽기-뜻 자리 맞바꿈(readingFirst), 모드(correction)에서 뜻 카드를 안 내는 규칙. 풀은 state.cards 의
@@ -19,9 +20,9 @@
 //     S0 의 처리 순서는 안 바뀐다.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { fsrs, State, type Card } from 'ts-fsrs'
+import type { Card } from 'ts-fsrs'
 import { replay, type ReplayState } from '../src/core/replay.ts'
-import { applyGrade, FSRS_PARAMS, isDue, newCard } from '../src/core/scheduler.ts'
+import { applyGrade, elapsedDays, isDue, newCard, retrievability } from '../src/core/scheduler.ts'
 import { selectSession } from '../src/core/select.ts'
 import {
   cardKey,
@@ -58,23 +59,8 @@ export function endOfKstDay(day: number): number {
   return (day + 1) * DAY_MS - KST_OFFSET_MS - 1
 }
 
-const scheduler = fsrs(FSRS_PARAMS)
-
-/** 마지막 복습 뒤 지난 *내림* 일수. get_retrievability 의 t 와 같다 */
-export function elapsedDays(card: Card, now: number): number {
-  if (card.last_review === undefined) return 0
-  return Math.max(Math.floor((now - card.last_review.getTime()) / DAY_MS), 0)
-}
-
-/**
- * FSRS 기억 확률. `get_retrievability` 와 같은 식(`forgetting_curve`)을 직접 부른다 —
- * 소진 모의가 수백만 번 부르는데 get_retrievability 는 호출마다 카드를 복사해 느리다.
- * 같은 값임은 테스트가 대조한다.
- */
-export function retrievability(card: Card, now: number): number {
-  if (card.state === State.New || card.last_review === undefined) return 0
-  return scheduler.forgetting_curve(elapsedDays(card, now), +card.stability.toFixed(8))
-}
+/** 앱(select.ts)과 같은 식이어야 해서 거기서 가져온다 */
+export { elapsedDays, retrievability }
 
 // ───────────────────────── 정책 ─────────────────────────
 
@@ -98,7 +84,7 @@ export interface PoolCard extends Rankable {
 const CARD_ORDER: Record<CardType, number> = { reading: 0, meaning: 1 }
 const cmp = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0)
 
-/** select.ts 의 byOverdue 와 같다 */
+/** 옛 select.ts 의 byOverdue(2026-12-06 까지) 와 같다 */
 function byOverdue(a: Rankable, b: Rankable): number {
   return (
     b.overdue - a.overdue ||
@@ -144,7 +130,7 @@ export function duePool(state: ReplayState, now: number, includeMeaning = false)
   return out
 }
 
-/** P0 정렬이 select.ts 의 selectSession 과 같은 카드를 뽑는지 대조하기 위한 호출 */
+/** P1 정렬이 select.ts 의 selectSession 과 같은 카드를 뽑는지 대조하기 위한 호출 */
 export function selectSessionKeys(
   state: ReplayState,
   now: number,
@@ -153,10 +139,11 @@ export function selectSessionKeys(
 ): Set<string> {
   const ids = new Set<string>()
   for (const st of state.cards.values()) ids.add(st.idiomId)
+  // 신규는 풀 밖이라 밴드 0 으로 걸러 낸다(기한 지난 카드는 밴드를 안 본다) — 신규 최소 몫(B1')이 자리를 안 먹게.
   // 담은 것은 신규 도입 몫이라 비운다. 뜻 포함이면 확장 모드(읽기+뜻)만, 아니면 교정 모드(읽기)만 쓰고 몫을 한쪽에 몰아 한 줄로 섞는다
   const stripped: ReplayState = { ...state, starred: new Set() }
   const items = selectSession(
-    [...ids].map((idiomId) => ({ idiomId, band: 1 as const, mode: includeMeaning ? ('expansion' as const) : ('correction' as const), pairIds: [] })),
+    [...ids].map((idiomId) => ({ idiomId, band: 0 as const, mode: includeMeaning ? ('expansion' as const) : ('correction' as const), pairIds: [] })),
     stripped,
     { now, limit, ratio: includeMeaning ? { correction: 0, expansion: 1 } : { correction: 1, expansion: 0 } },
   )
@@ -566,7 +553,7 @@ function simulate(
         if (actual.length >= SESSION) for (const o of actual) sim.ranks.push(rank.get(o.key) ?? Infinity)
       }
       if (pool.length >= SESSION) {
-        const mine = new Set(pick(pool, SESSION, 'overdue').map((c) => cardKey(c.idiomId, c.cardType)))
+        const mine = new Set(pick(pool, SESSION, 'retrievability').map((c) => cardKey(c.idiomId, c.cardType)))
         const real = selectSessionKeys(state, now, SESSION, includeMeaning)
         sim.p0Checked++
         if (mine.size !== real.size || [...mine].some((k) => !real.has(k))) sim.p0Mismatch++
@@ -655,7 +642,7 @@ function main(): void {
   const sim = simulate(events, obs, days, calAll, false)
   console.log('')
   console.log(
-    `P0 대조: 기한 지난 읽기 카드 ${SESSION}장+ 인 (T, g) ${sim.p0Checked}칸에서 selectSession 과 뽑은 집합이 다른 칸 ${sim.p0Mismatch}개`,
+    `P1 대조: 기한 지난 읽기 카드 ${SESSION}장+ 인 (T, g) ${sim.p0Checked}칸에서 selectSession 과 뽑은 집합이 다른 칸 ${sim.p0Mismatch}개`,
   )
   if (sim.ranks.length > 0) {
     const within = (n: number) => pct(sim.ranks.filter((r) => r < n).length / sim.ranks.length, 0)
@@ -710,7 +697,7 @@ function main(): void {
   const simM = simulate(events, obsAll, days, calMeaning, true)
   console.log('')
   console.log(
-    `P0 대조(뜻 포함, 확장 모드 가정): ${simM.p0Checked}칸 중 selectSession 과 다른 칸 ${simM.p0Mismatch}개`,
+    `P1 대조(뜻 포함, 확장 모드 가정): ${simM.p0Checked}칸 중 selectSession 과 다른 칸 ${simM.p0Mismatch}개`,
   )
   printTable1(simM, '표 1-뜻 포함 (민감도)', days.length)
 

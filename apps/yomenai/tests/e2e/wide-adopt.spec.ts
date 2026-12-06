@@ -37,6 +37,8 @@ test('넓힌 사전에서 담은 말이 세션에 나온다', async ({ page }) =
   await row.getByRole('button', { name: `${WORD} 담기` }).click()
   await expect(row.getByRole('button', { name: `${WORD} 빼기` })).toBeVisible()
 
+  // 담은 말은 하루가 지나야 세션에 나온다 (select.ts `STAR_REST_MS`, 2026-12-06) — 이틀 뒤로 건너뛴다
+  await page.clock.setFixedTime(Date.now() + 2 * 86_400_000)
   await page.getByRole('button', { name: '홈', exact: true }).click()
   await page.getByRole('button', { name: '세션 시작' }).click()
 

@@ -76,7 +76,8 @@ test('담은 밴드 4 가 세션에 소개로 나오고, 뜻은 안 묻는다', 
   await page.locator('.tabbar').getByRole('button', { name: '단어장' }).click()
   await expect(page.locator('.r-main').filter({ hasText: '陰鬱' })).toBeVisible()
 
-  // 세션에서 만난다
+  // 세션에서 만난다. 담은 말은 하루가 지나야 나온다 (select.ts `STAR_REST_MS`, 2026-12-06)
+  await page.clock.setFixedTime(Date.now() + 2 * 86_400_000)
   await page.getByRole('button', { name: '홈' }).click()
   await page.getByRole('button', { name: '세션 시작' }).click()
   const head = page.locator('.headword').first()

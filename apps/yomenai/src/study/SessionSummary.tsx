@@ -1,5 +1,6 @@
 // 세션 종료 화면 — 리포트의 축소판과 "오늘의 발견" 한 줄.
 // 숫자 하나로 끝내지 않는다. 매 세션이 진단 도구라는 정체성을 다시 확인하는 자리다 (PLAN §7)
+import { BookReadableText } from '../app/BookReadable.tsx'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildAttendance, dateKey, weekStrip } from '../core/attendance.ts'
 import { buildStreak } from '../core/streak.ts'
@@ -86,7 +87,7 @@ export function SessionSummary({
 
   const week = useMemo(() => weekOf(events), [events])
 
-  const done = summary ?? { total: 0, correct: 0, results: [], newPairs: 0, topMistake: null, trend: [], corrected: { total: 0, gained: 0 }, finding: null }
+  const done = summary ?? { total: 0, correct: 0, results: [], newPairs: 0, topMistake: null, trend: [], corrected: { total: 0, gained: 0 }, books: [], finding: null }
 
   return (
     <div className="centered summary-screen">
@@ -128,6 +129,15 @@ export function SessionSummary({
       )}
 
       {done.finding && <FindingLine finding={done.finding} />}
+
+      {/* 읽는 책에서 이번 세션에 읽게 된 말이 늘었을 때만 (B3, 2026-12-06) */}
+      {done.books.map((b) => (
+        <p key={b.list} className="finding">
+          <span className="finding-text">
+            <BookReadableText book={b} gain />
+          </span>
+        </p>
+      ))}
 
       {readable && <ReadableBlock readable={readable} />}
 

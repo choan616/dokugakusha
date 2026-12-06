@@ -8,6 +8,8 @@
 //
 // **새 저장소를 안 만든다.** 묶음과 메모는 `star` 이벤트의 선택 필드다. 옮기기·고치기도
 // 새 `star` 이벤트고 마지막 것이 이긴다 — append-only 그대로다.
+import { BookName } from './BookReadable.tsx'
+import { readableIds } from '../core/corrected.ts'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { replay } from '../core/replay.ts'
 import { recordStar } from '../core/session.ts'
@@ -37,6 +39,8 @@ interface Row {
   /** 이미 카드가 생겼나. 담기의 소개 우선권은 여기서 끝나지만 단어장에는 남는다 */
   started: boolean
   wrong: number
+  /** 「읽게 된 말」인가 (B3) — 묶음 머리가 센다 */
+  readable: boolean
   /** 카드 보기에서 한자 위에 얹을 읽기 — 넓힌 사전 한자까지 합쳐서 구한다 */
   ruby: RubySegment[]
 }
@@ -82,6 +86,7 @@ export function Wordlist() {
         ])
         if (!alive) return
         const state = replay(events)
+        const readable = readableIds(events)
         const byId = new Map(base.map((it) => [it.idiomId, it]))
 
         // 담은 것 중 기본 사전 밖(밴드 4)이 있으면 그때만 20MB 를 받는다 — 검수 화면과 같은 관례
@@ -131,6 +136,7 @@ export function Wordlist() {
             at: meta.at,
             started: card !== undefined,
             wrong: card?.wrong ?? 0,
+            readable: readable.has(id),
           })
         }
         // **최근에 담은 것이 위다** (2026-10-01 사용자 요청). 전에는 묶음 이름순에 담은 순서 그대로(책을
@@ -318,6 +324,7 @@ export function Wordlist() {
                   <GroupHeader
                     name={name}
                     count={items.length}
+                    readable={items.filter((r) => r.readable).length}
                     onRename={(next) => retag(name, next)}
                     onDelete={() => retag(name, DEFAULT_LIST)}
                   />
@@ -413,11 +420,13 @@ function CurrentPicker({
 function GroupHeader({
   name,
   count,
+  readable,
   onRename,
   onDelete,
 }: {
   name: string
   count: number
+  readable: number
   onRename: (next: string) => void
   onDelete: () => void
 }) {
@@ -466,8 +475,8 @@ function GroupHeader({
     <>
       <div className="wl-group-head">
         <p className="section-title">
-          {name}
-          <span className="dim"> · {count}</span>
+          <BookName name={name} />
+          <span className="dim"> · {count} · 읽게 된 말 {readable}</span>
         </p>
         {name !== DEFAULT_LIST &&
           (mode === 'delete' ? (

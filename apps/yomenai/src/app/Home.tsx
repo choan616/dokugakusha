@@ -1,6 +1,9 @@
 // 홈 — 홈 탭의 루트. 진단 전엔 진단이, 진단 후엔 세션이 주 동작 (Phase 9-A).
 // 2026-09-17 하단 탭 전환 — 리포트·음독 맵·규칙·안내서·설정·찾기가 전부 탭으로 내려갔다.
 // 여기 남는 건 **세션을 시작하는 것들뿐**이다. 홈은 2초 안에 세션을 시작하는 자리다
+import { bookReadable, readableIds, type BookReadable } from '../core/corrected.ts'
+import { loadCurrentList } from './currentList.ts'
+import { BookReadableText } from './BookReadable.tsx'
 import { useEffect, useRef, useState } from 'react'
 import { dataVersion } from '../core/dataVersion.ts'
 import { buildSession, rematchCount } from '../core/session.ts'
@@ -50,6 +53,8 @@ interface Preview {
   /** 오늘 이미 채점한 수. 띠 문구가 남은 장수를 말하는 데 쓴다 (2026-10-02) */
   todayCount: number
   streak: StreakRecord
+  /** 지금 담는 묶음(없으면 가장 큰 묶음)의 「읽게 된 말」 (B3). 담은 게 없으면 null */
+  book: BookReadable | null
   /** 이 미리보기를 계산한 날. 앱을 켜 둔 채 자정을 넘기면 띠가 어제에 머물지 않게 캐시를 버린다 */
   day: string
 }
@@ -131,6 +136,11 @@ export function Home({ onFlow }: { onFlow: (flow: Flow) => void }) {
           kunShare: kunPercent / 100,
         })
         const day = dateKey(Date.now())
+        const books = bookReadable(state.wordlist, readableIds(events))
+        const current = loadCurrentList()
+        const book =
+          books.find((b) => b.list === current) ??
+          books.reduce<BookReadable | null>((a, b) => (a === null || b.size > a.size ? b : a), null)
         const headwordOf = new Map(pool.map((x) => [x.idiomId, x.headword]))
         // 오늘 채점한 표기 — 미끼에서 뺀다 (2026-10-13 사용자 보고 「세션을 끝내고 같은 단어가
         // 다시 나온다」). 「읽기 둘」 카드가 쓰지 못한 쪽을 무기록으로 두므로, 기록이 남은 짝꿍
@@ -155,6 +165,7 @@ export function Home({ onFlow }: { onFlow: (flow: Flow) => void }) {
           week: weekStrip(day, attendance),
           todayCount: attendance.get(day)?.count ?? 0,
           streak: buildStreak(attendance, day),
+          book,
           day,
         }
         cache = { version: dataVersion(), preview: next }
@@ -311,6 +322,17 @@ export function Home({ onFlow }: { onFlow: (flow: Flow) => void }) {
               무관한 문턱**이다 — 설정이 정하는 건 많이 한 날(`full`) 쪽이고 칸이 채워지는 기준은
               늘 3장이다. 숫자를 말하던 「3장만」 버튼은 2026-10-02 에 리포트 달력으로 옮겼다.
               계산 전엔 같은 마크업을 숨겨 자리만 잡는다 (단어장 슬롯과 같은 이유) */}
+          {/* 읽는 책에서 읽게 된 말 (B3, 2026-12-06). 앱 밖의 읽기가 동인이라 그 진척을 홈에 둔다.
+              계산 전과 담은 게 없을 때는 같은 마크업을 숨겨 자리만 잡는다 — 계산이 끝나며 줄이 접히면
+              `.home` 이 세로 중앙 정렬이라 제목까지 움직인다(`screen-cache.spec.ts`) */}
+          {preview?.book ? (
+            <p className="home-stat">
+              <BookReadableText book={preview.book} />
+            </p>
+          ) : (
+            <p className="home-stat slot" aria-hidden="true">·</p>
+          )}
+
           {preview === null ? (
             <WeekStrip cells={SLOT_WEEK} line="·" slot />
           ) : (

@@ -117,8 +117,8 @@ describe('정책', () => {
     expect(duePool(withMeaning, NOW, true)).toHaveLength(6)
   })
 
-  it('P0 는 selectSession 이 뽑는 카드와 같은 집합이다', () => {
-    const mine = new Set(pick(pool, SESSION, 'overdue').map((c) => cardKey(c.idiomId, c.cardType)))
+  it('P1 은 selectSession 이 뽑는 카드와 같은 집합이다 (B2, 2026-12-06)', () => {
+    const mine = new Set(pick(pool, SESSION, 'retrievability').map((c) => cardKey(c.idiomId, c.cardType)))
     expect(mine).toEqual(selectSessionKeys(state, NOW, SESSION))
   })
 
