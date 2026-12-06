@@ -18,6 +18,36 @@ async function skipIntro(page: Page): Promise<void> {
   await page.goto('/')
 }
 
+/**
+ * 담기 이벤트 중 `pred` 를 만족하는 것이 `n` 개 쌓일 때까지 기다린다. 앱은 쓰기를 기다리지 않고(`void appendEvent`)
+ * 화면부터 바꾸므로, 화면만 보고 곧장 새로고침하면 쓰기 전에 페이지가 날아간다 (2026-12-06 간헐 실패)
+ */
+async function waitStars(page: Page, n: number, pred: { list?: string; memo?: string }): Promise<void> {
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (pred) =>
+          new Promise<number>((res) => {
+            const req = indexedDB.open('yomenai')
+            req.onsuccess = () => {
+              const all = req.result.transaction('events', 'readonly').objectStore('events').getAll()
+              all.onsuccess = () =>
+                res(
+                  (all.result as { type: string; list?: string; memo?: string }[]).filter(
+                    (e) =>
+                      e.type === 'star' &&
+                      (pred.list === undefined || e.list === pred.list) &&
+                      (pred.memo === undefined || e.memo === pred.memo),
+                  ).length,
+                )
+            }
+          }),
+        pred,
+      ),
+    )
+    .toBeGreaterThanOrEqual(n)
+}
+
 async function open(page: Page): Promise<void> {
   await skipIntro(page)
   // 담아 둔 것 하나 + 그중 하나는 이미 학습을 시작했다
@@ -109,6 +139,7 @@ test('묶음을 만들어 옮기고, 메모를 남긴다', async ({ page }) => {
   await page.getByLabel('明白 메모').fill('3장 첫 문단')
   await row.getByRole('button', { name: '저장' }).click()
   await expect(row.locator('.wl-memo')).toContainText('3장 첫 문단')
+  await waitStars(page, 1, { memo: '3장 첫 문단' })
 
   // 다시 들어와도 남아 있다 — 새 star 이벤트로 쌓였다는 뜻이다
   await page.reload()
@@ -384,6 +415,7 @@ test('이름 바꾸기는 알약 자리에서 입력이 되고, 그 묶음 전�
   // 두 장 모두 따라 바뀌었다
   await expect(first.locator('.tag-pick-btn')).toHaveText('소설 B')
   await expect(page.locator('.wl-deck .browse-slide').nth(1).locator('.tag-pick-btn')).toHaveText('소설 B')
+  await waitStars(page, 2, { list: '소설 B' })
 
   // 리스트에서도 한 묶음이고, 「지금 담는 묶음」이던 것도 따라갔다. 다시 들어와도 남아 있다
   await page.reload()
