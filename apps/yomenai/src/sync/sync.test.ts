@@ -12,7 +12,9 @@ import {
   BackupShrinkError,
   LEGACY_BACKUP_NAME,
   resetLearning,
+  SETTINGS_FILE_NAME,
   syncNow,
+  type SettingsPort,
   type SyncProgress,
 } from './sync.ts'
 import type { MistakeType, ReviewEvent } from '../core/types.ts'
@@ -357,5 +359,67 @@ describe('전송 파일은 백업에 없는 것만 담는다', () => {
     const other = freshDb()
     await syncNow(other, 'dev-b', new FakeDrive(cloud))
     expect(backupOf(cloud).map((e) => e.id).sort()).toEqual(['a1', 'a2'])
+  })
+})
+
+/** 기기 하나의 설정 — 메모리에 든다 */
+function port(stamp: number, settings: Record<string, unknown> = { kunPercent: 30 }) {
+  const p = {
+    at: stamp,
+    settings,
+    stamp: () => p.at,
+    read: () => p.settings,
+    apply: (raw: unknown, at: number) => {
+      p.settings = raw as Record<string, unknown>
+      p.at = at
+    },
+  }
+  return p satisfies SettingsPort
+}
+const settingsOf = (cloud: Map<string, string>) =>
+  JSON.parse(cloud.get(SETTINGS_FILE_NAME) ?? 'null') as { at: number; settings: Record<string, unknown> } | null
+
+describe('syncNow — 설정 (2026-12-06)', () => {
+  it('새 설치(-1)는 Drive 의 설정을 받는다', async () => {
+    const cloud = new Map([[SETTINGS_FILE_NAME, JSON.stringify({ at: 0, settings: { kunPercent: 30 } })]])
+    const mine = port(-1, { kunPercent: 0 })
+    await syncNow(freshDb(), 'dev-new', new FakeDrive(cloud), undefined, mine)
+    expect(mine.settings).toEqual({ kunPercent: 30 })
+    expect(mine.at).toBe(0)
+  })
+
+  it('나중에 바꾼 쪽이 이긴다 — 로컬이 새로우면 올리고, Drive 가 새로우면 받는다', async () => {
+    const cloud = new Map<string, string>()
+    const a = port(T0, { kunPercent: 30 })
+    await syncNow(freshDb(), 'dev-a', new FakeDrive(cloud), undefined, a)
+    expect(settingsOf(cloud)).toEqual({ at: T0, settings: { kunPercent: 30 } })
+
+    const b = port(T0 + 1000, { kunPercent: 50 })
+    await syncNow(freshDb(), 'dev-b', new FakeDrive(cloud), undefined, b)
+    expect(settingsOf(cloud)?.settings).toEqual({ kunPercent: 50 })
+
+    await syncNow(freshDb(), 'dev-a', new FakeDrive(cloud), undefined, a)
+    expect(a.settings).toEqual({ kunPercent: 50 })
+  })
+
+  it('저장한 적 없는 기기는 Drive 가 비어도 기본값을 올리지 않는다', async () => {
+    const cloud = new Map<string, string>()
+    await syncNow(freshDb(), 'dev-new', new FakeDrive(cloud), undefined, port(-1))
+    expect(cloud.has(SETTINGS_FILE_NAME)).toBe(false)
+  })
+
+  it('깨진 설정 파일은 무시하고 학습 기록 동기화는 끝낸다 — 로컬 설정이 덮어쓴다', async () => {
+    const cloud = new Map([[SETTINGS_FILE_NAME, '{깨짐']])
+    const db = freshDb()
+    await appendEvent(db, ev('e1', 'dev-a', T0))
+    await syncNow(db, 'dev-a', new FakeDrive(cloud), undefined, port(T0))
+    expect(backupOf(cloud).map((e) => e.id)).toEqual(['e1'])
+    expect(settingsOf(cloud)?.at).toBe(T0)
+  })
+
+  it('설정 파일은 전송 파일처럼 접혀 지워지지 않는다', async () => {
+    const cloud = new Map([[SETTINGS_FILE_NAME, JSON.stringify({ at: T0, settings: {} })]])
+    await syncNow(freshDb(), 'dev-a', new FakeDrive(cloud))
+    expect(cloud.has(SETTINGS_FILE_NAME)).toBe(true)
   })
 })

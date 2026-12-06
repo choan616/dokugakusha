@@ -66,6 +66,8 @@ export const DEFAULT_SETTINGS: Settings = {
 export const OBSERVE_GATE = { gap: 6, cap: 4 }
 
 const KEY = 'yomenai:settings'
+/** 설정을 마지막으로 바꾼 시각 — 동기화가 기기 사이에서 나중 것을 고른다 (2026-12-06) */
+const AT_KEY = 'yomenai:settingsAt'
 
 /** 저장된 raw 를 안전하게 Settings 로. 범위를 벗어나면 클램프하고, 깨진 값은 기본값으로 */
 export function parseSettings(raw: unknown): Settings {
@@ -108,14 +110,36 @@ export function loadSettings(): Settings {
   }
 }
 
-export function saveSettings(s: Settings): void {
+export function saveSettings(s: Settings, at = Date.now()): void {
   // 홈 미리보기가 sessionLimit·ratio·kunPercent 로 달라진다 — 캐시를 버리게 버전을 올린다
   bumpDataVersion()
   try {
     localStorage.setItem(KEY, JSON.stringify(s))
+    localStorage.setItem(AT_KEY, String(at))
   } catch {
     // 프라이빗 모드 등 저장 불가 — 세션 한정으로 진행한다
   }
+}
+
+/**
+ * 동기화용 마지막 변경 시각. 저장한 적 없으면 -1(새 설치 — Drive 값을 받는다),
+ * 이 기능 전에 저장만 하고 시각이 없으면 0(Drive 에 없을 때만 올린다)
+ */
+export function settingsStamp(): number {
+  try {
+    const at = Number(localStorage.getItem(AT_KEY))
+    if (localStorage.getItem(AT_KEY) !== null && Number.isFinite(at)) return at
+    return localStorage.getItem(KEY) === null ? -1 : 0
+  } catch {
+    return -1
+  }
+}
+
+/** 동기화가 쓰는 설정 통로 — Drive 값은 `parseSettings` 로 걸러 받는다 */
+export const settingsPort = {
+  stamp: settingsStamp,
+  read: (): Settings => loadSettings(),
+  apply: (raw: unknown, at: number): void => saveSettings(parseSettings(raw), at),
 }
 
 /**

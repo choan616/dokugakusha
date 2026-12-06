@@ -5,6 +5,7 @@
 //
 // 이어 하기는 **끊긴 것만** 이어 한다 — 주기·진입 시 자동 동기화가 아니다(2026-10-01 기각 유지).
 // 구글 창은 안 띄운다: 토큰이 살아 있을 때만 다시 돌린다(2026-09-14 결정).
+import { settingsPort } from '../app/settings.ts'
 import { getDeviceId } from '../db/device.ts'
 import { db } from '../db/schema.ts'
 import { googleDrive } from './googleDrive.ts'
@@ -105,7 +106,7 @@ export function createSyncRunner(deps: SyncRunnerDeps) {
 }
 
 export const syncRunner = createSyncRunner({
-  run: (onProgress) => syncNow(db(), getDeviceId(), googleDrive, onProgress),
+  run: (onProgress) => syncNow(db(), getDeviceId(), googleDrive, onProgress, settingsPort),
   isAuthenticated: () => googleDrive.isAuthenticated(),
   now: () => Date.now(),
   saveLastSyncAt: setLastSyncAt,

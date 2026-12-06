@@ -1,6 +1,14 @@
 // 환경설정 파싱·클램프 검증 — 깨진 값과 범위 초과를 안전하게 처리한다
-import { describe, expect, it } from 'vitest'
-import { DEFAULT_SETTINGS, LIMIT_MIN, parseSettings, QUICK_SESSION_LIMIT } from './settings.ts'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import {
+  DEFAULT_SETTINGS,
+  LIMIT_MIN,
+  parseSettings,
+  QUICK_SESSION_LIMIT,
+  saveSettings,
+  settingsPort,
+  settingsStamp,
+} from './settings.ts'
 
 /**
  * 「3장」은 설정이 못 건드리는 값이다 (2026-10-02 사용자 확인 요청 — 홈 띠가 「3장이면」이라고
@@ -104,5 +112,34 @@ describe('parseSettings — 키보드 선택', () => {
     expect(parseSettings({}).keyboard).toBe('app')
     expect(parseSettings({ keyboard: 'nope' }).keyboard).toBe('app')
     expect(parseSettings({ keyboard: 'system' }).keyboard).toBe('system')
+  })
+})
+
+describe('설정 동기화 시각 (2026-12-06)', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const storage = (initial: Record<string, string> = {}) => {
+    const m = new Map(Object.entries(initial))
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    })
+    return m
+  }
+
+  it('저장한 적 없으면 -1, 시각 없이 저장만 돼 있으면 0, 저장하면 그 시각', () => {
+    storage()
+    expect(settingsStamp()).toBe(-1)
+    storage({ 'yomenai:settings': '{}' })
+    expect(settingsStamp()).toBe(0)
+    storage()
+    saveSettings(DEFAULT_SETTINGS, 1234)
+    expect(settingsStamp()).toBe(1234)
+  })
+
+  it('Drive 에서 받은 값은 걸러서 저장하고 그 시각을 남긴다', () => {
+    const m = storage()
+    settingsPort.apply({ kunPercent: 37, sessionLimit: 999 }, 5000)
+    expect(JSON.parse(m.get('yomenai:settings')!)).toMatchObject({ kunPercent: 40, sessionLimit: 40 })
+    expect(settingsStamp()).toBe(5000)
   })
 })
