@@ -645,6 +645,11 @@ button.tag {
   background: var(--bg);
   border-top: 1px solid var(--border);
 }
+/* 세션 요약의 「홈으로」 — 오답 상세의 닫기와 같은 바닥 줄 */
+.summary-view > .card-bottom {
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--border);
+}
 .headword.sm {
   font-size: clamp(36px, 12vw, 60px);
 }
@@ -1140,9 +1145,10 @@ button.tag {
 }
 
 /* 요약이 길어졌다(발견 + 읽히는 문장 + 예고). 짧은 화면에서 잘리지 않게 —
-   .study 가 overflow:hidden 이라 이 층에서 스크롤을 열어준다.
+   .study 가 overflow:hidden 이라 이 층에서 스크롤을 열어준다. 「홈으로」는 이 층 밖 바닥에 고정된다.
    `safe center` 는 넘칠 때만 위 정렬로 떨어져 윗부분이 잘리지 않는다 (Phase 11) */
 .summary-screen {
+  min-height: 0;
   overflow-y: auto;
   justify-content: safe center;
 }
