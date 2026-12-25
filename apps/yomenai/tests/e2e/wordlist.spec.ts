@@ -2,7 +2,7 @@
 //
 // 못 박는 것 셋 — **학습을 시작해도 안 사라진다**(찾기의 대기열과 다른 점이다),
 // 묶음을 만들어 옮길 수 있다, 메모가 남는다.
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 const DAY = 86_400_000
 
@@ -84,6 +84,12 @@ async function open(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { name: '단어장' })).toBeVisible()
 }
 
+/** 줄을 눌러 메모·빼기·묶음 옮기기를 펼친다 (2026-12-25 — 버튼은 펼친 줄에만 선다) */
+async function expand(row: Locator): Promise<void> {
+  await row.locator('.wl-row-head').click()
+  await expect(row.locator('.wl-row-head')).toHaveAttribute('aria-expanded', 'true')
+}
+
 test('단어장은 탭으로 들어가고, 홈 탭으로 돌아온다', async ({ page }) => {
   test.setTimeout(120_000)
   await open(page)
@@ -132,6 +138,7 @@ test('묶음을 만들어 옮기고, 메모를 남긴다', async ({ page }) => {
   await expect(page.locator('.chip.on')).toHaveText('소설 A')
 
   const row = page.locator('.review-row').filter({ hasText: '明白' })
+  await expand(row)
   await row.locator('select').selectOption('소설 A')
   await expect(page.locator('.wl-group .section-title')).toHaveCount(2)
 
@@ -159,6 +166,7 @@ test('묶음 이름을 고치고, 삭제하면 단어는 기본으로 돌아간�
   await page.getByRole('button', { name: '만들기' }).click()
 
   const row = page.locator('.review-row').filter({ hasText: '明白' })
+  await expand(row)
   await row.locator('select').selectOption('소설 A')
   await expect(page.locator('.wl-group .section-title')).toHaveCount(2)
 
@@ -244,6 +252,7 @@ test('최근에 담은 것이 위다 — 오래된 것의 메모를 고쳐도 �
   await expect.poll(headwords, { timeout: 60_000 }).toEqual(['愛好', '明白'])
 
   // 오래된 明白 의 메모를 고친다 — 새 star 이벤트가 쌓여도 「담은 시각」은 그대로여야 한다
+  await expand(page.locator('.review-row', { hasText: '明白' }))
   await page.locator('.review-row', { hasText: '明白' }).getByRole('button', { name: /^메모/ }).click()
   await page.getByLabel('明白 메모').fill('고쳤다')
   await page.getByRole('button', { name: '저장' }).click()
@@ -452,4 +461,77 @@ test.describe('모바일 화면에서', () => {
     })
     expect(geo.navBottom).toBeLessThanOrEqual(geo.tabTop + 1)
   })
+})
+
+// ── 두 줄 목록과 볼 묶음 (2026-12-25) ──
+
+test('버튼은 누른 줄에만 서고, 한 번에 한 줄만 펼쳐진다', async ({ page }) => {
+  test.setTimeout(120_000)
+  await open(page)
+  const rows = page.locator('.review-row')
+  await expect(rows).toHaveCount(2, { timeout: 60_000 })
+  await expect(page.locator('.review-acts')).toHaveCount(0)
+  // 접힌 줄은 두 줄 높이다. 전에는 버튼까지 134px 이었다
+  expect((await rows.first().boundingBox())!.height).toBeLessThan(80)
+
+  await expand(rows.nth(0))
+  await expect(page.locator('.review-acts')).toHaveCount(1)
+  await expand(rows.nth(1))
+  await expect(page.locator('.review-acts')).toHaveCount(1)
+  await expect(rows.nth(0).locator('.wl-row-head')).toHaveAttribute('aria-expanded', 'false')
+  await rows.nth(1).locator('.wl-row-head').click()
+  await expect(page.locator('.review-acts')).toHaveCount(0)
+})
+
+test('메모가 있는 말을 여러 번 옮겨도 메모가 남는다', async ({ page }) => {
+  test.setTimeout(120_000)
+  await open(page)
+  const row = page.locator('.review-row').filter({ hasText: '明白' })
+  await expect(row).toBeVisible({ timeout: 60_000 })
+  await page.getByRole('button', { name: '+ 새 묶음' }).click()
+  await page.getByLabel('새 묶음 이름').fill('소설 A')
+  await page.getByRole('button', { name: '만들기' }).click()
+
+  await expand(row)
+  await row.locator('.review-acts').getByRole('button', { name: '메모' }).click()
+  await page.getByLabel('明白 메모').fill('3장 첫 문단')
+  await row.getByRole('button', { name: '저장' }).click()
+
+  await row.locator('select').selectOption('소설 A')
+  await expect(row.locator('.wl-memo')).toContainText('3장 첫 문단')
+  await row.locator('select').selectOption('기본')
+  await expect(row.locator('.wl-memo')).toContainText('3장 첫 문단')
+  // 메모 쓰기 + 옮기기 둘, 셋 다 메모를 들고 있어야 한다
+  await waitStars(page, 3, { memo: '3장 첫 문단' })
+})
+
+test('볼 묶음은 리스트와 카드에 같이 걸리고 기억되며, 담는 묶음은 안 바꾼다', async ({ page }) => {
+  test.setTimeout(120_000)
+  await open(page)
+  const row = page.locator('.review-row').filter({ hasText: '明白' })
+  await expect(row).toBeVisible({ timeout: 60_000 })
+  const filter = page.getByLabel('볼 묶음')
+  // 묶음이 하나면 고를 게 없다
+  await expect(filter).toHaveCount(0)
+
+  await page.getByRole('button', { name: '+ 새 묶음' }).click()
+  await page.getByLabel('새 묶음 이름').fill('소설 A')
+  await page.getByRole('button', { name: '만들기' }).click()
+  await expand(row)
+  await row.locator('select').selectOption('소설 A')
+  await waitStars(page, 1, { list: '소설 A' })
+
+  await filter.selectOption('기본')
+  await expect(page.locator('.review-row')).toHaveCount(1)
+  await expect(page.locator('.review-row')).toContainText('愛好')
+  await expect(page.locator('.chip.on')).toHaveText('소설 A')
+
+  await page.getByRole('button', { name: '카드', exact: true }).click()
+  await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(1, { timeout: 60_000 })
+
+  await page.reload()
+  await page.locator('.tabbar').getByRole('button', { name: '단어장' }).click()
+  await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(1, { timeout: 60_000 })
+  await filter.selectOption('')
+  await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(2)
 })

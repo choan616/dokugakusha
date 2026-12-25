@@ -1,6 +1,12 @@
-// 단어장 보기 기억 검증 — 기본값·저장·깨진 값·저장소가 막힌 경우
+// 단어장 보기·볼 묶음 기억 검증 — 기본값·저장·깨진 값·저장소가 막힌 경우, 메모를 지키는 규칙
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadWordlistView, memoAfter, saveWordlistView } from './wordlistView.ts'
+import {
+  loadWordlistFilter,
+  loadWordlistView,
+  memoAfter,
+  saveWordlistFilter,
+  saveWordlistView,
+} from './wordlistView.ts'
 
 function stubStorage(): Map<string, string> {
   const map = new Map<string, string>()
@@ -46,6 +52,27 @@ describe('wordlistView', () => {
     })
     expect(loadWordlistView()).toBe('list')
     expect(() => saveWordlistView('card')).not.toThrow()
+    expect(loadWordlistFilter()).toBeNull()
+    expect(() => saveWordlistFilter('소설 A')).not.toThrow()
+  })
+})
+
+describe('볼 묶음', () => {
+  beforeEach(() => void stubStorage())
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('고른 적이 없으면 전체고, 고른 묶음은 기억하며, 전체로 돌리면 지운다', () => {
+    expect(loadWordlistFilter()).toBeNull()
+    saveWordlistFilter('소설 A')
+    expect(loadWordlistFilter()).toBe('소설 A')
+    saveWordlistFilter(null)
+    expect(loadWordlistFilter()).toBeNull()
+  })
+
+  it('볼 묶음을 골라도 지금 담는 묶음은 안 바뀐다', () => {
+    localStorage.setItem('yomenai:wordlistCurrent', '소설 B')
+    saveWordlistFilter('소설 A')
+    expect(localStorage.getItem('yomenai:wordlistCurrent')).toBe('소설 B')
   })
 })
 
