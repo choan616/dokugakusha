@@ -2797,6 +2797,8 @@ p.rule-record {
   top: calc(100% + 6px);
   left: 0;
   z-index: 3;
+  /* 버튼 폭에 갇히면 긴 책 이름이 서너 줄로 꺾인다 (2026-12-25) */
+  width: max-content;
   min-width: 9em;
   max-width: min(18em, 80vw);
   max-height: min(60dvh, 320px);
