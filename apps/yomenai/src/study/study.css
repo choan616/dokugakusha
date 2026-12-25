@@ -316,8 +316,8 @@ button.tag {
   margin-top: 10px;
 }
 
-/* 진행 행 — [보조][주][보조] 3슬롯 고정. 없는 보조는 빈칸으로 자리를 지켜,
-   주 동작("다음")의 위치와 폭이 카드가 넘어가도 움직이지 않는다. 엄지가 한 자리에 머문다 */
+/* 진행 행 — [보조][주][보조] 셋이 다 있을 때의 기본형. 빈칸은 세우지 않는다:
+   버튼이 하나나 둘이면 아래 .single · .pair · .choice 로 줄을 채운다 (2026-12-25) */
 .answer-row {
   display: grid;
   grid-template-columns: 1fr 1.4fr 1fr;
@@ -643,6 +643,11 @@ button.tag {
   bottom: 0;
   padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+/* 세션 요약의 「홈으로」 — 오답 상세의 닫기와 같은 바닥 줄 */
+.summary-view > .card-bottom {
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
 }
 .headword.sm {
@@ -1140,9 +1145,10 @@ button.tag {
 }
 
 /* 요약이 길어졌다(발견 + 읽히는 문장 + 예고). 짧은 화면에서 잘리지 않게 —
-   .study 가 overflow:hidden 이라 이 층에서 스크롤을 열어준다.
+   .study 가 overflow:hidden 이라 이 층에서 스크롤을 열어준다. 「홈으로」는 이 층 밖 바닥에 고정된다.
    `safe center` 는 넘칠 때만 위 정렬로 떨어져 윗부분이 잘리지 않는다 (Phase 11) */
 .summary-screen {
+  min-height: 0;
   overflow-y: auto;
   justify-content: safe center;
 }
@@ -1420,7 +1426,7 @@ button.tag {
 .screen-body.with-keypad {
   padding-bottom: 280px;
 }
-/* 정답 화면 — 「다음」 하나 (2026-10-10). 쉬웠다·헷갈렸다 버튼을 없앴다 */
+/* 버튼이 하나인 행 — 「다음」(2026-10-10)에 이어 봤어요·뜻 보기·읽기 보기·계속·닫기도 줄을 채운다 (2026-12-25) */
 .answer-row.single {
   grid-template-columns: 1fr;
 }

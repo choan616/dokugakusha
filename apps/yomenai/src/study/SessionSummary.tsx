@@ -90,62 +90,68 @@ export function SessionSummary({
   const done = summary ?? { total: 0, correct: 0, results: [], newPairs: 0, topMistake: null, trend: [], corrected: { total: 0, gained: 0 }, books: [], finding: null }
 
   return (
-    <div className="centered summary-screen">
-      <h2>세션 완료</h2>
+    <div className="study summary-view">
+      <div className="centered summary-screen">
+        <h2>세션 완료</h2>
 
-      <div className="summary-hero">
-        <SummaryBadge results={done.results} />
-        <p className="summary-num">
-          {done.correct} <span className="summary-slash">/</span> {done.total}
-        </p>
+        <div className="summary-hero">
+          <SummaryBadge results={done.results} />
+          <p className="summary-num">
+            {done.correct} <span className="summary-slash">/</span> {done.total}
+          </p>
+        </div>
+
+        <dl className="summary-stats">
+          <div>
+            <dt>바로잡은 표현</dt>
+            <dd>
+              {done.corrected.total}
+              {done.corrected.gained > 0 && <span className="dim stat-gain"> +{done.corrected.gained}</span>}
+            </dd>
+          </div>
+          <div>
+            <dt>새 음독</dt>
+            <dd>{done.newPairs}</dd>
+          </div>
+          <div>
+            <dt>주 오답</dt>
+            <dd className="dd-label">
+              {done.topMistake ? MISTAKE_LABEL[done.topMistake.type] : '없음'}
+            </dd>
+          </div>
+        </dl>
+
+        {/* 이번 주 띠 (2026-09-30). 이번 세션이 오늘 칸을 채웠거나 짙게 했으면 그 칸이
+            차오르는 순간을 보여준다 — 홈의 띠와 같은 컴포넌트다 */}
+        <WeekStrip cells={week.cells} line={week.line} fillDate={week.fillDate} />
+
+        {done.topMistake && done.trend.length >= 2 && (
+          <Trend trend={done.trend} label={MISTAKE_LABEL[done.topMistake.type]} />
+        )}
+
+        {done.finding && <FindingLine finding={done.finding} />}
+
+        {/* 읽는 책에서 이번 세션에 읽게 된 말이 늘었을 때만 (B3, 2026-12-06) */}
+        {done.books.map((b) => (
+          <p key={b.list} className="finding">
+            <span className="finding-text">
+              <BookReadableText book={b} gain />
+            </span>
+          </p>
+        ))}
+
+        {readable && <ReadableBlock readable={readable} />}
+
+        {preview && <NextUpLine next={preview} />}
       </div>
-
-      <dl className="summary-stats">
-        <div>
-          <dt>바로잡은 표현</dt>
-          <dd>
-            {done.corrected.total}
-            {done.corrected.gained > 0 && <span className="dim stat-gain"> +{done.corrected.gained}</span>}
-          </dd>
+      {/* 요약이 길어도 나가는 버튼은 늘 닿는다 (2026-12-25) — 전에는 끝까지 내려야 나왔다 */}
+      <div className="card-bottom">
+        <div className="answer-row single">
+          <button type="button" className="btn-primary" onClick={onExit}>
+            홈으로
+          </button>
         </div>
-        <div>
-          <dt>새 음독</dt>
-          <dd>{done.newPairs}</dd>
-        </div>
-        <div>
-          <dt>주 오답</dt>
-          <dd className="dd-label">
-            {done.topMistake ? MISTAKE_LABEL[done.topMistake.type] : '없음'}
-          </dd>
-        </div>
-      </dl>
-
-      {/* 이번 주 띠 (2026-09-30). 이번 세션이 오늘 칸을 채웠거나 짙게 했으면 그 칸이
-          차오르는 순간을 보여준다 — 홈의 띠와 같은 컴포넌트다 */}
-      <WeekStrip cells={week.cells} line={week.line} fillDate={week.fillDate} />
-
-      {done.topMistake && done.trend.length >= 2 && (
-        <Trend trend={done.trend} label={MISTAKE_LABEL[done.topMistake.type]} />
-      )}
-
-      {done.finding && <FindingLine finding={done.finding} />}
-
-      {/* 읽는 책에서 이번 세션에 읽게 된 말이 늘었을 때만 (B3, 2026-12-06) */}
-      {done.books.map((b) => (
-        <p key={b.list} className="finding">
-          <span className="finding-text">
-            <BookReadableText book={b} gain />
-          </span>
-        </p>
-      ))}
-
-      {readable && <ReadableBlock readable={readable} />}
-
-      {preview && <NextUpLine next={preview} />}
-
-      <button type="button" className="btn-primary" onClick={onExit}>
-        홈으로
-      </button>
+      </div>
     </div>
   )
 }

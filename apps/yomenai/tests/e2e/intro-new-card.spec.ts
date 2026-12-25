@@ -112,6 +112,8 @@ test('새 숙어는 소개로 나오고, 채점도 이벤트도 없다', async (
 
   // 기록이 쌓였으니 이제 새 숙어는 소개로 나온다 — 확인 질문 뒤에 소개가 와야 한다
   await page.getByRole('button', { name: '세션 시작' }).click()
+  // 소개가 섞인 세션에는 그 수를 말하는 가림막이 먼저 뜬다 (2026-12-25)
+  await expect(page.locator('.chapter-title')).toContainText('처음 보는')
   await expect(page.locator('.card').first()).toBeVisible({ timeout: 10_000 })
   await advanceToIntro(page)
   const intro = page.locator('.intro-card')

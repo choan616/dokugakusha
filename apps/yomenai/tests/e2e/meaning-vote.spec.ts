@@ -1,8 +1,8 @@
 // 뜻 평가 엄지 (2026-09-22). 뜻 카드에서 누르면 기록되고, 피드백 화면이 그 목록을
 // 보내는 내용에 얹는지 본다.
 //
-// 엄지는 **검수가 끝나도 안 없어진다** — 쓰는 동안 계속 열려 있는 창구다 (사용자 판단).
-// 그래서 「미검수일 때만 뜬다」 같은 조건은 검사하지 않는다.
+// 엄지는 **미검수 뜻에만 뜬다** (2026-12-25 사용자 결정). 어느 말이 걸려도 같은 결과가 나오게
+// 사전의 검수 표시를 한쪽으로 맞춰 내려준다.
 import { expect, test, type Page } from '@playwright/test'
 
 test.setTimeout(240_000)
@@ -15,6 +15,18 @@ async function clickIfVisible(page: Page, name: string): Promise<boolean> {
   }
   return false
 }
+
+/** 받는 사전의 뜻을 전부 미검수(또는 전부 검수)로 바꾼다. 화면을 열기 전에 부른다 */
+async function setVerified(page: Page, verified: boolean): Promise<void> {
+  await page.route('**/dict/base.json', async (route) => {
+    const res = await route.fetch()
+    const dict = (await res.json()) as { idioms: { koMeaning: { verified: boolean } | null }[] }
+    for (const it of dict.idioms) if (it.koMeaning) it.koMeaning.verified = verified
+    await route.fulfill({ response: res, json: dict })
+  })
+}
+
+test.beforeEach(({ page }) => setVerified(page, false))
 
 async function resetState(page: Page): Promise<void> {
   await page.evaluate(() => {
@@ -33,14 +45,14 @@ async function resetState(page: Page): Promise<void> {
   await page.reload()
 }
 
-/** 세션을 돌다가 뜻 카드를 만나면 멈춘다. 없으면 null */
-async function reachMeaningCard(page: Page): Promise<string | null> {
+/** 세션을 돌다가 뜻을 연 카드를 만나면 멈춘다. `until` 은 멈출 표시가 되는 버튼 이름. 없으면 null */
+async function reachMeaningCard(page: Page, until = '해석이 이상해요'): Promise<string | null> {
   await page.getByRole('button', { name: '세션 시작', exact: true }).click()
   for (let i = 0; i < 300; i++) {
     if (await page.getByText('세션 완료').isVisible().catch(() => false)) return null
-    // 뜻을 연 상태여야 엄지가 뜬다
-    const thumb = page.getByRole('button', { name: '해석이 이상해요' })
-    if (await thumb.isVisible().catch(() => false)) {
+    // 뜻을 연 상태여야 엄지와 채점 버튼이 뜬다
+    const mark = page.getByRole('button', { name: until, exact: true })
+    if (await mark.isVisible().catch(() => false)) {
       return page.locator('.meaning').first().innerText()
     }
     if (await page.locator('.card.feedback').isVisible().catch(() => false)) {
@@ -151,11 +163,23 @@ test('엄지 위를 누르면 「미검수」 꼬리표가 걷힌다', async ({ 
   expect(await reachMeaningCard(page)).not.toBeNull()
 
   const tag = page.locator('.card-head .tag.muted', { hasText: '미검수' })
-  // 미검수가 아닌 뜻이 걸릴 수도 있다 — 그때는 이 검사가 확인할 게 없다
-  if (await tag.isVisible().catch(() => false)) {
-    await page.getByRole('button', { name: '해석이 맞아요' }).click()
-    await expect(tag).toHaveCount(0)
-  }
+  await expect(tag).toBeVisible()
+  await page.getByRole('button', { name: '해석이 맞아요' }).click()
+  await expect(tag).toHaveCount(0)
+  // 꼬리표가 걷혀도 엄지는 남는다 — 다시 눌러 취소할 자리다
+  await expect(page.getByRole('button', { name: '해석이 맞아요' })).toBeVisible()
+})
+
+test('검수된 뜻에는 엄지가 없다', async ({ page }) => {
+  await page.unroute('**/dict/base.json')
+  await setVerified(page, true)
+  await page.goto('/')
+  await resetState(page)
+  await clickIfVisible(page, '알겠어요')
+
+  expect(await reachMeaningCard(page, '알았어요')).not.toBeNull()
+  await expect(page.locator('.meaning:not(.placeholder)')).toBeVisible()
+  await expect(page.locator('.vote-block')).toHaveCount(0)
 })
 
 test('평가는 카드를 넘기지 않는다 — 누르고 하던 대로 답한다', async ({ page }) => {

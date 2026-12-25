@@ -76,7 +76,7 @@ export function MeaningCard({ idiom, ruby, graded, onGrade, onNext, vote, onVote
 
         {/* 뜻 평가 (2026-09-22). 글자 버튼("이 뜻 이상해요")이 눈에 안 들어온다는 지적에
             엄지 둘로 바꿨다. 누르고 나서 하던 대로 답하면 된다: 카드를 넘기지 않는다.
-            검수가 끝나도 안 없앤다 — 쓰는 동안 계속 열려 있는 창구다 (사용자 판단).
+            **미검수 뜻에만 묻는다** (2026-12-25 사용자 결정) — 전에는 검수가 끝난 뜻에도 떴다.
 
             **뜻을 연 뒤 ~ 채점 전에만 뜬다.** 가려진 뜻은 판단할 수 없고, 「몰랐어요」를
             누른 사람은 방금 그 뜻을 배운 참이라 옳고 그름을 가릴 처지가 아니다
@@ -84,7 +84,7 @@ export function MeaningCard({ idiom, ruby, graded, onGrade, onNext, vote, onVote
             「알았어요」 쪽에 붙이지 않은 이유는 그게 **누르는 즉시 다음 카드로 가기**
             때문이다 (`useStudySession` 의 `submitMeaning`, PLAN §7) — 거기 세우면
             아는 단어마다 한 번씩 더 누르게 된다 */}
-        {revealed && !graded && meaning && (
+        {revealed && !graded && meaning && !idiom.koMeaning?.verified && (
           <div className="vote-block">
             {/* 무엇에 대한 평가인지 묻는다 — 엄지만 두면 「이 단어가 좋은가」로도 읽힌다.
                 평가 대상은 **위에 뜬 한국어 한 줄**이지 숙어가 아니다 (사용자 지적) */}
@@ -115,20 +115,16 @@ export function MeaningCard({ idiom, ruby, graded, onGrade, onNext, vote, onVote
 
       <div className="card-bottom">
         {graded ? (
-          <div className="answer-row">
-            <span className="slot" aria-hidden="true" />
+          <div className="answer-row single">
             <button type="button" className="btn-primary" onClick={onNext}>
               다음
             </button>
-            <span className="slot" aria-hidden="true" />
           </div>
         ) : !revealed ? (
-          <div className="answer-row">
-            <span className="slot" aria-hidden="true" />
+          <div className="answer-row single">
             <button type="button" className="btn-primary" onClick={() => setRevealed(true)}>
               뜻 보기
             </button>
-            <span className="slot" aria-hidden="true" />
           </div>
         ) : (
           <div className="answer-row choice">

@@ -72,12 +72,10 @@ export function IntroCard({
         )}
       </div>
       <div className="card-bottom">
-        <div className="answer-row">
-          <span className="slot" aria-hidden="true" />
+        <div className="answer-row single">
           <button type="button" className="btn-primary" onClick={onSeen}>
             봤어요
           </button>
-          <span className="slot" aria-hidden="true" />
         </div>
       </div>
     </div>
