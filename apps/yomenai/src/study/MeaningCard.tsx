@@ -115,20 +115,16 @@ export function MeaningCard({ idiom, ruby, graded, onGrade, onNext, vote, onVote
 
       <div className="card-bottom">
         {graded ? (
-          <div className="answer-row">
-            <span className="slot" aria-hidden="true" />
+          <div className="answer-row single">
             <button type="button" className="btn-primary" onClick={onNext}>
               다음
             </button>
-            <span className="slot" aria-hidden="true" />
           </div>
         ) : !revealed ? (
-          <div className="answer-row">
-            <span className="slot" aria-hidden="true" />
+          <div className="answer-row single">
             <button type="button" className="btn-primary" onClick={() => setRevealed(true)}>
               뜻 보기
             </button>
-            <span className="slot" aria-hidden="true" />
           </div>
         ) : (
           <div className="answer-row choice">

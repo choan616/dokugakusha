@@ -231,7 +231,7 @@ function ResultView({
           {summary.map((b) => `${bandName(b.band)} ${b.correct}/${b.seen}`).join(' · ')}
         </p>
 
-        <div className="answer-row">
+        <div className="answer-row pair">
           <button type="button" className="btn" onClick={onExit}>
             홈으로
           </button>

@@ -33,6 +33,12 @@ test('뜻을 몰랐다고 답하면 바로 시험하지 않고 소개를 보여�
 
   // 소개 카드 — 「봤어요」가 있고 입력창은 없다
   await expect(page.getByRole('button', { name: '봤어요', exact: true })).toBeVisible()
+  // 버튼이 하나면 「다음」처럼 줄을 채운다 (2026-12-25)
+  const [seen, row] = await Promise.all([
+    page.getByRole('button', { name: '봤어요', exact: true }).boundingBox(),
+    page.locator('.answer-row').boundingBox(),
+  ])
+  expect(seen!.width).toBeCloseTo(row!.width, 0)
   await expect(page.locator('.kana-input')).toHaveCount(0)
   // 같은 표현을 소개한다 (다음 카드로 넘어가 버린 게 아니다). 소개는 루비가 붙어
   // innerText 에 읽기가 섞이므로 한자만 견준다

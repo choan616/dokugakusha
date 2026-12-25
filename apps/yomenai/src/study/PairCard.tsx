@@ -116,8 +116,7 @@ export function PairCard({ pair, onFinish, events }: Props) {
       </div>
 
       <div className="card-bottom">
-        <div className="answer-row">
-          <span className="slot" aria-hidden="true" />
+        <div className="answer-row single">
           {revealed ? (
             <button type="button" className="btn-primary" onClick={onFinish}>
               계속
@@ -127,7 +126,6 @@ export function PairCard({ pair, onFinish, events }: Props) {
               읽기 보기
             </button>
           )}
-          <span className="slot" aria-hidden="true" />
         </div>
       </div>
     </div>
