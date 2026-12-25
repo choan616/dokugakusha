@@ -1,6 +1,6 @@
 // 같은 오답 되풀이 판정·틀린 조각 짚기·짝 표현 고르기를 검증한다 (PLAN §11 D4)
 import { describe, expect, it } from 'vitest'
-import { buildHomophoneIndex, type QuizIdiom } from './quiz.ts'
+import { buildHomophoneIndex, type HomophoneIdiom } from './homophoneIndex.ts'
 import { alignWrong, confusedWith, repeatHint, sameWrongBefore, wrongPiece } from './repeatWrong.ts'
 import type { LearningEvent, ReviewEvent } from './types.ts'
 import type { KanjiReadings } from '../lib/onyomi.ts'
@@ -42,8 +42,8 @@ function review(
   }
 }
 
-function idiom(idiomId: string, headword: string, reading: string): QuizIdiom {
-  return { idiomId, headword, reading, koMeaning: null }
+function idiom(idiomId: string, headword: string, reading: string): HomophoneIdiom {
+  return { idiomId, headword, reading }
 }
 
 describe('sameWrongBefore', () => {

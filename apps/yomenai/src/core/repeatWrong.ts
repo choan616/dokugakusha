@@ -4,7 +4,7 @@ import { toHiragana } from '../lib/readings.ts'
 import type { LearningEvent, ReviewEvent } from './types.ts'
 
 /**
- * 읽기 색인의 최소 모양. `quiz.ts` 의 `HomophoneIndex` 가 그대로 들어온다 —
+ * 읽기 색인의 최소 모양. `homophoneIndex.ts` 의 `HomophoneIndex` 가 그대로 들어온다 —
  * 거기서 타입을 가져오면 tools 의 tsconfig 가 `dict/load.ts`(vite 타입)까지 끌고 온다.
  */
 export interface ReadingIndex {
