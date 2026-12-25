@@ -32,10 +32,11 @@ import { getDeviceId } from '../db/device.ts'
 import { db } from '../db/schema.ts'
 import { LOCAL_USER_ID } from '../db/events.ts'
 import { listEvents } from '../db/events.ts'
-import { buildHomophoneIndex, type HomophoneIndex, type QuizQuestion } from '../core/quiz.ts'
-import { learnedReadingIds, repeatHint, type RepeatHint } from '../core/repeatWrong.ts'
-import { planQuiz } from './planQuiz.ts'
-import { quizPending, quizProgress, quizRng, saveQuizTime } from './quizSession.ts'
+import { buildHomophoneIndex, type HomophoneIndex } from '../core/homophoneIndex.ts'
+import { countKanjiReadings, type CrossedPiece, type KanjiPair } from '../core/kanjiPair.ts'
+import { learnedReadingIds, repeatHint, wrongPiece, type RepeatHint } from '../core/repeatWrong.ts'
+import { planPair } from './planPair.ts'
+import { pairPending, pairProgress } from './pairSession.ts'
 import { loadBaseIdioms, loadKanji, type RuntimeIdiom } from '../dict/load.ts'
 import { loadStudyPool } from '../dict/pool.ts'
 import { mistakeContextFromKanji } from '../dict/mistakeContext.ts'
@@ -107,8 +108,8 @@ export type StudyStatus =
   | 'classReview'
   /** 처음 만나는 숙어 — 시험 대신 보여준다 (2026-09-13) */
   | 'intro'
-  /** 세션 중간의 환기 퀴즈 덩어리 — 기록하지 않는다 (PLAN §11 S4) */
-  | 'quiz'
+  /** 세션 중간의 쉬어 가는 짝 카드 — 기록하지 않는다 (PLAN §11 S4) */
+  | 'pair'
   | 'reading'
   | 'reading-feedback'
   | 'meaning'
@@ -143,8 +144,8 @@ export interface StudyState {
   meaningVote: MeaningVerdict | null
   /** 카드 전환마다 1 증가. 화면이 전환 시간을 실측하는 트리거 (PLAN §7) */
   transitionSeq: number
-  /** `status === 'quiz'` 일 때만. 풀이 결과는 어디에도 남지 않는다 */
-  quiz?: QuizQuestion[]
+  /** `status === 'pair'` 일 때만. 본 결과는 어디에도 남지 않는다 */
+  pair?: KanjiPair
 }
 
 export interface StudyActions {
@@ -165,8 +166,8 @@ export interface StudyActions {
   voteMeaning: (verdict: MeaningVerdict) => void
   /** 피드백을 닫고 다음 카드로. 정답이면 자신감 보정을 함께 넘긴다 */
   next: () => void
-  /** 환기 퀴즈 덩어리를 끝내고 다음 카드로 — 다 풀었을 때도, 건너뛸 때도 이 하나다. 이벤트는 안 만든다 */
-  finishQuiz: () => void
+  /** 짝 카드를 끝내고 다음 카드로 — 다 봤을 때도, 건너뛸 때도 이 하나다. 이벤트는 안 만든다 */
+  finishPair: () => void
 }
 
 /**
@@ -223,12 +224,11 @@ export function useStudySession({
   const [error, setError] = useState<string | null>(null)
   const [idx, setIdx] = useState(0)
   /**
-   * 환기 퀴즈 자리와 문항 (`planQuiz`). 세션을 짤 때 한 번 정해진다. `at` 은 **카드 앞**이라
-   * 순회가 `at` 에 닿으면 그 카드 대신 퀴즈 덩어리가 서고, 끝나면 그 카드가 이어진다
+   * 쉬어 가는 짝 카드 자리와 재료 (`planPair`). 세션을 짤 때 한 번 정해진다. `at` 은 **카드 앞**이라
+   * 순회가 `at` 에 닿으면 그 카드 대신 짝 카드가 서고, 끝나면 그 카드가 이어진다
    */
-  const [quiz, setQuiz] = useState<{ at: number; questions: QuizQuestion[] } | null>(null)
-  const [quizDone, setQuizDone] = useState(false)
-  const quizStartedAt = useRef(0)
+  const [pair, setPair] = useState<{ at: number; card: KanjiPair } | null>(null)
+  const [pairDone, setPairDone] = useState(false)
   /** 지연 검수 질문을 아직 안 지난 카드인지 */
   const [inClassReview, setInClassReview] = useState(false)
   const [feedback, setFeedback] = useState<ReadingFeedback | null>(null)
@@ -254,7 +254,7 @@ export function useStudySession({
 
   const mistakes = useRef<MistakeContext | null>(null)
   /**
-   * 같은 읽기 색인 — 환기 퀴즈의 문항과 오답 피드백의 「짝」이 같이 쓴다. 세션 종류와 무관하게
+   * 같은 읽기 색인 — 오답 피드백의 「짝」이 쓴다. 세션 종류와 무관하게
    * 로더에서 한 번만 만든다(재대결이 굳은 오답이 가장 많이 나오는 곳이다)
    */
   const homophones = useRef<HomophoneIndex<RuntimeIdiom> | null>(null)
@@ -377,7 +377,7 @@ export function useStudySession({
         // 한 번이라도 푼 숙어는 소개 대상이 아니다. 카드 종류를 가리지 않고 숙어 단위로 본다 —
         // 읽기로 푼 숙어의 뜻 카드가 처음 나오는 경우가 있어서다 (2026-09-14)
         const seen = new Set<string>()
-        // 숙어별 마지막 채점 시각 — 환기 퀴즈가 세션 카드로 문항을 못 채울 때 쓰는 「예전에 푼 표현」
+        // 숙어별 마지막 채점 시각 — 쉬어 가는 짝 카드가 세션 카드로 재료를 못 채울 때 쓰는 「예전에 푼 표현」
         const lastAt = new Map<string, number>()
         for (const e of events) {
           if (e.type === 'review' && e.deletedAt === null) {
@@ -407,28 +407,48 @@ export function useStudySession({
         )
         setIntroIds(plan.introIds)
         // 같은 읽기 색인 — 「기본 사전 + 풀에서 기본 사전에 없는 것」. 훈독 0% 설정이면 풀만으로는
-        // 같은 읽기 보기가 줄어든다. 환기 퀴즈(보통 세션만)와 오답 피드백의 짝(모든 종류)이 같이 쓴다
+        // 같은 읽기 짝이 줄어든다. 오답 피드백의 짝(모든 종류)이 쓴다
         const baseAll = await loadBaseIdioms()
         if (!alive) return
         const inBase = new Set(baseAll.map((i) => i.idiomId))
         const index = buildHomophoneIndex([...baseAll, ...loaded.filter((p) => !inBase.has(p.idiomId))])
         homophones.current = index
-        // 환기 퀴즈 — 채점 카드 한 장을 빼고 그 자리에 둔다(진행 분모 그대로). 보통 세션만
-        let qp: ReturnType<typeof planQuiz> = { cards: plan.cards, quiz: null }
+        // 쉬어 가는 짝 카드 — 채점 카드 한 장을 빼고 그 자리에 둔다(진행 분모 그대로). 보통 세션만.
+        // 재료는 풀 안의 풀어 본 말이고, 어느 읽기가 드문지는 풀 전체로 센다
+        let qp: ReturnType<typeof planPair> = { cards: plan.cards, pair: null }
         if (kind === 'normal') {
-          // 세션마다 다른 시드 — 세션 구성(`seed: now`)과 같은 뿌리에서 갈라 쓴다
-          qp = planQuiz({
+          // 예전 읽기 오답 — 한자 자리에 다른 말의 읽기를 끌어다 쓴 기록을 먼저 보여 주려고 쓴다
+          const wrongs = new Map<string, string[]>()
+          for (const e of events) {
+            if (e.type !== 'review' || e.deletedAt !== null || e.cardType !== 'reading' || e.correct) continue
+            const list = wrongs.get(e.idiomId)
+            if (list === undefined) wrongs.set(e.idiomId, [e.answer])
+            else list.push(e.answer)
+          }
+          const crossed = (id: string): CrossedPiece[] => {
+            const it = loadedById.get(id)
+            const answers = wrongs.get(id)
+            if (it === undefined || answers === undefined) return []
+            const out: CrossedPiece[] = []
+            for (const a of new Set(answers)) {
+              const piece = wrongPiece(it.headword, it.reading, a, lookup)
+              if (piece !== null) out.push({ kanji: piece.kanji, answerPiece: piece.answerPiece })
+            }
+            return out
+          }
+          qp = planPair({
             cards: plan.cards,
             introIds: plan.introIds,
             kind,
             questionLimit: limit,
-            index,
-            rand: quizRng(now ^ 0x9e3779b9),
+            byId: (id) => loadedById.get(id),
+            counts: countKanjiReadings(loaded),
             learned,
+            crossed,
           })
         }
-        setQuiz(qp.quiz)
-        setQuizDone(false)
+        setPair(qp.pair)
+        setPairDone(false)
         const built2 = { ...built, cards: qp.cards }
         setSession(built2)
         setInClassReview(built2.cards[0]?.needsClassReview ?? false)
@@ -796,14 +816,13 @@ export function useStudySession({
   )
 
   /**
-   * 환기 퀴즈를 마친다 (다 풀었을 때도 건너뛸 때도). **이벤트·결과·요약 어느 것에도 안 넣는다** —
-   * 소요 시간만 기기에 남긴다(길어졌는지 재려는 계측). 다음 카드의 응답 시간은 지금부터 잰다.
+   * 짝 카드를 마친다 (다 봤을 때도 건너뛸 때도). **이벤트·결과·요약 어느 것에도 안 넣는다.**
+   * 다음 카드의 응답 시간은 지금부터 잰다.
    */
-  const finishQuiz = useCallback(() => {
-    saveQuizTime(performance.now() - quizStartedAt.current)
+  const finishPair = useCallback(() => {
     performance.mark('yomenai:advance')
     setTransitionSeq((n) => n + 1)
-    setQuizDone(true)
+    setPairDone(true)
     shownAt.current = performance.now()
   }, [])
 
@@ -817,8 +836,8 @@ export function useStudySession({
     if (error) return 'error'
     if (!session) return 'loading'
     if (idx >= session.cards.length) return 'done'
-    // 퀴즈 덩어리는 지연 검수 질문보다 먼저다 — 그 질문은 퀴즈 뒤 같은 카드에서 이어진다
-    if (quizPending(idx, session.cards.length, quiz?.at ?? null, quizDone)) return 'quiz'
+    // 짝 카드는 지연 검수 질문보다 먼저다 — 그 질문은 짝 카드 뒤 같은 카드에서 이어진다
+    if (pairPending(idx, session.cards.length, pair?.at ?? null, pairDone)) return 'pair'
     if (inClassReview) return 'classReview'
     if (card && !knewMeaning && (introIds.has(card.idiomId) || unknownMeaning.has(card.idiomId)))
       return 'intro'
@@ -828,8 +847,8 @@ export function useStudySession({
     error,
     session,
     idx,
-    quiz,
-    quizDone,
+    pair,
+    pairDone,
     inClassReview,
     card,
     introIds,
@@ -839,20 +858,15 @@ export function useStudySession({
     meaningDone,
   ])
 
-  // 덩어리 시간 계측의 시작점. 상태가 아니라 ref 라 렌더를 늘리지 않는다
-  useEffect(() => {
-    if (status === 'quiz') quizStartedAt.current = performance.now()
-  }, [status])
-
   const state: StudyState = {
     status,
     error: error ?? undefined,
     card,
     idiom,
     feedback: feedback ?? undefined,
-    // 퀴즈 덩어리는 한 칸이다 — 안 문항 번호는 안 세고, 분모는 카드 수에 그 한 칸을 더한 것이다
+    // 짝 카드는 한 칸이다 — 분모는 카드 수에 그 한 칸을 더한 것이다
     progress: {
-      ...quizProgress(idx, session?.cards.length ?? 0, quiz?.at ?? null, quizDone),
+      ...pairProgress(idx, session?.cards.length ?? 0, pair?.at ?? null, pairDone),
       intros: introIds.size,
     },
     summary: { total: results.length, correct: results.filter(Boolean).length },
@@ -870,7 +884,7 @@ export function useStudySession({
       ? { total: 2, given: dualGot.map((g) => g.reading) }
       : undefined,
     transitionSeq,
-    quiz: status === 'quiz' ? quiz?.questions : undefined,
+    pair: status === 'pair' ? pair?.card : undefined,
   }
 
   return [
@@ -883,7 +897,7 @@ export function useStudySession({
       seenIntro,
       voteMeaning,
       next,
-      finishQuiz,
+      finishPair,
     },
   ]
 }

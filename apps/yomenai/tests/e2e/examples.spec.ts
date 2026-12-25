@@ -47,7 +47,7 @@ test('예문은 문제 풀이 화면엔 없고 확인 단계에서만 나온다'
       continue
     }
 
-    // 환기 퀴즈 — 기록이 쌓인 뒤 세션 중간에 선다. 건너뛰기 한 탭으로 넘긴다 (못 넘기면 아래 break 로 루프가 끝난다)
+    // 쉬어 가는 짝 카드 — 기록이 쌓인 뒤 세션 중간에 선다. 건너뛰기 한 탭으로 넘긴다 (못 넘기면 아래 break 로 루프가 끝난다)
     const skipQuiz = page.getByRole('button', { name: '건너뛰기', exact: true })
     if (await skipQuiz.isVisible().catch(() => false)) {
       await skipQuiz.click()
