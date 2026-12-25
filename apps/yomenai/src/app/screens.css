@@ -1900,6 +1900,10 @@ button.cal-cell[aria-pressed='true'] .cal-dot {
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+/* 안내 문구는 한국어다. 일본어 서체 묶음에 두면 기기마다 다른 대체 글꼴로 그려져 좁은 화면에서 잘린다 (2026-12-25) */
+.search-input::placeholder {
+  font-family: var(--font-ko);
+}
 .search-scope {
   color: var(--text-faint);
   font-size: calc(13px * var(--ui-scale));
