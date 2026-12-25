@@ -1,6 +1,6 @@
 // 단어장 보기 기억 검증 — 기본값·저장·깨진 값·저장소가 막힌 경우
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadWordlistView, saveWordlistView } from './wordlistView.ts'
+import { loadWordlistView, memoAfter, saveWordlistView } from './wordlistView.ts'
 
 function stubStorage(): Map<string, string> {
   const map = new Map<string, string>()
@@ -46,5 +46,17 @@ describe('wordlistView', () => {
     })
     expect(loadWordlistView()).toBe('list')
     expect(() => saveWordlistView('card')).not.toThrow()
+  })
+})
+
+describe('memoAfter', () => {
+  it('메모를 안 건드린 쓰기(묶음 옮기기)는 있던 메모를 지킨다', () => {
+    expect(memoAfter('3장 첫 문단', undefined)).toBe('3장 첫 문단')
+    expect(memoAfter(undefined, undefined)).toBeUndefined()
+  })
+
+  it('고친 메모는 다듬어 쓰고, 비우면 없앤다', () => {
+    expect(memoAfter('옛 메모', ' 새 메모 ')).toBe('새 메모')
+    expect(memoAfter('옛 메모', '  ')).toBeUndefined()
   })
 })

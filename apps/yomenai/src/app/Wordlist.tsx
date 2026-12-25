@@ -29,7 +29,7 @@ import {
 import { rubyOf, type RubySegment } from '../core/ruby.ts'
 import { CardIcon, ListIcon } from './icons.tsx'
 import { WordCards } from './WordCards.tsx'
-import { loadWordlistView, saveWordlistView, type WordlistView } from './wordlistView.ts'
+import { loadWordlistView, memoAfter, saveWordlistView, type WordlistView } from './wordlistView.ts'
 
 interface Row {
   it: RuntimeIdiom
@@ -165,7 +165,7 @@ export function Wordlist() {
                   ? {
                       ...r,
                       list: next.list ?? r.list,
-                      ...(next.memo?.trim() ? { memo: next.memo.trim() } : { memo: undefined }),
+                      memo: memoAfter(r.memo, next.memo),
                     }
                   : r,
               )

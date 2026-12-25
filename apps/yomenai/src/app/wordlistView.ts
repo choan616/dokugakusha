@@ -23,3 +23,11 @@ export function saveWordlistView(view: WordlistView): void {
     /* 프라이빗 모드 — 이번 세션만 */
   }
 }
+
+/**
+ * 줄을 고친 뒤의 메모. 메모를 안 건드린 쓰기(묶음 옮기기)는 `edited` 가 없으므로 있던 메모를 지킨다 —
+ * 지우면 그다음 쓰기가 메모 없는 이벤트로 쌓여 메모가 정말로 사라진다 (2026-12-25)
+ */
+export function memoAfter(current: string | undefined, edited: string | undefined): string | undefined {
+  return edited === undefined ? current : edited.trim() || undefined
+}
