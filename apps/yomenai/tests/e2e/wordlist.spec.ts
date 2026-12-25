@@ -515,21 +515,23 @@ test('볼 묶음은 리스트와 카드에 같이 걸리고 기억되며, 담는
   await expect(filter).toHaveCount(0)
 
   await page.getByRole('button', { name: '+ 새 묶음' }).click()
-  await page.getByLabel('새 묶음 이름').fill('소설 A')
+  await page.getByLabel('새 묶음 이름').fill('긴 소설 제목의 묶음')
   await page.getByRole('button', { name: '만들기' }).click()
   await expand(row)
-  await row.locator('select').selectOption('소설 A')
-  await waitStars(page, 1, { list: '소설 A' })
+  await row.locator('select').selectOption('긴 소설 제목의 묶음')
+  await waitStars(page, 1, { list: '긴 소설 제목의 묶음' })
 
   // 옆의 보기 전환 버튼과 높이가 같다 (사용자 2026-12-25 「기존의 스타일과 다른 것은 원하지 않는다」)
   const height = async (l: Locator) => (await l.boundingBox())!.height
   expect(await height(filter)).toBe(await height(page.locator('.wl-view button').first()))
 
   await filter.click()
+  // 긴 이름도 한 줄이다
+  expect(await height(page.getByRole('menuitemradio', { name: '긴 소설 제목의 묶음' }))).toBe(44)
   await page.getByRole('menuitemradio', { name: '기본' }).click()
   await expect(page.locator('.review-row')).toHaveCount(1)
   await expect(page.locator('.review-row')).toContainText('愛好')
-  await expect(page.locator('.chip.on')).toHaveText('소설 A')
+  await expect(page.locator('.chip.on')).toHaveText('긴 소설 제목의 묶음')
 
   await page.getByRole('button', { name: '카드', exact: true }).click()
   await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(1, { timeout: 60_000 })
