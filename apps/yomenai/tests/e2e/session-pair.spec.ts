@@ -2,7 +2,7 @@
 // 입력·채점·기록 없음, 한 탭 건너뛰기, 진행 분모 그대로.
 //
 // 짝은 「이미 풀어 본 말」로만 만든다. 기록이 없는 새 기기에서는 재료가 없으므로, 같은 한자를 다르게 읽는
-// 동형동의(교정 모드 → 읽기 한 장) 넷을 한 시간 전에 맞힌 것으로 심어 「예전에 푼 표현」(`learned`) 재료로 쓴다.
+// 동형동의(교정 모드 → 읽기 한 장) 넷을 방금(1분 전) 맞힌 것으로 심어 「예전에 푼 표현」(`learned`) 재료로 쓴다.
 // 사전이 다시 빌드돼 이 넷이 조건을 잃으면 이 파일이 먼저 깨진다.
 import { expect, test, type Page } from '@playwright/test'
 
@@ -41,10 +41,14 @@ async function putEvents(page: Page, events: Record<string, unknown>[]): Promise
   )
 }
 
-/** 한 시간 전에 맞힌 읽기 — 기한 전이라 세션에는 안 나오고 짝 재료(`learned`)가 된다 */
+/**
+ * 1분 전에 맞힌 읽기 — 기한 전이라 세션에는 안 나오고 짝 재료(`learned`)가 된다.
+ * 한 시간 전으로 심으면 첫 정답 뒤 짧은 학습 간격이 이미 지나 세션 카드로 나오고, 짝 카드 뒤에 남으면
+ * 재료에서 빠져 세 번에 한 번꼴로 짝이 안 섰다 (2026-12-25, 세션 150개로 확인)
+ */
 function learnedRows(ids: string[]) {
   return ids.map((idiomId, i) => ({
-    id: `pair-learned-${i}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 3_600_000 - i,
+    id: `pair-learned-${i}`, userId: 'local', deviceId: 'e2e', at: Date.now() - 60_000 - i,
     idiomId, cardType: 'reading', mistakeType: null, deletedAt: null,
     type: 'review', grade: 3, answer: 'x', expected: 'x', correct: true, elapsedMs: 1000,
   }))
