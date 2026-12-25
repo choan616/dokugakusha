@@ -233,6 +233,8 @@ test('연 뒤 줄을 누르면 「퀴즈」 묶음에 담기고 ★, 다시 누�
   // 열기 전: ☆ 도 안내도 없고, 줄을 누르면 담기지 않고 열린다
   await expect(page.locator('.pair-star')).toHaveCount(0)
   await expect(page.locator('.pair-hint')).toBeHidden()
+  // 짝 카드 앞의 소개 카드가 남긴 기록(`meaningKnown`)은 짝 카드 몫이 아니다
+  const others0 = (await sessionEvents(page)).filter((e) => e.type !== 'star').length
   const stars0 = (await starEvents(page)).length
   const row = page.locator('.pair-row').first()
   await row.click()
@@ -261,7 +263,7 @@ test('연 뒤 줄을 누르면 「퀴즈」 묶음에 담기고 ★, 다시 누�
   expect(removed.idiomId).toBe(added.idiomId)
 
   // 담기·빼기 말고는 아무것도 안 남는다 — 채점 이벤트가 늘지 않는다
-  expect((await sessionEvents(page)).filter((e) => e.type !== 'review' && e.type !== 'star')).toEqual([])
+  expect((await sessionEvents(page)).filter((e) => e.type !== 'star')).toHaveLength(others0)
   expect(await page.evaluate(() => localStorage.getItem('yomenai.quizStarHint'))).toBe('1')
 })
 
