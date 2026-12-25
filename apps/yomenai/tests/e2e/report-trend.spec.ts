@@ -94,6 +94,11 @@ test('칩으로 전체와 코스별 선을 고르고, 점을 눌러 날짜별 �
   await expect(readout).toContainText('72%')
   await expect(readout).toContainText('최근 100회')
   await expect(trend.locator('.trend-line')).toHaveCount(1)
+  // 왼쪽부터 그려지고(2026-12-25), 끝나면 점선이 걷혀 온전한 선으로 남는다
+  const line = trend.locator('.trend-line')
+  expect(await line.evaluate((e) => getComputedStyle(e).animationName)).toBe('trend-draw')
+  expect(await line.evaluate((e: SVGElement) => parseFloat(e.style.getPropertyValue('--len')))).toBeGreaterThan(100)
+  await expect.poll(() => line.evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe('none')
 
   // 그림 왼쪽 끝을 누르면 가장 이른 날로 붙는다
   await trend.locator('.trend-hit').click({ position: { x: 2, y: 20 } })

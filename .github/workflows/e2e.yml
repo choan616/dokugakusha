@@ -1,0 +1,46 @@
+# PR 마다 브라우저 화면 테스트(e2e)를 돌린다 — 원격 세션에는 브라우저가 없어 여기서 확인한다 (2026-12-25)
+# 스펙끼리 IndexedDB 를 같이 써서 한 기계 안에서는 하나씩만 돈다(playwright.config.ts 의 workers: 1).
+# 그래서 기계를 넷으로 나눈다. 사전 원본(data/dict)은 필요 없다 — 화면은 public/dict 를 읽는다
+name: e2e
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      # 한 조각이 실패해도 나머지 결과를 끝까지 본다
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      # 날짜가 걸린 화면을 사용자와 같은 시간대로 본다
+      TZ: Asia/Seoul
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      # 크롬은 실행 환경에 이미 있다. iOS 계열 확인용 WebKit 만 받는다
+      - run: npx playwright install --with-deps webkit
+        working-directory: apps/yomenai
+      - run: npm run e2e -w apps/yomenai -- --shard=${{ matrix.shard }}/4 --trace=retain-on-failure
+      # 실패한 테스트의 화면 기록 — Actions 실행 페이지에서 받아 본다
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-${{ matrix.shard }}
+          path: apps/yomenai/test-results
+          retention-days: 7

@@ -61,7 +61,8 @@ test('찾기 안내 문구는 320px 에서도 입력칸 안에 다 들어간다'
   const { need, have } = await input.evaluate((el: HTMLInputElement) => {
     const cs = getComputedStyle(el)
     const ctx = document.createElement('canvas').getContext('2d')!
-    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+    const family = getComputedStyle(el, '::placeholder').fontFamily
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${family}`
     return {
       need: ctx.measureText(el.placeholder).width,
       have: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
