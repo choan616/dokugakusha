@@ -29,7 +29,14 @@ import {
 import { rubyOf, type RubySegment } from '../core/ruby.ts'
 import { CardIcon, ListIcon } from './icons.tsx'
 import { WordCards } from './WordCards.tsx'
-import { loadWordlistView, saveWordlistView, type WordlistView } from './wordlistView.ts'
+import {
+  loadWordlistFilter,
+  loadWordlistView,
+  memoAfter,
+  saveWordlistFilter,
+  saveWordlistView,
+  type WordlistView,
+} from './wordlistView.ts'
 
 interface Row {
   it: RuntimeIdiom
@@ -55,6 +62,10 @@ export function Wordlist() {
   const [error, setError] = useState<string | null>(null)
   const [current, setCurrent] = useState(loadCurrentList)
   const [view, setView] = useState<WordlistView>(loadWordlistView)
+  /** 볼 묶음 (2026-12-25). 담는 묶음(`current`)과 따로다. null 이면 전체 */
+  const [filter, setFilter] = useState(loadWordlistFilter)
+  /** 펼쳐 둔 줄 — 한 번에 하나다. 버튼은 이 줄에만 선다 */
+  const [openId, setOpenId] = useState<string | null>(null)
   /** 카드 보기에서만 필요하다(1.5MB). 처음 카드로 볼 때 받는다 */
   const [examples, setExamples] = useState<Map<string, string[]> | null>(null)
 
@@ -73,6 +84,11 @@ export function Wordlist() {
   const pickView = (next: WordlistView) => {
     setView(next)
     saveWordlistView(next)
+  }
+
+  const pickFilter = (next: string | null) => {
+    setFilter(next)
+    saveWordlistFilter(next)
   }
 
   useEffect(() => {
@@ -165,7 +181,7 @@ export function Wordlist() {
                   ? {
                       ...r,
                       list: next.list ?? r.list,
-                      ...(next.memo?.trim() ? { memo: next.memo.trim() } : { memo: undefined }),
+                      memo: memoAfter(r.memo, next.memo),
                     }
                   : r,
               )
@@ -205,6 +221,10 @@ export function Wordlist() {
     return [...map]
   }, [rows])
 
+  /** 실제로 거르는 묶음. 기억해 둔 묶음이 비었거나 이름이 바뀌었으면 전체로 본다 — 빈 화면에 갇히지 않게 */
+  const shownList = filter !== null && grouped.some(([name]) => name === filter) ? filter : null
+  const shown = shownList === null ? grouped : grouped.filter(([name]) => name === shownList)
+
   const pickList = (name: string) => {
     setCurrent(name)
     saveCurrentList(name)
@@ -226,6 +246,12 @@ export function Wordlist() {
         setCurrent(nextName)
         saveCurrentList(nextName)
       }
+      // 보고 있던 묶음의 이름이 바뀌면 따라가고, 삭제하면 전체로 돌아간다
+      if (filter === name) {
+        const next = nextName === DEFAULT_LIST ? null : nextName
+        setFilter(next)
+        saveWordlistFilter(next)
+      }
       for (const r of targets) {
         void appendEvent(
           db(),
@@ -239,7 +265,7 @@ export function Wordlist() {
         )
       }
     },
-    [rows, current],
+    [rows, current, filter],
   )
 
   /** 카드 보기는 화면 높이를 다 쓴다 — 스크롤하는 목록이 아니라 한 장씩 넘기는 덱이라서 */
@@ -249,6 +275,23 @@ export function Wordlist() {
     <section className={`screen${cardMode ? ' wl-cards-mode' : ''}`}>
       <div className="screen-bar">
         <h2>단어장</h2>
+        {/* 볼 묶음 (2026-12-25 사용자 승인). 리스트·카드에 같이 걸린다. 묶음이 하나면 고를 게 없어 안 보인다.
+            「지금 담는 묶음」 칩으로 거르지 않는다 — 옛 책을 훑어보는 사이 담는 자리가 바뀐다 */}
+        {grouped.length > 1 && (
+          <select
+            className="wl-filter"
+            aria-label="볼 묶음"
+            value={shownList ?? ''}
+            onChange={(e) => pickFilter(e.target.value || null)}
+          >
+            <option value="">전체 묶음</option>
+            {grouped.map(([name]) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
         {/* 보기는 상단에서 고른다 (사용자 요청 2026-10-01). 고른 보기는 기기가 기억한다 */}
         <div className="seg wl-view" role="group" aria-label="보기">
           {/* 아이콘만 있으니 이름은 aria-label 이 맡는다 */}
@@ -284,6 +327,8 @@ export function Wordlist() {
               <p className="empty">불러오고 있어요…</p>
             ) : (
               <WordCards
+                // 볼 묶음을 바꾸면 덱을 첫 장부터 새로 연다
+                key={shownList ?? ''}
                 tagMenu={{
                   lists,
                   onMove: (id, list) => {
@@ -292,7 +337,7 @@ export function Wordlist() {
                   },
                   onRename: retag,
                 }}
-                cards={rows.map((r) => ({
+                cards={(shownList === null ? rows : rows.filter((r) => r.list === shownList)).map((r) => ({
                   item: {
                     id: r.it.idiomId,
                     headword: r.it.headword,
@@ -319,7 +364,7 @@ export function Wordlist() {
             {rows.length === 0 ? (
               <p className="empty">아직 담은 표현이 없어요. 찾기에서 + 를 누르면 여기 쌓여요.</p>
             ) : (
-              grouped.map(([name, items]) => (
+              shown.map(([name, items]) => (
                 <div key={name} className="wl-group">
                   <GroupHeader
                     name={name}
@@ -328,12 +373,16 @@ export function Wordlist() {
                     onRename={(next) => retag(name, next)}
                     onDelete={() => retag(name, DEFAULT_LIST)}
                   />
-                  <ul className="review-list">
+                  <ul className="review-list wl-list">
                     {items.map((r) => (
                       <WordRow
                         key={r.it.idiomId}
                         row={r}
                         lists={lists}
+                        open={openId === r.it.idiomId}
+                        onToggle={() =>
+                          setOpenId((id) => (id === r.it.idiomId ? null : r.it.idiomId))
+                        }
                         onWrite={(next) => write(r, next)}
                       />
                     ))}
@@ -506,33 +555,49 @@ function GroupHeader({
   )
 }
 
+/**
+ * 단어 한 줄 — 표기·읽기·상태와 뜻만 보이고, 누르면 그 자리에서 메모·빼기·묶음이 펼쳐진다
+ * (2026-12-25 사용자 승인). 전에는 버튼 셋이 줄마다 늘 서서 한 화면에 네댓 단어뿐이었다
+ */
 function WordRow({
   row,
   lists,
+  open,
+  onToggle,
   onWrite,
 }: {
   row: Row
   lists: string[]
+  open: boolean
+  onToggle: () => void
   onWrite: (next: { on: boolean; list?: string; memo?: string }) => void
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(row.memo ?? '')
 
   return (
-    <li className="review-row">
-      <div className="review-head">
-        <span className="r-main" lang="ja">
-          {row.it.headword}
+    <li className={`review-row wl-row${open ? ' open' : ''}`}>
+      <button type="button" className="wl-row-head" aria-expanded={open} onClick={onToggle}>
+        <span className="review-head">
+          <span className="r-main" lang="ja">
+            {row.it.headword}
+          </span>
+          <span className="r-sub" lang="ja">
+            {row.it.reading}
+          </span>
+          <span className="wl-state dim">{stateLabel(row)}</span>
         </span>
-        <span className="r-sub" lang="ja">
-          {row.it.reading}
-        </span>
-        <span className="wl-state dim">{stateLabel(row)}</span>
-      </div>
-      {row.it.koMeaning?.definition && <p className="review-def">{row.it.koMeaning.definition}</p>}
-      {row.memo && !editing && <p className="wl-memo">메모: {row.memo}</p>}
+        {(row.it.koMeaning?.definition || row.memo) && (
+          <span className="wl-line">
+            {row.it.koMeaning?.definition && (
+              <span className="review-def">{row.it.koMeaning.definition}</span>
+            )}
+            {row.memo && <span className="wl-memo">메모: {row.memo}</span>}
+          </span>
+        )}
+      </button>
 
-      {editing ? (
+      {!open ? null : editing ? (
         <div className="review-edit">
           <input
             className="search-input"

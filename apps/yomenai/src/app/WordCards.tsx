@@ -45,13 +45,17 @@ export function WordCards({
   onClose?: () => void
 }) {
   const track = useRef<HTMLElement | null>(null)
-  const [at, setAt] = useState(0)
+  const [scrolled, setAt] = useState(0)
+  /** 지금 장. 마지막 카드가 덱에서 빠지면 스크롤 이벤트가 오기 전에도 범위 안에 있게 한다 */
+  const at = Math.min(scrolled, Math.max(0, cards.length - 1))
   const [exIndex, setExIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   // 장이 바뀌면 렌더 중에 되돌린다 (Browse 와 같은 이유 — effect 로 하면 한 번 더 그린다)
-  const [seen, setSeen] = useState(0)
-  if (seen !== at) {
-    setSeen(at)
+  // 장 번호가 아니라 말로 가른다 — 묶음을 걸러 볼 때 카드를 다른 묶음으로 옮기면 그 자리에 다음 말이
+  // 들어오는데, 번호만 보면 앞 말에서 연 읽기가 열린 채 남는다 (2026-12-25)
+  const [seen, setSeen] = useState(cards[0]?.item.id)
+  if (seen !== cards[at]?.item.id) {
+    setSeen(cards[at]?.item.id)
     setExIndex(0)
     setRevealed(false)
   }

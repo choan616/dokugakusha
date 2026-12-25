@@ -2571,6 +2571,92 @@ p.rule-record {
   margin-left: auto;
   font-size: calc(0.72rem * var(--ui-scale));
 }
+/* 볼 묶음 고르기 (2026-12-25) — 책 이름이 길어도 보기 전환 버튼을 밀어내지 않는다 */
+.wl-filter {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 50%;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: calc(0.8rem * var(--ui-scale));
+  text-overflow: ellipsis;
+}
+.wl-filter + .wl-view {
+  margin-left: 0;
+}
+/* 단어 줄 (2026-12-25) — 상자를 줄마다 두지 않고 선으로만 가른다. 뜻 검수 화면의 `.review-row` 는 그대로다 */
+.wl-list {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+.wl-row {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+.wl-row + .wl-row {
+  border-top: 1px solid var(--border);
+}
+.wl-row-head {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+/* 목록이 모서리를 자르므로 초점 테두리를 안쪽에 그린다 */
+.wl-row-head:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: -2px;
+}
+.wl-line {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-top: 2px;
+}
+.wl-line .review-def,
+.wl-line .wl-memo {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-line .review-def {
+  font-size: calc(14px * var(--ui-scale));
+  color: var(--text-dim);
+}
+/* 뜻이 길어도 메모가 밀려나지 않게 제 몫을 지킨다 */
+.wl-line .wl-memo {
+  flex: 0 0 auto;
+  max-width: 50%;
+}
+/* 펼친 줄은 뜻과 메모를 다 보인다 */
+.wl-row.open .wl-line {
+  flex-direction: column;
+  gap: 4px;
+}
+.wl-row.open .wl-line > * {
+  max-width: 100%;
+  white-space: normal;
+}
+.wl-row .review-acts,
+.wl-row .review-edit {
+  margin: 0;
+  padding: 2px 14px 14px;
+}
 /* 상단 보기 전환 (2026-10-01) — 화면 바 오른쪽. `.seg` 는 설정용이라 40px·flex:1 이다 */
 .wl-view {
   margin-left: auto;
