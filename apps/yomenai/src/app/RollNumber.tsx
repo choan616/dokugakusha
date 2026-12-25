@@ -1,6 +1,6 @@
 // 숫자가 이전 값에서 새 값으로 올라가는 표시 — 세션 요약의 「읽게 된 말」이 쓴다 (2026-12-25 사용자 승인)
 import { useEffect, useState } from 'react'
-import { ROLL_DELAY_MS, rollAt } from './rollNumber.ts'
+import { ROLL_DELAY_MS, rollAt } from './rollAt.ts'
 
 export function RollNumber({ from, to }: { from: number; to: number }) {
   const [value, setValue] = useState(() =>
