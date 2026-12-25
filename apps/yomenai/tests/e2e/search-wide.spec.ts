@@ -83,7 +83,7 @@ test('담은 밴드 4 가 세션에 소개로 나오고, 뜻은 안 묻는다', 
   const head = page.locator('.headword').first()
   await expect(head).toBeVisible({ timeout: 60_000 })
   let met = false
-  // 담은 말은 다섯째 장 안에 선다. 앞의 카드는 읽기(SKIP → 다음)든 뜻(뜻 보기 → 몰랐어요 → 다음)이든 넘긴다 (2026-12-25)
+  // 담은 말은 다섯째 장 안에 선다. 앞의 카드가 읽기든 뜻이든, 뜻을 먼저 묻는 카드든 넘긴다 (2026-12-25)
   for (let i = 0; i < 20 && !met; i++) {
     const text = (await head.innerText().catch(() => '')).replace(/\s/g, '')
     if (text.includes('陰鬱')) {
@@ -92,7 +92,7 @@ test('담은 밴드 4 가 세션에 소개로 나오고, 뜻은 안 묻는다', 
       await expect(page.locator('.card-head .tag').first()).not.toContainText('뜻')
       break
     }
-    const next = page.getByRole('button', { name: /SKIP|다음|봤어요|뜻 보기|몰랐어요/ }).first()
+    const next = page.getByRole('button', { name: /SKIP|다음|봤어요|뜻 보기|몰랐어요|알고 있었다|건너뛰기/ }).first()
     if (!(await next.isVisible().catch(() => false))) break
     await next.click()
     await page.waitForTimeout(400)
