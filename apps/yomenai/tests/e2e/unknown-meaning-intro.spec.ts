@@ -24,6 +24,11 @@ test('뜻을 몰랐다고 답하면 바로 시험하지 않고 소개를 보여�
   await page.reload()
   await page.getByRole('button', { name: '세션 시작' }).click()
 
+  // 소개가 없는 세션이라 시작 가림막 없이 첫 카드가 바로 선다 (2026-12-25).
+  // count() 는 기다리지 않는다 — 1.2초 뒤 사라진 것과 처음부터 없는 것을 가른다
+  await expect(page.locator('.study-bar')).toBeVisible({ timeout: 15_000 })
+  expect(await page.locator('.chapter-title').count()).toBe(0)
+
   const ask = page.getByRole('button', { name: '몰랐다', exact: true })
   await expect(ask).toBeVisible({ timeout: 15_000 })
   const kanjiOf = async () =>

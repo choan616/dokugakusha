@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 
 /**
  * 세션 첫 카드 앞에 잠깐 뜨는 챕터 타이틀. 1.2초 뒤 사라진다.
+ * **소개가 섞인 세션에만 뜬다** (2026-12-25) — 문제 수만 말하는 날은 매번 1.2초를 기다릴 값이 없다.
  *
  * 소개는 문제 수에 안 드니 **갈라서 말한다** (2026-09-14). 「20장」 이 설정값인데
  * 화면에 25가 뜨면 설정이 거짓말한 것처럼 보인다.
@@ -12,7 +13,8 @@ import { useEffect, useState } from 'react'
  * 문제 대신 끼어든다(`planIntros` 가 첫 등장 자리를 지킨다). 안 지킬 약속을 문구로 하지 않는다.
  */
 export function ChapterTitle({ total, intros }: { total: number; intros: number }) {
-  const [gone, setGone] = useState(false)
+  // 시작할 때 한 번만 정한다 — 도중에 「몰랐다」로 소개가 생겨도 뒤늦게 뜨지 않는다
+  const [gone, setGone] = useState(intros === 0)
   useEffect(() => {
     const t = setTimeout(() => setGone(true), 1200)
     return () => clearTimeout(t)
@@ -23,11 +25,9 @@ export function ChapterTitle({ total, intros }: { total: number; intros: number 
       <p>
         이번 세션, 문제 <b>{total - intros}장</b>이에요
       </p>
-      {intros > 0 && (
-        <p className="dim">
-          처음 보는 <b>{intros}개</b>는 문제 대신 설명으로 나와요
-        </p>
-      )}
+      <p className="dim">
+        처음 보는 <b>{intros}개</b>는 문제 대신 설명으로 나와요
+      </p>
       <p className="dim">시작할게요</p>
     </div>
   )
