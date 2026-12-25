@@ -2571,21 +2571,33 @@ p.rule-record {
   margin-left: auto;
   font-size: calc(0.72rem * var(--ui-scale));
 }
-/* 볼 묶음 고르기 (2026-12-25) — 책 이름이 길어도 보기 전환 버튼을 밀어내지 않는다 */
+/* 볼 묶음 고르기 (2026-12-25) — 옆의 보기 전환 버튼과 같은 높이·테두리이고, 목록은 카드의 묶음 알약과 같은 것이다.
+   책 이름이 길어도 보기 전환 버튼을 밀어내지 않는다 */
 .wl-filter {
+  display: flex;
   flex: 0 1 auto;
   min-width: 0;
-  max-width: 50%;
-  min-height: 44px;
   margin-left: auto;
-  padding: 6px 10px;
+}
+.wl-filter-btn {
+  position: relative;
+  height: 36px;
+  padding: 0 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--surface);
-  color: var(--text);
-  font-family: inherit;
-  font-size: calc(0.8rem * var(--ui-scale));
-  text-overflow: ellipsis;
+  font-size: calc(14px * var(--ui-scale));
+}
+/* 눌리는 높이 44px. `::after` 는 화살표가 쓴다 */
+.wl-filter-btn::before {
+  content: '';
+  position: absolute;
+  inset: -5px 0;
+}
+/* 화면 오른쪽에 있어 목록을 오른쪽 끝에 맞춘다 */
+.wl-filter .tag-menu {
+  left: auto;
+  right: 0;
 }
 .wl-filter + .wl-view {
   margin-left: 0;
@@ -2725,10 +2737,13 @@ p.rule-record {
   align-items: center;
   gap: 6px;
   max-width: 100%;
+  color: var(--text);
+}
+.tag-pick-text {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text);
 }
 /* 누를 수 있다는 표시 — 글자가 아니라 모양이라 폰트에 안 흔들린다 */
 .tag-pick-btn::after {

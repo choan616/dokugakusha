@@ -510,7 +510,7 @@ test('볼 묶음은 리스트와 카드에 같이 걸리고 기억되며, 담는
   await open(page)
   const row = page.locator('.review-row').filter({ hasText: '明白' })
   await expect(row).toBeVisible({ timeout: 60_000 })
-  const filter = page.getByLabel('볼 묶음')
+  const filter = page.getByRole('button', { name: /^볼 묶음/ })
   // 묶음이 하나면 고를 게 없다
   await expect(filter).toHaveCount(0)
 
@@ -521,7 +521,12 @@ test('볼 묶음은 리스트와 카드에 같이 걸리고 기억되며, 담는
   await row.locator('select').selectOption('소설 A')
   await waitStars(page, 1, { list: '소설 A' })
 
-  await filter.selectOption('기본')
+  // 옆의 보기 전환 버튼과 높이가 같다 (사용자 2026-12-25 「기존의 스타일과 다른 것은 원하지 않는다」)
+  const height = async (l: Locator) => (await l.boundingBox())!.height
+  expect(await height(filter)).toBe(await height(page.locator('.wl-view button').first()))
+
+  await filter.click()
+  await page.getByRole('menuitemradio', { name: '기본' }).click()
   await expect(page.locator('.review-row')).toHaveCount(1)
   await expect(page.locator('.review-row')).toContainText('愛好')
   await expect(page.locator('.chip.on')).toHaveText('소설 A')
@@ -532,6 +537,7 @@ test('볼 묶음은 리스트와 카드에 같이 걸리고 기억되며, 담는
   await page.reload()
   await page.locator('.tabbar').getByRole('button', { name: '단어장' }).click()
   await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(1, { timeout: 60_000 })
-  await filter.selectOption('')
+  await filter.click()
+  await page.getByRole('menuitemradio', { name: '전체 묶음' }).click()
   await expect(page.locator('.wl-deck .browse-slide')).toHaveCount(2)
 })

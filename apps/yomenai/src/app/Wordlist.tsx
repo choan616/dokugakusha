@@ -28,6 +28,7 @@ import {
 } from '../dict/load.ts'
 import { rubyOf, type RubySegment } from '../core/ruby.ts'
 import { CardIcon, ListIcon } from './icons.tsx'
+import { ListMenu } from './ListMenu.tsx'
 import { WordCards } from './WordCards.tsx'
 import {
   loadWordlistFilter,
@@ -278,19 +279,18 @@ export function Wordlist() {
         {/* 볼 묶음 (2026-12-25 사용자 승인). 리스트·카드에 같이 걸린다. 묶음이 하나면 고를 게 없어 안 보인다.
             「지금 담는 묶음」 칩으로 거르지 않는다 — 옛 책을 훑어보는 사이 담는 자리가 바뀐다 */}
         {grouped.length > 1 && (
-          <select
-            className="wl-filter"
-            aria-label="볼 묶음"
-            value={shownList ?? ''}
-            onChange={(e) => pickFilter(e.target.value || null)}
-          >
-            <option value="">전체 묶음</option>
-            {grouped.map(([name]) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
+          <div className="wl-filter">
+            <ListMenu
+              current={shownList ?? ''}
+              items={[
+                { value: '', text: '전체 묶음' },
+                ...grouped.map(([name]) => ({ value: name, text: name })),
+              ]}
+              label={`볼 묶음, ${shownList ?? '전체'}`}
+              className="wl-filter-btn"
+              onPick={(name) => pickFilter(name || null)}
+            />
+          </div>
         )}
         {/* 보기는 상단에서 고른다 (사용자 요청 2026-10-01). 고른 보기는 기기가 기억한다 */}
         <div className="seg wl-view" role="group" aria-label="보기">
