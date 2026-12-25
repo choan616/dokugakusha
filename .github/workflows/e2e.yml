@@ -37,6 +37,9 @@ jobs:
       - run: npx playwright install --with-deps webkit
         working-directory: apps/yomenai
       - run: npm run e2e -w apps/yomenai -- --shard=${{ matrix.shard }}/4 --trace=retain-on-failure
+      # 실패한 순간의 화면 내용을 로그에 남긴다 — 원격 세션은 아래 파일을 못 받고 로그만 읽을 수 있다
+      - if: failure()
+        run: find apps/yomenai/test-results -name error-context.md -exec cat {} +
       # 실패한 테스트의 화면 기록 — Actions 실행 페이지에서 받아 본다
       - uses: actions/upload-artifact@v4
         if: failure()

@@ -48,7 +48,8 @@ async function seedToday(page: Page, count: number): Promise<void> {
 async function boot(page: Page, hour: number, skipIntro = true): Promise<void> {
   await page.clock.setFixedTime(new Date(2026, 8, 15, hour, 0, 0))
   await page.goto('/')
-  await expect(page.getByRole('button', { name: '세션 시작' })).toBeVisible({ timeout: 20_000 })
+  // 첫 계산이 끝난 뒤에 심는다. 계산 도중에 심으면 이 첫 화면이 토스트를 띄워 그날 몫을 써 버린다 (2026-12-25)
+  await expect(page.getByRole('button', { name: /진단 건너뛰기/ })).toBeEnabled({ timeout: 60_000 })
   await page.evaluate((skipIntro) => {
     if (skipIntro) localStorage.setItem('yomenai:diagnosticDone', '1')
     localStorage.setItem('yomenai:welcomeSeen', '1')
