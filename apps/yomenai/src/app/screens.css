@@ -698,6 +698,20 @@
   stroke-linejoin: round;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
+  /* 시트가 올라온 뒤 왼쪽부터 그려진다 (2026-12-25). 시트를 열 때 한 번이고, 코스를 바꿀 때는 바로 바뀐다 */
+  animation: trend-draw 700ms ease-out 240ms backwards;
+}
+/* 점은 선이 닿은 뒤에 나타난다 */
+.trend-dot-end {
+  animation: fade-in 200ms ease-out 800ms backwards;
+}
+@keyframes trend-draw {
+  from {
+    stroke-dasharray: 0 var(--len);
+  }
+  to {
+    stroke-dasharray: var(--len) var(--len);
+  }
 }
 .trend-cross {
   stroke: var(--text-faint);
@@ -3488,4 +3502,8 @@ p.rule-record {
 /* 인트로가 떠 있는 동안 홈 제목은 가린다 — 움직이는 로고가 그 자리에 내려앉는다 */
 html[data-intro] .home h1 {
   visibility: hidden;
+}
+/* 올라가는 숫자 — 자릿수 폭이 같아야 뒤 글자가 안 흔들린다 (2026-12-25) */
+.roll-number {
+  font-variant-numeric: tabular-nums;
 }

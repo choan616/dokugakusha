@@ -26,6 +26,15 @@ const mdKo = (date: string) => {
   return `${m}월 ${d}일`
 }
 
+/**
+ * 선을 그리는 모션에 쓸 길이를 화면 픽셀로 잰다. `non-scaling-stroke` 는 점선 길이도 화면 픽셀로 읽는다.
+ * 모션이 끝나면 점선이 걷히므로 길이가 조금 어긋나도 선은 온전하다
+ */
+function measureLine(el: SVGPathElement | null) {
+  if (el === null) return
+  el.style.setProperty('--len', `${Math.ceil(el.getTotalLength() * (el.getScreenCTM()?.a ?? 1))}px`)
+}
+
 export function AccuracyTrend({
   trends,
   courses,
@@ -147,6 +156,7 @@ export function AccuracyTrend({
 
             {points.length >= 2 && (
               <path
+                ref={measureLine}
                 className="trend-line"
                 stroke={color}
                 d={smoothPath(points.map((p, i) => ({ x: X(i), y: Y(p.rate) })))}
@@ -154,7 +164,7 @@ export function AccuracyTrend({
             )}
             {/* 눌러서 고른 날은 세로선이 붙는다(기본인 마지막 점에는 없다). 점에는 바탕색 고리를 둘러 선 위에서도 또렷하다 */}
             {at !== null && <line className="trend-cross" x1={X(active)} x2={X(active)} y1={PLOT.t} y2={PLOT.b} />}
-            <circle className="trend-dot-mark" cx={X(active)} cy={Y(cur!.rate)} r={5} fill={color} />
+            <circle className="trend-dot-mark trend-dot-end" cx={X(active)} cy={Y(cur!.rate)} r={5} fill={color} />
             {active !== points.length - 1 && (
               <circle className="trend-dot-mark" cx={X(points.length - 1)} cy={Y(points.at(-1)!.rate)} r={4} fill={color} />
             )}
