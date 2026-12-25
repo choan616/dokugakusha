@@ -33,7 +33,16 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # 실행 환경에 한글·일본어 글꼴이 없어 글자 폭을 재는 검사가 틀린다
+      - run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
       # 크롬은 실행 환경에 이미 있다. iOS 계열 확인용 WebKit 만 받는다
       - run: npx playwright install --with-deps webkit
         working-directory: apps/yomenai
-      - run: npm run e2e -w apps/yomenai -- --shard=${{ matrix.shard }}/4
+      - run: npm run e2e -w apps/yomenai -- --shard=${{ matrix.shard }}/4 --trace=retain-on-failure
+      # 실패한 테스트의 화면 기록 — Actions 실행 페이지에서 받아 본다
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-${{ matrix.shard }}
+          path: apps/yomenai/test-results
+          retention-days: 7
