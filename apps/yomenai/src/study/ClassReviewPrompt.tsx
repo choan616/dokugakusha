@@ -9,9 +9,8 @@ interface Props {
 export function ClassReviewPrompt({ idiom, onAnswer }: Props) {
   return (
     <div className="card">
-      <div className="card-head">
-        <span className="tag">확인</span>
-      </div>
+      {/* 이름표 없이 자리만 — 다른 카드와 글자 높이를 맞춘다 */}
+      <div className="card-head" />
       <div className="card-body">
         <p className="prompt-q">이 숙어, 뜻은 알고 있었어요?</p>
         <p className="headword" lang="ja">

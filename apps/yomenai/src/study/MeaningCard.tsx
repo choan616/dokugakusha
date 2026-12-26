@@ -68,11 +68,7 @@ export function MeaningCard({ idiom, ruby, graded, onGrade, onNext, vote, onVote
           </button>
         )}
 
-        {revealed || graded ? (
-          <p className="meaning">{meaning || '뜻 미등록'}</p>
-        ) : (
-          <p className="meaning placeholder">뜻을 떠올려 볼까요?</p>
-        )}
+        {(revealed || graded) && <p className="meaning">{meaning || '뜻 미등록'}</p>}
 
         {/* 뜻 평가 (2026-09-22). 글자 버튼("이 뜻 이상해요")이 눈에 안 들어온다는 지적에
             엄지 둘로 바꿨다. 누르고 나서 하던 대로 답하면 된다: 카드를 넘기지 않는다.

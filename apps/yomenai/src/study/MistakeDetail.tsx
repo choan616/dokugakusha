@@ -13,14 +13,14 @@ import {
   type ContrastGroup,
   type SharedIdiom,
 } from './mistakeDetail.ts'
-import { mistakeHint, mistakeLabel, RULE_MISTAKES } from './mistakeLabels.ts'
+import { mistakeLabel, RULE_MISTAKES } from './mistakeLabels.ts'
 import { Mixed, RuleBody } from '../app/RuleBody.tsx'
 import { ruleForMistake, ruleSection } from '../app/rules.ts'
 import type { VoicingKind } from '../core/mistakes.ts'
 
 interface Props {
   idiom: RuntimeIdiom
-  /** 방금 붙은 오답 유형. 규칙형이면 해설 한 줄을 대조 바로 위에 놓는다 (Phase 11) */
+  /** 방금 붙은 오답 유형. 규칙형이면 이름을 대조 바로 위에 놓는다 (Phase 11) */
   mistakeType: MistakeType | null
   /** RENDAKU 안에서 어느 갈래였나 (2026-09-17). 펼칠 절과 이름을 이게 정한다 */
   voicing?: VoicingKind | null
@@ -97,13 +97,11 @@ export function MistakeDetail({ idiom, mistakeType, voicing = null, onClose }: P
           </p>
         )}
 
-        {/* 해설은 규칙형 오답에만. 대조 바로 위에 놓아 "무엇을 볼지" 가리키는 라벨로 쓴다 */}
+        {/* 규칙형 오답의 이름. 대조 바로 위에 놓아 "무엇을 볼지" 가리킨다. 해설 문장은 방금 본 카드와
+            아래 「왜 그런가」에 이미 있어 뺐다 (2026-12-26) */}
         {advice && (
-          <p className="md-rule">
+          <p className="wrong-answer">
             <span className="tag">{mistakeLabel(advice, voicing)}</span>
-            <span className="md-rule-text">
-              <Mixed text={mistakeHint(advice, voicing)} />
-            </span>
           </p>
         )}
 
@@ -150,7 +148,7 @@ export function MistakeDetail({ idiom, mistakeType, voicing = null, onClose }: P
         </ul>
         )}
 
-        {/* 규칙 심화 (2026-09-17) — 위의 한 줄이 "무슨 유형인지" 라면 여기는 "왜 그런지" 다.
+        {/* 규칙 심화 (2026-09-17) — 위의 이름이 "무슨 유형인지" 라면 여기는 "왜 그런지" 다.
             세션 중에 규칙 화면으로 나가면 세션 큐가 초기화되므로 그 절을 여기서 인라인으로
             펼친다. 전체 지도는 홈·리포트에서 연다 (context-notes 2026-09-17) */}
         {rule && (
