@@ -1,6 +1,6 @@
 // 요약 도넛 — 푼 순서대로 정오 호가 서고, 가운데 배지는 많은 쪽 색을 따른다
 import { describe, expect, it } from 'vitest'
-import { DONUT_MAX_SEGMENTS, donutSegments } from './summaryDonut.ts'
+import { DONUT_MAX_SEGMENTS, donutDoneMs, donutSegments } from './summaryDonut.ts'
 
 const C = 100
 
@@ -45,5 +45,12 @@ describe('donutSegments', () => {
 
   it('카드가 많고 결과가 하나뿐이면 구분선이 없다', () => {
     expect(donutSegments(Array(DONUT_MAX_SEGMENTS + 5).fill(true), C).seps).toEqual([])
+  })
+})
+
+describe('donutDoneMs — 마지막 호가 다 그려지는 때', () => {
+  it('호마다 40ms 씩 늦게 시작하고, 묶인 한 호면 바로 끝난다', () => {
+    expect(donutDoneMs(1)).toBe(530)
+    expect(donutDoneMs(20)).toBe(1290)
   })
 })

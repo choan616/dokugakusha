@@ -40,3 +40,8 @@ export function donutSegments(results: boolean[], circ: number): { arcs: DonutAr
   }
   return { arcs, seps: arcs.length > 1 ? arcs.map((a) => a.from) : [] }
 }
+
+/** 도넛의 마지막 호가 다 그려지는 때(ms). `study.css` 의 `.donut-arc` 모션(250ms 뒤 40ms 간격, 280ms)과 맞춘다 */
+export function donutDoneMs(arcCount: number): number {
+  return 250 + Math.max(0, arcCount - 1) * 40 + 280
+}

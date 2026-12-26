@@ -71,6 +71,22 @@ export function buildStreak(
   return { current, todayDone, longest, total: days.length, milestones }
 }
 
+/** 오늘 달성한 이정표. 없으면 undefined */
+export function todayMilestone(streak: StreakRecord, todayKey: string): Milestone | undefined {
+  const last = streak.milestones.at(-1)
+  return last?.date === todayKey ? last : undefined
+}
+
+/** 이번 세션으로 처음 닿은 이정표. 같은 날 앞 세션에서 이미 닿았으면 undefined */
+export function newMilestone(
+  before: StreakRecord,
+  after: StreakRecord,
+  todayKey: string,
+): Milestone | undefined {
+  const hit = todayMilestone(after, todayKey)
+  return hit && todayMilestone(before, todayKey)?.id !== hit.id ? hit : undefined
+}
+
 /** 이정표 이름 — "1주 연속" */
 export function milestoneLabel(days: number): string {
   return `${days / 7}주 연속`

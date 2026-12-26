@@ -17,14 +17,14 @@
 //    3장만 넘기고 나가도 칸은 채워진다 (`report-attendance.spec.ts` 가 재현한다)
 import type { ReactNode } from 'react'
 import type { DayRecord } from '../core/attendance.ts'
-import { milestoneLabel, nextMilestone, type StreakRecord } from '../core/streak.ts'
+import {
+  milestoneLabel,
+  newMilestone,
+  nextMilestone,
+  todayMilestone,
+  type StreakRecord,
+} from '../core/streak.ts'
 import { QUICK_SESSION_LIMIT } from './settings.ts'
-
-/** 오늘 달성한 이정표. 없으면 undefined */
-function todayMilestone(streak: StreakRecord, todayKey: string) {
-  const last = streak.milestones.at(-1)
-  return last?.date === todayKey ? last : undefined
-}
 
 /**
  * 홈 띠와 달력 유도가 같이 쓰는 한 줄 — 오늘 칸을 채웠는지에 따라 갈린다.
@@ -74,8 +74,8 @@ export function summaryLine(
     const left = QUICK_SESSION_LIMIT - (todayAfter?.count ?? 0)
     return <><b>{left}장</b> 더 하면 오늘 칸이 채워져요</>
   }
-  const hit = todayMilestone(after, todayKey)
-  if (hit && todayMilestone(before, todayKey)?.id !== hit.id) {
+  const hit = newMilestone(before, after, todayKey)
+  if (hit) {
     return <>오늘로 <b>{milestoneLabel(hit.days)}</b>이에요</>
   }
   if (after.current >= 2) return <><b>{after.current}일째</b> 이어가고 있어요</>
