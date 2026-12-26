@@ -178,7 +178,7 @@ test('검수된 뜻에는 엄지가 없다', async ({ page }) => {
   await clickIfVisible(page, '알겠어요')
 
   expect(await reachMeaningCard(page, '알았어요')).not.toBeNull()
-  await expect(page.locator('.meaning:not(.placeholder)')).toBeVisible()
+  await expect(page.locator('.meaning')).toBeVisible()
   await expect(page.locator('.vote-block')).toHaveCount(0)
 })
 

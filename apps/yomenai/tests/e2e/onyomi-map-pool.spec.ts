@@ -80,9 +80,9 @@ test('리포트와 음독 맵이 서로의 수치를 같은 값으로 인용한�
   await expect(page.locator('.ladder')).toBeVisible()
   const idioms = num(await page.locator('.ladder-total').innerText(), /^(\d+)개$/)
   const note = await page.locator('.tools .tool-row').nth(1).innerText()
-  const m = /읽는 법 (\d+)\/(\d+) 숙달/.exec(note)
+  const m = /읽는 법 (\d+)개 숙달/.exec(note)
   expect(m, '도구 행이 쌍 수치를 든다: ' + note).not.toBeNull()
-  const [mastered, total] = [Number(m![1]), Number(m![2])]
+  const mastered = Number(m![1])
 
   await closeSheet(page)
   // ── 음독 맵 — 같은 쌍 수치와, 표현 쪽을 병기한 줄
@@ -92,7 +92,7 @@ test('리포트와 음독 맵이 서로의 수치를 같은 값으로 인용한�
   expect(head).toContain(`읽는 법 ${mastered}개 숙달`)
   // 전체 분모·표현 수치·잣대는 접힌 줄 안에 모아 뒀다 (2026-10-12)
   const more = page.locator('.count-more .unit-note')
-  await expect(more).toContainText(`읽는 법 ${total}개 가운데`)
+  await expect(more).toContainText(/읽는 법 \d+개 가운데/)
   // 표현 수치가 리포트와 **같은 값**이다. 갈라지면 두 화면이 또 다른 말을 한다
   await expect(more).toContainText(`표현으로는 ${idioms}개 숙지`)
   // 잣대가 다르다는 것도 화면이 말한다 — 쌍은 정확도, 표현은 시간을 본다

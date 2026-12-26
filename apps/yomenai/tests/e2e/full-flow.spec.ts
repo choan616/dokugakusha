@@ -69,6 +69,10 @@ test('진입 진단 → 세션 → 리포트 전체 흐름을 완주한다', asy
   await expect(page.locator('.ladder thead th')).toHaveText(['코스', '출제', '숙지', '최근 정답률'])
   // 큰 숫자는 정답률이 아니라 붙은 숙어 개수다 (2026-09-19). 정답률은 표의 한 열이다
   await expect(page.locator('.ladder-title')).toHaveText('코스별 숙지한 표현')
+  // 읽는 법은 접어 둔다 — 누르면 펼쳐진다 (2026-12-26)
+  await expect(page.locator('.ladder-caption')).toBeHidden()
+  await page.getByText('이 표 읽는 법').click()
+  await expect(page.locator('.ladder-caption')).toBeVisible()
   await expect(page.locator('.ladder-caption')).toContainText('숙지')
   // 이름이 포함 범위를 말해야 한다 — 틀린 것·넘긴 것이 들어가고 소개만 본 건 빠진다 (2026-09-20)
   await expect(page.locator('.ladder-caption')).toContainText('틀린 것·넘긴 것도')

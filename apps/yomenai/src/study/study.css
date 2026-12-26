@@ -283,9 +283,6 @@ button.tag {
   font-size: 20px;
   margin: 14px 0 0;
 }
-.meaning.placeholder {
-  color: var(--text-faint);
-}
 
 /* 확인 단계 전용 — 정답 읽기 소리 듣기 (PLAN §6, 문제 풀이 화면에는 없다) */
 .tts-btn {
@@ -1090,22 +1087,6 @@ button.tag {
 
 /* ── 오답 상세: 규칙 해설 + 대조 (Phase 11) ──
    해설은 규칙형 오답에만 붙고, 대조 바로 위에서 "무엇을 볼지"를 가리킨다. */
-.md-rule {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface-2);
-  font-size: 13px;
-  line-height: 1.65;
-  text-align: left;
-}
-.md-rule-text {
-  color: var(--text-dim);
-}
-
 .md-contrast {
   margin-top: 10px;
   display: flex;
@@ -1199,7 +1180,7 @@ button.tag {
   color: var(--text-dim);
 }
 
-/* 오답 상세의 규칙 심화 (2026-09-17) — 위의 .md-rule 이 "무슨 유형인지" 라면 여기는 "왜 그런지".
+/* 오답 상세의 규칙 심화 (2026-09-17) — 위의 이름이 "무슨 유형인지" 라면 여기는 "왜 그런지".
    오버레이는 스크롤이 있어 카드 본문과 달리 세로 여유가 있다 (2026-09-14 절 참조) */
 .md-rule-more {
   margin-top: 18px;

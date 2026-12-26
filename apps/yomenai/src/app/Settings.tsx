@@ -220,12 +220,10 @@ export function Settings({
               <span>인트로 다시 보기</span>
               <span className="chev" aria-hidden="true">›</span>
             </button>
-            <span className="hint">앱을 열 때 나오는 장면이에요.</span>
           </div>
         </div>
 
         <h3 className="setting-group">학습</h3>
-        <p className="setting-group-note">무엇을 얼마나 낼지</p>
         <div className="setting">
           <label htmlFor="session-len">세션 길이</label>
           <div className="slider">
@@ -276,7 +274,6 @@ export function Settings({
         {/* 관찰 문구를 빼고 나니 여기 남는 건 요미가나뿐인데, 그건 세션이 아니라
             **다시보기 화면** 설정이다 — 「세션 중」이 처음부터 틀린 이름이었다 */}
         <h3 className="setting-group">다시보기</h3>
-        <p className="setting-group-note">틀렸던 것을 훑을 때</p>
         <div className="setting">
           <label>다시보기 요미가나</label>
           <StepSlider
@@ -325,7 +322,6 @@ export function Settings({
         {tts.available && voices.length > 0 && (
           <>
             <h3 className="setting-group">소리</h3>
-            <p className="setting-group-note">읽기 소리 듣기</p>
             <div className="setting">
               <label htmlFor="tts-voice">음성</label>
               <div className="tts-voice-row">
@@ -409,7 +405,6 @@ export function Settings({
                 index={THEMES.findIndex((o) => o.value === theme)}
                 onPick={(i) => setTheme(THEMES[i]!.value)}
               />
-          <span className="hint">시스템은 기기 설정을 따라요.</span>
         </div>
         <div className="setting">
           <label>글자 크기</label>
