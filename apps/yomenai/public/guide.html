@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
-<meta name="description" content="読めない(yomenai) 테스터 안내서 — 무엇을 왜 다루는지, 리포트 읽는 법, 물어보고 싶은 것.">
+<meta name="description" content="読めない(yomenai) 안내서 — 무엇을 왜 다루는지, 처음 해볼 순서, 리포트 읽는 법.">
 <link rel="icon" href="icons/svg/favicon.svg">
 <!-- 아티팩트 래퍼가 넣어 주던 최소 리셋. 단독 문서에는 직접 넣어야 한다 -->
 <style>
@@ -191,12 +191,6 @@
     /* 폰 폭에 맞춰 접히되 어절 가운데는 안 끊는다 */
     word-break: keep-all;
   }
-  caption {
-    text-align: left;
-    color: var(--ink-faint);
-    font-size: 0.82rem;
-    padding-bottom: 0.5rem;
-  }
   th, td { text-align: left; padding: 0.6rem 0.75rem 0.6rem 0; vertical-align: top; }
   thead th {
     font-weight: 500;
@@ -208,7 +202,6 @@
   }
   tbody tr { border-bottom: 1px solid var(--rule); }
   tbody tr:last-child { border-bottom: 0; }
-  td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
   td .sample { font-family: var(--ja); }
 
   /* ── 카드 4종 — 세션에서 실제로 만나는 것 ── */
@@ -244,24 +237,6 @@
     font-size: 0.95rem;
   }
   .quiet p { max-width: none; }
-
-  /* 피드백 질문 — 묻는 것이라 물음표 자리를 쓴다 */
-  .asks { display: flex; flex-direction: column; gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
-  .asks li {
-    display: grid;
-    grid-template-columns: 1.1rem 1fr;
-    gap: 0.75rem;
-    align-items: start;
-  }
-  .asks li::before {
-    content: '？';
-    font-family: var(--ja);
-    color: var(--shu);
-    font-size: 0.95rem;
-    line-height: 1.75;
-  }
-  .asks b { font-weight: 500; display: block; }
-  .asks span { color: var(--ink-soft); font-size: 0.93rem; }
 
   /* 홈 화면에 설치한 앱에는 주소창도 뒤로가기도 없다 — 돌아갈 길을 늘 띄워 둔다 */
   .backbar {
@@ -312,7 +287,7 @@
       아래는 시험 삼아 써 보실 분을 위한 안내입니다.
     </p>
     <div class="meta">
-      <span>2026-09-13</span>
+      <span>2026-12-26</span>
       <span>테스트판</span>
       <span>choan616.github.io/dokugakusha/yomenai</span>
     </div>
@@ -322,30 +297,26 @@
     <h2>왜 읽기만 다루나</h2>
     <p>
       한국어와 일본어는 한자어를 공유합니다. 그런데 겹치는 방식이 셋으로 갈립니다.
-      이 앱이 다루는 16,959개 숙어를 국립국어원 표준국어대사전과 대조해 분류한 결과입니다.
+      이 앱은 숙어 약 17,000개를 국립국어원 표준국어대사전과 대조해 셋으로 나눴습니다.
     </p>
     <div class="scroll">
       <table>
-        <caption>밴드 0~3 숙어 16,959개의 한국어 대조 분류</caption>
         <thead>
-          <tr><th>분류</th><th>개수</th><th>예</th><th>학습에서 하는 일</th></tr>
+          <tr><th>분류</th><th>예</th><th>학습에서 하는 일</th></tr>
         </thead>
         <tbody>
           <tr>
             <td>동형동의</td>
-            <td class="num">6,219</td>
             <td><span class="sample" lang="ja">認識</span> 인식</td>
             <td>뜻은 안다 → <strong>읽기만</strong> 묻는다</td>
           </tr>
           <tr>
             <td>동형이의</td>
-            <td class="num">7,351</td>
             <td><span class="sample" lang="ja">大丈夫</span> 괜찮음</td>
             <td>한국 뜻과 다르다 → 뜻 + 읽기</td>
           </tr>
           <tr>
             <td>일본 고유</td>
-            <td class="num">3,643</td>
             <td><span class="sample" lang="ja">大相撲</span> 스모</td>
             <td>대응어가 없다 → 뜻 + 읽기</td>
           </tr>
@@ -353,7 +324,7 @@
       </table>
     </div>
     <p>
-      절반 가까이가 뜻을 그대로 옮겨 쓸 수 있는 단어입니다.
+      셋 중 하나쯤은 뜻을 그대로 옮겨 쓸 수 있는 단어입니다.
       그래서 뜻풀이부터 외우는 방식은 낭비가 큽니다.
       대신 <strong>어느 한자가 어떤 음으로 읽히는가</strong>를 축으로 삼습니다.
       <span class="ja" lang="ja">発</span>이 <span class="ja" lang="ja">はつ</span>인지 <span class="ja" lang="ja">ほつ</span>인지를 익히면
@@ -367,7 +338,7 @@
       <li>
         <div>
           <b>폰 브라우저로 choan616.github.io/dokugakusha/yomenai 를 엽니다</b>
-          <span>PC도 되지만 폰이 더 편합니다. 일본어 입력기는 필요 없습니다 — 로마자로 치면 가나로 바뀝니다.</span>
+          <span>PC도 되지만 폰이 더 편합니다. 일본어 입력기는 필요 없습니다. 로마자로 치면 가나로 바뀌고, 폰에서는 앱이 자판을 띄웁니다.</span>
         </div>
       </li>
       <li>
@@ -379,24 +350,24 @@
       <li>
         <div>
           <b>진입 진단을 한 번 봅니다</b>
-          <span>3~24문항으로 끝납니다. 어느 난이도에서 막히는지 잡는 게 목적이라, 모르면 모른다고 넘기면 됩니다.</span>
+          <span>3~30문항으로 끝납니다. 어느 난이도에서 막히는지 잡는 게 목적이라, 모르면 모른다고 넘기면 됩니다.</span>
         </div>
       </li>
       <li>
         <div>
           <b>처음 30문항은 레벨 테스트처럼 흘러갑니다</b>
-          <span>모르는 단어가 나와도 설명 없이 그냥 물어봅니다. 앱이 당신을 아직 모르기 때문입니다. 모르면 아무거나 넣고 넘기셔도 됩니다 — 틀린 것도 데이터입니다.</span>
+          <span>앱이 당신을 아직 모르기 때문에 설명을 먼저 내밀지 않습니다. 읽는 법을 모르면 「SKIP」으로 넘기고, 뜻을 모른다고 답한 단어는 바로 설명을 보여줍니다.</span>
         </div>
       </li>
       <li>
         <div>
-          <b>그 뒤부터 모르는 단어를 설명해 줍니다</b>
+          <b>그 뒤부터 처음 보는 단어를 먼저 설명해 줍니다</b>
           <span>세션 기본 20장. 며칠 이어서 해 주셔야 복습 주기가 돌기 시작하고 리포트에 의미가 생깁니다.</span>
         </div>
       </li>
       <li>
         <div>
-          <b>설정(오른쪽 위 ⚙)에서 Google 로그인을 해 둡니다</b>
+          <b>아래 「설정」 탭의 「백업과 기록」에서 Google 로그인을 해 둡니다</b>
           <span>기록이 Drive에 백업됩니다. 기기를 바꾸거나 브라우저가 저장소를 비워도 되살아납니다.</span>
         </div>
       </li>
@@ -404,28 +375,33 @@
   </section>
 
   <section>
-    <h2>세션에서 만나는 카드 네 가지</h2>
+    <h2>세션에서 만나는 카드</h2>
     <p>한 세션 안에서 아래 카드가 섞여 나옵니다. 무엇이 나올지는 그 숙어를 전에 어떻게 답했는지에 따라 정해집니다.</p>
     <div class="cards">
       <div class="cardlet">
-        <span class="tag">확인</span>
+        <span class="tag">먼저 묻기</span>
         <b>뜻은 알고 있었어요?</b>
         <span>처음 나오는 숙어에 한 번 묻습니다. 이 답이 이후 그 단어를 읽기만 물을지, 뜻까지 물을지를 정합니다.</span>
       </div>
       <div class="cardlet">
         <span class="tag">알아 두기</span>
         <b>모른다고 답했을 때</b>
-        <span>읽기·뜻·소리·예문을 보여주고 넘어갑니다. 채점하지 않습니다. 시험은 다음에 만날 때부터. <strong>30문항을 푼 뒤부터 나옵니다.</strong></span>
+        <span>읽기·뜻·소리·예문을 보여주고 넘어갑니다. 채점하지 않습니다. 시험은 다음에 만날 때부터.</span>
       </div>
       <div class="cardlet">
         <span class="tag">읽기</span>
         <b>가나로 입력</b>
-        <span>로마자로 치면 가나가 됩니다. <b>영문 키보드 그대로</b> 두세요 — 일본어 키보드로 바꾸면 한자 변환 후보가 떠서 거추장스럽습니다. 틀리면 왜 틀렸는지를 유형으로 짚어 줍니다.</span>
+        <span>로마자로 치면 가나가 됩니다. 틀리면 왜 틀렸는지를 유형으로 짚어 줍니다.</span>
       </div>
       <div class="cardlet">
         <span class="tag">뜻</span>
         <b>스스로 채점</b>
         <span>뜻을 떠올려 본 뒤 「알았어요 / 몰랐어요」를 고릅니다. 확인 뒤에는 소리도 들을 수 있습니다.</span>
+      </div>
+      <div class="cardlet">
+        <span class="tag">잠깐, 한 글자 여러 읽기</span>
+        <b>쉬어 가는 카드</b>
+        <span>한 한자를 다르게 읽는 말을 나란히 보여줍니다. 입력도 채점도 없습니다.</span>
       </div>
     </div>
     <div class="note">
@@ -435,9 +411,8 @@
         아는 뜻을 다시 보여주는 건 시간 낭비니까요. <strong>몰랐다</strong>고 답했을 때만 펼쳐 보여줍니다.
       </p>
       <p>
-        같은 이유로 <strong>처음 30문항 동안은 설명이 아예 없습니다.</strong>
-        기록이 없으면 앱은 당신이 뭘 아는지 모릅니다. 그 상태에서 설명부터 내미는 건
-        아는 단어까지 가르치겠다는 뜻이라, 먼저 풀게 해서 알아본 뒤에 시작합니다.
+        같은 이유로 <strong>처음 30문항 동안은 앱이 짐작해서 설명하지 않습니다.</strong>
+        기록이 없으면 앱은 당신이 뭘 아는지 모릅니다. 먼저 풀게 해서 알아본 뒤에 시작합니다.
       </p>
     </div>
   </section>
@@ -492,7 +467,7 @@
       규칙형 오답이면 <b>왜 그런지</b>도 같은 자리에서 이어집니다.
     </p>
     <p>
-      여섯 가지는 <b>이름</b>이고, 그 이름이 가리키는 규칙의 지도는 홈의 <b>읽기 규칙</b>에 따로 있습니다.
+      여섯 가지는 <b>이름</b>이고, 그 이름이 가리키는 규칙의 지도는 리포트의 <b>읽기 규칙</b>에 따로 있습니다.
       한국 한자음 받침이 음독의 꼬리를 정하고, 그 꼬리에서 촉음·반탁·연성·장음이 갈립니다.
       연탁은 훈독 쪽 갈래입니다. 절마다 내가 그 규칙으로 틀린 숙어가 같이 붙습니다.
     </p>
@@ -501,31 +476,33 @@
   <section>
     <h2>리포트 읽는 법</h2>
     <p>
-      며칠 쌓이면 리포트에 「지금 수준」 사다리가 섭니다. 밴드는 신문 출현 빈도로 나눈 난이도 구간입니다.
+      며칠 쌓이면 리포트의 「수준」에 코스별 표가 섭니다. 코스는 신문 출현 빈도로 나눈 난이도 구간입니다.
     </p>
     <div class="scroll">
       <table>
         <thead>
-          <tr><th>밴드</th><th>대략의 난이도</th><th>판정</th></tr>
+          <tr><th>코스</th><th>대략의 난이도</th><th>판정</th></tr>
         </thead>
         <tbody>
-          <tr><td class="num">0</td><td>N3 이하</td><td rowspan="5">최근 30회 기준으로<br>정답률 80% 이상이면 <strong>안정</strong>,<br>그 아래면 <strong>흔들림</strong>,<br>5회 미만이면 <strong>표본 부족</strong></td></tr>
-          <tr><td class="num">1</td><td>N2 대</td></tr>
-          <tr><td class="num">2</td><td>N2~N1 경계</td></tr>
-          <tr><td class="num">3</td><td>N1 대 (주력)</td></tr>
-          <tr><td class="num">4</td><td>N1 초과 (선택)</td></tr>
+          <tr><td>산책로</td><td>N3 이하</td><td rowspan="5">최근 7일 정답률이<br>80%를 확실히 넘으면 <strong>안정</strong>,<br>확실히 못 미치면 <strong>흔들림</strong>,<br>그 사이면 <strong>기준 부근</strong>,<br>채점 100회나 표현 60개가<br>안 되면 <strong>표본 부족</strong></td></tr>
+          <tr><td>뒷산</td><td>N2 대</td></tr>
+          <tr><td>중턱</td><td>N2~N1 경계</td></tr>
+          <tr><td>능선</td><td>N1 대 (주력)</td></tr>
+          <tr><td>정상</td><td>N1 초과 (담은 것만)</td></tr>
         </tbody>
       </table>
     </div>
     <p>
-      안정 구간과 흔들리는 구간 사이에 <strong>경계선</strong>이 그어집니다. 거기가 지금 밀어야 할 자리입니다.
-      전 기간이 아니라 <strong>최근 30회</strong>를 보기 때문에, 실력이 늘면 사다리도 따라 올라갑니다.
+      안정인 코스와 흔들리는 코스 사이에 <strong>경계선</strong>이 그어집니다. 거기가 지금 밀어야 할 자리입니다.
+      전 기간이 아니라 <strong>최근 7일</strong>을 보기 때문에, 실력이 늘면 판정도 따라 올라갑니다. 7일 채점이 모자라면 최근 100회까지 넓혀 봅니다.
     </p>
     <h3>그 밖의 화면</h3>
     <ul>
+      <li><strong>찾기</strong> — 책에서 만난 말을 읽는 법이나 한자로 찾습니다. 카메라로 겨눠 찍어 찾을 수도 있습니다.</li>
+      <li><strong>단어장</strong> — 찾기나 카드에서 담은 말이 모입니다. 책마다 묶음을 나눌 수 있고, 담은 말은 하루 뒤부터 세션에 섞여 나옵니다.</li>
       <li><strong>다시보기</strong> — 틀렸던 단어를 채점 없이 넘겨 보는 자리입니다. 홈의 「틀렸던 것」 줄과 리포트 안, 두 군데에 있어요. 좌우로 밀면 넘어갑니다.</li>
-      <li><strong>음독 맵</strong> — (한자, 음) 쌍을 몇 개나 익혔는지 보여줍니다. 「단어 몇 개」보다 정직한 진척 지표입니다.</li>
-      <li><strong>3장만</strong> — 의욕이 없는 날의 진입로입니다. 세션 설정을 건드리지 않습니다.</li>
+      <li><strong>음독 맵</strong> — 한자의 읽는 법을 몇 개나 익혔는지 보여줍니다. 리포트의 「더 보기」에 있어요.</li>
+      <li><strong>3장만</strong> — 의욕이 없는 날의 진입로입니다. 리포트의 「학습한 날」 달력에서 오늘 칸을 누르면 나옵니다. 세션 설정을 건드리지 않습니다.</li>
       <li><strong>재도전</strong> — 틀렸던 것만 모아 다시 냅니다. 홈의 「틀렸던 것」 줄에 있어요. 자주 틀린 것이 더 자주 나오되 매번 조합이 달라집니다.</li>
     </ul>
   </section>
@@ -551,87 +528,30 @@
   </section>
 
   <section>
-    <h2>테스터에게 묻고 싶은 것</h2>
-    <p>
-      이 앱은 지금까지 <strong>한 사람의 기록</strong>만 보고 만들었습니다.
-      세션 길이, 난이도 문턱, 복습 간격 같은 값이 전부 그 한 사람에게 맞춰져 있습니다.
-      그래서 다른 분이 써 보시는 것 자체가 가장 필요한 데이터입니다.
-    </p>
-    <div class="note">
-      <b>답은 앱 안에서 바로 보내실 수 있어요</b>
-      <p>
-        <strong>설정 → 피드백 → 「피드백 보내기」</strong> 에 아래 질문들이 그대로 들어 있습니다.
-        무엇이 나가는지 보내기 전에 화면에 다 보여드리고,
-        <strong>학습 기록은 한 줄도 보내지 않습니다</strong> — 적으신 답만 갑니다.
-        이름도 연락처도 받지 않는 익명이라, 이쪽에서 되물을 수가 없다는 점만 감안해 주세요.
-        한 번에 다 채우지 않으셔도 되고, 답한 칸만 보내셔도 도움이 됩니다.
-      </p>
-    </div>
-    <ul class="asks">
-      <li>
-        <div>
-          <b>오답 유형 분포가 비슷한가요</b>
-          <span>리포트의 「오답 유형 분포」를 캡처해 주세요. 한국음 간섭이 큰 덩어리로 나오는지가 특히 궁금합니다 — 그게 크면 이 앱의 전제가 한국어 화자 일반에 맞는다는 뜻입니다.</span>
-        </div>
-      </li>
-      <li>
-        <div>
-          <b>밴드 사다리가 말이 되나요</b>
-          <span>「안정 / 흔들림」이 실제 체감과 맞는지요. 쉬운데 흔들림으로 뜨거나, 어려운데 안정으로 뜨면 문턱값이 당신에게 안 맞는 겁니다.</span>
-        </div>
-      </li>
-      <li>
-        <div>
-          <b>세션 20장이 적당한가요</b>
-          <span>길어서 지치는지, 짧아서 아쉬운지. 설정(⚙)에서 바꿀 수 있으니 편한 값을 찾은 뒤 알려 주세요.</span>
-        </div>
-      </li>
-      <li>
-        <div>
-          <b>처음 30문항이 어땠나요</b>
-          <span>설명 없이 모르는 단어를 계속 만나는 구간입니다. 레벨 테스트로 읽히던가요, 아니면 그냥 막막하던가요. 30이 길면 줄이겠습니다.</span>
-        </div>
-      </li>
-      <li>
-        <div>
-          <b>모르는 단어를 실제로 익히게 되나요</b>
-          <span>「알아 두기」 카드에서 본 단어가 다음에 나왔을 때 기억나는지요. 뜻 한 줄과 예문 한 줄로 부족하다면 무엇이 더 필요한지 알려 주세요.</span>
-        </div>
-      </li>
-      <li>
-        <div>
-          <b>뜻풀이가 어색한 곳</b>
-          <span>「미검수」 뱃지가 붙은 뜻은 아직 사람이 확인하지 않은 것입니다. 이상한 걸 보시면 그 단어만 적어 주셔도 큰 도움이 됩니다.</span>
-        </div>
-      </li>
-    </ul>
-  </section>
-
-  <section>
     <h2>미리 알아 두실 한계</h2>
     <div class="quiet">
       <p>
-        <strong>다루는 난이도는 N2 이상입니다.</strong> 밴드 0(N3 이하)은 기본 학습 범위에서
-        빠져 있어서, 처음부터 N2 대 숙어가 나옵니다. 쉬운 것부터 차근히 올라가는 앱이 아니라
+        <strong>다루는 난이도는 N2 이상입니다.</strong> 가장 쉬운 산책로(N3 이하)는 저절로 나오지
+        않아서, 처음부터 N2 대 숙어가 나옵니다. 쉬운 것부터 차근히 올라가는 앱이 아니라
         <strong>이미 뜻은 아는 한자어의 읽기를 고치는</strong> 앱이라 그렇습니다.
         어렵게 느껴지시면 그건 실력 문제가 아니라 이 앱이 겨눈 구간이 그렇다는 뜻이에요.
       </p>
       <p>
         <strong>뜻풀이 검수가 진행 중입니다.</strong> 영어 뜻풀이를 한국어로 옮긴 것이 기본값이고,
-        사람이 확인한 건 아직 1,148개입니다. 확인 안 된 것에는 「미검수」 뱃지가 붙습니다.
+        사람이 확인한 건 약 3,000개입니다. 확인 안 된 것에는 「미검수」 뱃지가 붙습니다.
       </p>
       <p>
-        <strong>훈독은 다루지 않습니다.</strong> 동사·형용사 활용형과 의성어·의태어는 이 앱의 범위 밖입니다.
-        한자 표기 숙어의 음독만 봅니다.
+        <strong>훈독 숙어는 기본으로 나오지 않습니다.</strong> 설정의 「훈독 숙어 비율」을 올리면 섞여 나옵니다.
+        동사·형용사와 가나로 쓰는 말은 이 앱의 범위 밖입니다.
       </p>
       <p>
         <strong>예문은 번역이 없습니다.</strong> Tatoeba의 일본어 문장을 그대로 보여줍니다.
         읽기 연습용이라 뜻풀이는 안 붙였습니다.
       </p>
       <p>
-        <strong>소리는 기기의 음성 합성입니다.</strong> 일본어 음성이 설치돼 있어야 들립니다.
-        원어민 녹음이 아니라 억양이 어색할 수 있습니다.
-        소리가 아예 안 나면 <b>iOS</b>는 설정 → 손쉬운 사용 → 음성 콘텐츠 → 음성에서,
+        <strong>소리는 합성 음성입니다.</strong> 원어민 녹음이 아니라 억양이 어색할 수 있습니다.
+        음성 파일을 못 받으면 기기의 일본어 음성이 대신 읽습니다.
+        그때 소리가 아예 안 나면 <b>iOS</b>는 설정 → 손쉬운 사용 → 음성 콘텐츠 → 음성에서,
         <b>안드로이드</b>는 설정에서 「텍스트 음성 변환」을 찾아 엔진의 음성 데이터에서
         일본어를 받으시면 됩니다. 안드로이드는 제조사마다 메뉴 위치가 달라 검색창에
         「텍스트 음성 변환」을 치시는 게 빠릅니다.
@@ -652,6 +572,7 @@
         <li><b>표준국어대사전</b> — 한국어 뜻 대조. 국립국어원</li>
         <li><b>Tesseract</b> · <b>tesseract.js</b> — 카메라 한자 인식 엔진과 일본어 모델.
           Apache License 2.0</li>
+        <li><b>VOICEVOX</b> — 읽기 소리. VOICEVOX:<span class="ja" lang="ja">玄野武宏</span>(CV:<span class="ja" lang="ja">ガロ</span>), VOICEVOX:<span class="ja" lang="ja">四国めたん</span></li>
       </ul>
       <p>
         가공한 결과에는 필드마다 출처를 남겨 두었습니다. 사전을 나중에 갈아 끼울 때
