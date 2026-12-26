@@ -1,7 +1,7 @@
 // 연속 학습 기록 — 현재·최장·이정표 (2026-09-30)
 import { describe, expect, it } from 'vitest'
 import { shiftDateKey, type DayRecord } from './attendance.ts'
-import { buildStreak, milestoneLabel, nextMilestone } from './streak.ts'
+import { buildStreak, milestoneLabel, newMilestone, nextMilestone } from './streak.ts'
 
 /** `from` 부터 `n`일 연속 touched 인 날들 */
 function run(from: string, n: number, tier: DayRecord['tier'] = 'touched'): [string, DayRecord][] {
@@ -78,6 +78,22 @@ describe('buildStreak', () => {
   it('오늘 뒤 날짜(시계가 틀린 다른 기기 기록)는 세지 않는다', () => {
     const s = buildStreak(new Map(run('2026-09-30', 3)), '2026-09-30')
     expect(s).toMatchObject({ current: 1, longest: 1 })
+  })
+})
+
+describe('newMilestone — 이번 세션으로 처음 닿았나', () => {
+  const six = buildStreak(new Map(run('2026-09-01', 6)), '2026-09-07')
+  const seven = buildStreak(new Map(run('2026-09-01', 7)), '2026-09-07')
+
+  it('6일째까지 이어 온 뒤 오늘 칸을 채우면 닿는다', () => {
+    expect(newMilestone(six, seven, '2026-09-07')?.id).toBe('streak7:2026-09-07')
+  })
+  it('같은 날 두 번째 세션에서는 안 닿는다', () => {
+    expect(newMilestone(seven, seven, '2026-09-07')).toBeUndefined()
+  })
+  it('다음 날은 어제 이정표를 다시 말하지 않는다', () => {
+    const eight = buildStreak(new Map(run('2026-09-01', 8)), '2026-09-08')
+    expect(newMilestone(seven, eight, '2026-09-08')).toBeUndefined()
   })
 })
 

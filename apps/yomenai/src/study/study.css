@@ -646,6 +646,10 @@ button.tag {
 .summary-view > .card-bottom {
   padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
+  /* 콘페티가 이 줄 뒤에서 솟는다 — 버튼 위로는 안 지나간다 */
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
 }
 .headword.sm {
   font-size: clamp(36px, 12vw, 60px);
@@ -825,6 +829,63 @@ button.tag {
 }
 .summary-slash {
   color: var(--text-faint);
+}
+
+/* ── 콘페티 (2026-12-26 사용자) — 연속 학습 기념일과 전부 맞힌 세션에만. 양쪽 아래에서 솟았다가 떨어진다.
+   배지에서 바깥으로 퍼지게 하지 않는다 — 원 + 방사는 욱일기 연상으로 걷은 모양이다(2026-10-05).
+   색은 밴드 네 색을 밝힌 것 + 금색. 오답 색(朱)과 헷갈리는 빨강·주황은 쓰지 않는다 */
+.confetti {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  container-type: size;
+  --k0: #2fb8a2;
+  --k1: #4b93e6;
+  --k2: #917df0;
+  --k3: #e172bb;
+  --k4: #f0b83a;
+}
+/* 바깥 칸이 가로로, 안쪽 조각이 세로로 움직여 포물선이 된다 */
+.confetti > span {
+  position: absolute;
+  bottom: 0;
+  animation: confetti-x var(--dur) cubic-bezier(0.15, 0.6, 0.5, 1) var(--wait) both;
+}
+.confetti i {
+  display: block;
+  width: 6px;
+  height: 10px;
+  border-radius: 1px;
+  background: var(--color);
+  opacity: 0;
+  animation: confetti-y var(--dur) linear var(--wait) both;
+}
+@keyframes confetti-x {
+  to {
+    transform: translateX(var(--dx));
+  }
+}
+@keyframes confetti-y {
+  0% {
+    opacity: 0;
+    transform: none;
+    animation-timing-function: cubic-bezier(0.1, 0.7, 0.4, 1);
+  }
+  3% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+    transform: translateY(var(--up)) rotate(calc(var(--turn) * 0.5));
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--turn));
+  }
 }
 
 /* 검사표의 느낌은 절반이 숫자 정렬에서 온다 */

@@ -3,7 +3,8 @@
 import { BookReadableText } from '../app/BookReadable.tsx'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { buildAttendance, dateKey, weekStrip } from '../core/attendance.ts'
-import { buildStreak } from '../core/streak.ts'
+import { celebrates } from '../core/celebrate.ts'
+import { buildStreak, newMilestone } from '../core/streak.ts'
 import { nextUp, type NextUp } from '../core/nextUp.ts'
 import { correctReadings, pickReadable } from '../core/readable.ts'
 import { buildSession } from '../core/session.ts'
@@ -18,7 +19,8 @@ import { loadSettings, QUICK_SESSION_LIMIT } from '../app/settings.ts'
 import { WeekStrip } from '../app/WeekStrip.tsx'
 import { summaryLine } from '../app/weekLine.tsx'
 import { MISTAKE_LABEL } from './mistakeLabels.ts'
-import { DONUT_SEP, donutSegments } from './summaryDonut.ts'
+import { Confetti } from './Confetti.tsx'
+import { DONUT_SEP, donutDoneMs, donutSegments } from './summaryDonut.ts'
 
 /** 화면에 얹을 때 필요한 이름까지 붙인 "읽히는 문장" */
 interface ReadableView {
@@ -144,6 +146,9 @@ export function SessionSummary({
 
         {preview && <NextUpLine next={preview} />}
       </div>
+      {summary && celebrates({ ...summary, milestone: week.milestone }) && (
+        <Confetti delayMs={donutDoneMs(donutSegments(summary.results, DONUT_CIRC).arcs.length)} />
+      )}
       {/* 요약이 길어도 나가는 버튼은 늘 닿는다 (2026-12-25) — 전에는 끝까지 내려야 나왔다 */}
       <div className="card-bottom">
         <div className="answer-row single">
@@ -341,9 +346,13 @@ function weekOf(events: { prior: LearningEvent[]; session: LearningEvent[] }) {
   const after = buildAttendance([...events.prior, ...events.session], t)
   const was = before.get(today)?.tier ?? 'none'
   const now = after.get(today)?.tier ?? 'none'
+  const streakBefore = buildStreak(before, today)
+  const streakAfter = buildStreak(after, today)
   return {
     cells: weekStrip(today, after),
-    line: summaryLine(buildStreak(before, today), buildStreak(after, today), after.get(today), today),
+    line: summaryLine(streakBefore, streakAfter, after.get(today), today),
+    /** 이번 세션으로 연속 학습 이정표에 처음 닿았나 */
+    milestone: newMilestone(streakBefore, streakAfter, today) !== undefined,
     // 등급이 올랐을 때만 — none→touched, none→full, touched→full
     fillDate: now !== was && now !== 'none' ? today : undefined,
   }
