@@ -4,16 +4,7 @@
 // band4.json(20MB)을 아무 데서도 안 불렀다. 밴드는 어려움이 아니라 뉴스 코퍼스 빈도로
 // 갈리므로, 일상어인 憂鬱 도 밴드 4다. **찾기는 학습이 아니라 조회라** 출제 범위와
 // 찾을 수 있는 범위가 같을 이유가 없다.
-import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from '@playwright/test'
-
-/**
- * 기본 사전의 개수 — 산출물에서 읽는다. 리터럴(16,959)로 박아 두었더니 읽기 형제 항목 5개가 들어오며
- * (2026-10-02) 깨졌다. 사전이 바뀔 때마다 이 숫자를 고치는 일이 되풀이될 이유가 없다
- */
-const BASE_COUNT = (
-  JSON.parse(readFileSync('public/dict/base.json', 'utf8')) as { _meta: { count: number } }
-)._meta.count.toLocaleString('en-US')
 
 async function openSearch(page: Page): Promise<void> {
   await page.addInitScript(() => {
@@ -26,14 +17,19 @@ async function openSearch(page: Page): Promise<void> {
   })
   await page.goto('/')
   await page.getByRole('button', { name: '찾기' }).click()
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
 }
 
 test('밴드 4 숙어를 읽기로 찾는다', async ({ page }) => {
   test.setTimeout(180_000)
+  const wideAsked: string[] = []
+  page.on('request', (r) => {
+    if (r.url().includes('band4.json')) wideAsked.push(r.url())
+  })
   await openSearch(page)
   // 열자마자는 기본 범위다 — 20MB 를 화면 여는 값으로 치르지 않는다
-  await expect(page.locator('.search-scope')).toContainText(BASE_COUNT)
+  await expect(page.locator('.screen-body')).not.toContainText('불러오고 있어요')
+  expect(wideAsked).toEqual([])
 
   await page.locator('.search-input').fill('いんうつ')
   // 넓은 사전이 오면 결과가 뜬다
@@ -89,7 +85,7 @@ test('담은 밴드 4 가 세션에 소개로 나오고, 뜻은 안 묻는다', 
     if (text.includes('陰鬱')) {
       met = true
       // **뜻 카드가 아니다.** 뜻이 없으니 물을 수 없다
-      await expect(page.locator('.card-head .tag').first()).not.toContainText('뜻')
+      await expect(page.locator('.card-head').first()).not.toContainText('뜻')
       break
     }
     const next = page.getByRole('button', { name: /SKIP|다음|봤어요|뜻 보기|몰랐어요|알고 있었다|건너뛰기/ }).first()

@@ -65,7 +65,6 @@ function allowWide(): void {
 interface Loaded {
   index: ReadingIndex
   kanji: Map<string, KanjiInfo>
-  poolSize: number
   /** idiomId → 읽기 카드 오답 수. 0 인 숙어는 안 담는다 */
   wrong: Map<string, number>
   /** 담아 둔 목록을 그리려면 id 만으로 표기·읽기를 찾을 수 있어야 한다 */
@@ -150,7 +149,7 @@ export function Search({
           started.add(c.idiomId)
         }
         const next: Loaded = {
-          index, kanji, poolSize: pool.length, wrong, started,
+          index, kanji, wrong, started,
           byId: new Map(pool.map((it) => [it.idiomId, it])),
           idOfHead: new Map(pool.map((it): [string, string] => [it.headword, it.idiomId]).reverse()),
         }
@@ -188,9 +187,7 @@ export function Search({
    * 20MB 라 화면을 열 때가 아니라 **실제로 찾기 시작할 때** 부른다. 한 번 받으면
    * 서비스워커 런타임 캐시에 남는다
    */
-  const [wide, setWide] = useState<Pick<Loaded, 'index' | 'byId' | 'idOfHead' | 'poolSize'> | null>(
-    null,
-  )
+  const [wide, setWide] = useState<Pick<Loaded, 'index' | 'byId' | 'idOfHead'> | null>(null)
   const [widening, setWidening] = useState(false)
   const asked = useRef(false)
   const wants = raw.trim() !== '' || found !== null
@@ -213,7 +210,6 @@ export function Search({
           index,
           byId: new Map(all.map((it) => [it.idiomId, it])),
           idOfHead: new Map(all.map((it): [string, string] => [it.headword, it.idiomId]).reverse()),
-          poolSize: all.length,
         })
       } catch {
         /* 못 받으면 좁은 자료로 그대로 간다. 찾기가 멈추지는 않는다 */
@@ -307,7 +303,7 @@ export function Search({
   return (
     <section className="screen">
       <div className="screen-bar">
-        <h2>읽기로 찾기</h2>
+        <h2>찾기</h2>
       </div>
 
       <div className={`screen-body${keypad && typing ? ' with-keypad' : ''}`}>
@@ -329,7 +325,7 @@ export function Search({
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
-          placeholder="읽는 법·한자 (붙여넣기)"
+          placeholder="읽는 법·한자"
           aria-label="읽기 또는 한자 검색"
           value={raw}
           onChange={(e) => setRaw(toKana(e.target.value, { IMEMode: 'toHiragana' }))}
@@ -378,18 +374,15 @@ export function Search({
         ) : view === null ? (
           <p className="empty">불러오고 있어요…</p>
         ) : !typed ? (
-          <>
-            {found !== null && found.fill === null && (
-              <CameraCandidates
-                found={found}
-                loaded={view}
-                starred={starred}
-                onToggle={toggleStar}
-                onClose={onUsedFound}
-              />
-            )}
-            <Scope poolSize={view.poolSize} widening={widening} />
-          </>
+          found !== null && found.fill === null && (
+            <CameraCandidates
+              found={found}
+              loaded={view}
+              starred={starred}
+              onToggle={toggleStar}
+              onClose={onUsedFound}
+            />
+          )
         ) : groups.length === 0 ? (
           <>
             <p className="empty">
@@ -419,7 +412,8 @@ export function Search({
                 onAsk={getOutside}
               />
             )}
-            <Scope poolSize={view.poolSize} widening={widening} />
+            {/* 검색창은 "아무거나 찾아도 된다"고 약속하는 물건이라 경계를 적되, 못 찾았을 때만 말한다 (2026-12-26) */}
+            {noHit && <p className="search-scope">동사·형용사와 가나로 쓰는 말은 안 나와요.</p>}
           </>
         ) : (
           <>
@@ -566,18 +560,6 @@ function StarButton({
     >
       {on ? '−' : '+'}
     </button>
-  )
-}
-
-/** 찾을 수 있는 범위. 검색창은 "아무거나 찾아도 된다"고 약속하는 물건이라 경계를 적어 둔다 */
-function Scope({ poolSize, widening }: { poolSize: number; widening: boolean }) {
-  return (
-    <p className="search-scope">
-      한자 숙어 <b>{poolSize.toLocaleString('ko')}</b>개에서 찾아요
-      {widening && <span className="dim"> · 더 넓은 사전을 받는 중…</span>}
-      <br />
-      동사·형용사와 가나로 쓰는 말은 이 앱이 다루지 않아 나오지 않아요.
-    </p>
   )
 }
 

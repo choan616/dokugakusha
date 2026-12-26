@@ -9,10 +9,10 @@ test('히라가나로 한자 표기를 찾는다', async ({ page }) => {
   await expect(tab).toBeVisible({ timeout: 20_000 })
   await tab.click()
 
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
 
-  // 찾기 전에는 범위를 먼저 알린다 — 검색창이 약속하는 것과 코퍼스가 다르다
-  await expect(page.locator('.search-scope')).toContainText('한자 숙어')
+  // 찾기 전에는 안내가 없다 — 안 나오는 말은 못 찾았을 때만 말한다 (2026-12-26)
+  await expect(page.locator('.search-scope')).toHaveCount(0)
 
   const input = page.getByLabel('읽기 또는 한자 검색')
   await input.fill('kouki')
@@ -43,7 +43,7 @@ test('히라가나로 한자 표기를 찾는다', async ({ page }) => {
   await input.fill('arigatou')
   await expect(input).toHaveValue('ありがとう')
   await expect(page.locator('.empty')).toContainText('없어요')
-  await expect(page.locator('.search-scope')).toBeVisible()
+  await expect(page.locator('.search-scope')).toHaveText('동사·형용사와 가나로 쓰는 말은 안 나와요.')
 
   // 찾기는 탭 루트라 「‹」 가 없다 — 홈 탭으로 돌아간다 (2026-09-17 하단 탭 전환)
   await page.getByRole('button', { name: '홈', exact: true }).click()
@@ -238,5 +238,5 @@ test('✕ 버튼이 입력을 한 번에 지운다', async ({ page }) => {
   await clear.click()
   await expect(input).toHaveValue('')
   await expect(clear).toHaveCount(0)
-  await expect(page.locator('.search-scope')).toBeVisible()
+  await expect(page.locator('.hit-group')).toHaveCount(0)
 })

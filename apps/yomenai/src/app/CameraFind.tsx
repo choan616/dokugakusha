@@ -279,7 +279,7 @@ export function CameraFind({
             <p className="cam-trouble-head">{TROUBLE_TEXT[trouble].head}</p>
             <p className="cam-trouble-body">{TROUBLE_TEXT[trouble].body}</p>
             <button type="button" className="btn" onClick={onBack}>
-              읽기로 찾기로 돌아가기
+              찾기로 돌아가기
             </button>
           </div>
         ) : (

@@ -771,25 +771,28 @@ function LevelSection({
         </tbody>
       </table>
       {/* 한 문단에 일곱 가지를 이어 붙이면 어느 말이 어느 열 얘기인지 안 보인다 (2026-10-01
-          사용자 지적). 항목마다 한 줄로 가른다 */}
-      <ul className="ladder-caption">
-        <li>숙지: {READING_STABLE_DAYS}일 이상 안 잊는 상태</li>
-        <li>출제: 틀린 것·넘긴 것도 포함, 소개만 본 건 제외</li>
-        <li>
-          정답률: 최근 {LEVEL_WINDOW_DAYS}일 채점 기준(모자라면 최근 {LEVEL_MIN_GRADES}회까지)
-        </li>
-        {/* 「창이 커지면 내려가요」를 꼭 적는다 — 채점이 쌓이면 오차 범위가 좁아져 요구치가
-            실제로 내려간다. 설명이 없으면 날마다 숫자가 바뀌는 것이 고장으로 보인다 */}
-        <li>안정 N%: 지금 창 크기에서 안정으로 바뀌는 정답률이에요. 창이 커지면 내려가요</li>
-        <li>
-          붉은 줄 = 흔들림(오차 범위까지 감안해도 {Math.round(LEVEL_SOLID_RATE * 100)}% 미만) · 줄 없음 = 안정 또는 기준 부근 ·
-          점선 = 표본 부족(채점 {LEVEL_MIN_GRADES}회·표현 {LEVEL_MIN_IDIOMS}개 미만)
-        </li>
-        <li>
-          수준은 {bandName(0)}~{bandName(LEVEL_MAX_BAND)}만 재요. {bandName(4)}은 담은 것만 들어와서 표에만 나오고(흐린 숫자) 합계·
-          그래프에는 안 넣어요
-        </li>
-      </ul>
+          사용자 지적). 항목마다 한 줄로 가른다. 한 번 읽으면 되는 글이라 접어 둔다 (2026-12-26) */}
+      <details className="count-more">
+        <summary>이 표 읽는 법</summary>
+        <ul className="ladder-caption">
+          <li>숙지: {READING_STABLE_DAYS}일 이상 안 잊는 상태</li>
+          <li>출제: 틀린 것·넘긴 것도 포함, 소개만 본 건 제외</li>
+          <li>
+            정답률: 최근 {LEVEL_WINDOW_DAYS}일 채점 기준(모자라면 최근 {LEVEL_MIN_GRADES}회까지)
+          </li>
+          {/* 「창이 커지면 내려가요」를 꼭 적는다 — 채점이 쌓이면 오차 범위가 좁아져 요구치가
+              실제로 내려간다. 설명이 없으면 날마다 숫자가 바뀌는 것이 고장으로 보인다 */}
+          <li>안정 N%: 지금 창 크기에서 안정으로 바뀌는 정답률이에요. 창이 커지면 내려가요</li>
+          <li>
+            붉은 줄 = 흔들림(오차 범위까지 감안해도 {Math.round(LEVEL_SOLID_RATE * 100)}% 미만) · 줄 없음 = 안정 또는 기준 부근 ·
+            점선 = 표본 부족(채점 {LEVEL_MIN_GRADES}회·표현 {LEVEL_MIN_IDIOMS}개 미만)
+          </li>
+          <li>
+            수준은 {bandName(0)}~{bandName(LEVEL_MAX_BAND)}만 재요. {bandName(4)}은 담은 것만 들어와서 표에만 나오고(흐린 숫자) 합계·
+            그래프에는 안 넣어요
+          </li>
+        </ul>
+      </details>
     </section>
   )
 }
@@ -1267,7 +1270,7 @@ function ToolsSection({
         <span className="tool-note">
           {onyomi === null
             ? '읽는 법 숙달 현황'
-            : `읽는 법 ${onyomi.mastered}/${onyomi.total} 숙달`}
+            : `읽는 법 ${onyomi.mastered}개 숙달`}
         </span>
         <span className="chev">›</span>
       </button>

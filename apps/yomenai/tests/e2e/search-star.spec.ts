@@ -116,7 +116,7 @@ test('찾기 첫 화면에는 담아 둔 목록도 단어장 버튼도 없다', 
     .click()
 
   await input.fill('')
-  await expect(page.locator('.search-scope')).toBeVisible()
+  await expect(page.locator('.hit-group')).toHaveCount(0)
   await expect(page.locator('.basket')).toHaveCount(0)
   await expect(page.locator('.screen').getByRole('button', { name: /^단어장/ })).toHaveCount(0)
 })

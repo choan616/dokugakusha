@@ -27,7 +27,7 @@ async function openCamera(page: Page): Promise<void> {
   })
   await page.goto('/')
   await page.getByRole('button', { name: '찾기' }).click()
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
   await page.getByRole('button', { name: '카메라로 찾기' }).click()
   await expect(page.getByRole('heading', { name: '카메라로 찾기' })).toBeVisible()
 }
@@ -52,7 +52,7 @@ test('찾기에서 한 겹 들어가고, 되돌아오면 카메라가 꺼진다'
     return (v.srcObject as MediaStream).getVideoTracks()[0]!
   })
   await page.getByRole('button', { name: '돌아가기' }).click()
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
   expect(await handle.evaluate((t: MediaStreamTrack) => t.readyState)).toBe('ended')
 })
 
@@ -103,8 +103,8 @@ test('권한을 막으면 무엇을 하면 되는지 말한다', async ({ page, 
   await expect(page.locator('.cam-trouble-head')).toHaveText('카메라를 쓸 수 없어요')
   await expect(page.locator('.cam-trouble-body')).toContainText('권한')
   // 막다른 곳에 두지 않는다
-  await page.getByRole('button', { name: '읽기로 찾기로 돌아가기' }).click()
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await page.getByRole('button', { name: '찾기로 돌아가기' }).click()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
 })
 
 /**
@@ -167,7 +167,7 @@ test('찍으면 사전 읽기가 찾기 입력란에 꽂힌다', async ({ page }
   await page.waitForTimeout(600)
   await page.locator('.cam-stage').click()
   // 인식이 끝나면 찾기로 돌아가고 입력란이 채워져 있다
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible({ timeout: 150_000 })
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible({ timeout: 150_000 })
   await expect(page.locator('.search-input')).toHaveValue('ばくだん', { timeout: 20_000 })
   // 그 읽기로 기존 검색이 그대로 돌아 결과가 뜬다 — 카메라는 키보드를 대신할 뿐이다
   await expect(page.locator('.hit-group .r-main').first()).toHaveText('爆弾')

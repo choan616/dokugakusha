@@ -178,7 +178,8 @@ test('찾기도 다시 열면 검색창 아래가 바로 차 있다', async ({ p
 
   const open = () => page.getByRole('button', { name: '찾기', exact: true }).click()
   await open()
-  await expect(page.locator('.search-scope')).toBeVisible({ timeout: 20_000 })
+  await expect(page.locator('.search-input')).toBeVisible()
+  await expect(page.locator('.screen-body')).not.toContainText('불러오고 있어요', { timeout: 20_000 })
 
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 6 })
@@ -188,6 +189,6 @@ test('찾기도 다시 열면 검색창 아래가 바로 차 있다', async ({ p
     await open()
     // 돌아온 첫 렌더에 이미 차 있다 — 「불러오고 있어요」를 거치지 않는다
     expect(await page.locator('.screen-body').innerText()).not.toContain('불러오고 있어요')
-    await expect(page.locator('.search-scope')).toBeVisible()
+    await expect(page.locator('.search-input')).toBeVisible()
   }
 })

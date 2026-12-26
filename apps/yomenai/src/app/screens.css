@@ -255,12 +255,6 @@
   padding-top: 0;
   border-top: 0;
 }
-/* 제목 바로 아래 한 줄. gap 을 음수 마진으로 당겨 제목에 붙인다 */
-.setting-group-note {
-  margin: -18px 0 0;
-  font-size: calc(12px * var(--ui-scale));
-  color: var(--text-faint);
-}
 /* 값을 고르는 것이 아니라 **다른 화면으로 가는 것**들. 선으로 갈라 둔다 —
    지금까지 둘이 똑같이 생겨서 「안내서」도 설정처럼 보였다 */
 .setting-links {
@@ -1415,8 +1409,11 @@
   letter-spacing: 0.04em;
   color: var(--text-dim);
 }
+.level .count-more {
+  margin-top: 10px;
+}
 .level .ladder-caption {
-  margin: 12px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
   font-size: calc(0.72rem * var(--ui-scale));

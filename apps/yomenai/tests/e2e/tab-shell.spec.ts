@@ -93,7 +93,7 @@ test('탭 다섯을 오가고, 세션에서는 탭바가 사라진다', async ({
   await expect(page.locator('.tools')).toContainText('음독 맵')
 
   await page.getByRole('button', { name: '찾기', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '읽기로 찾기' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '찾기', exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: '설정', exact: true }).click()
   await expect(page.getByRole('heading', { name: '설정' })).toBeVisible()
