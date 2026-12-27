@@ -338,16 +338,68 @@ test('짝 카드의 일본어 요소에는 lang="ja" 가 붙고 일본어 폰트
   for (const f of scan.fonts) expect(f).toContain('Noto Sans JP')
 })
 
-test('좁은 화면(320px)에서도 줄이 넘치지 않는다', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 553 })
-  await startNormal(page)
-  await toPair(page)
-  await page.getByRole('button', { name: '읽기 보기', exact: true }).click()
-  await page.locator('.pair-row').first().click() // ★ 가 붙은 상태까지 본다
-  const over = await page.locator('.pair-row').evaluateAll((els) => els.filter((e) => e.scrollWidth > e.clientWidth).length)
-  expect(over).toBe(0)
-  expect(await overflow(page)).toBeLessThanOrEqual(0)
-})
+/**
+ * 줄마다 왼쪽·오른쪽 끝이 카드 본문 안에 드는지, 읽기·★ 가 그 줄 안에 드는지 잰다.
+ * 2026-12-27 아이폰(375px)에서 後生大事 줄의 오른쪽이 카드 밖으로 나가 잘렸다 — 가린 읽기도 자리를 차지해
+ * 열이 줄 내용만큼 넓어졌다. 줄 자신은 넘치지 않으니(scrollWidth) 위치로 재야 잡힌다
+ */
+async function rowsOutside(page: Page): Promise<string[]> {
+  return page.locator('.pair-card .card-body').evaluate((body) => {
+    const b = body.getBoundingClientRect()
+    const out: string[] = []
+    if (body.scrollWidth > body.clientWidth + 0.5) out.push(`본문 가로 넘침 ${body.scrollWidth} > ${body.clientWidth}`)
+    body.querySelectorAll<HTMLElement>('.pair-row').forEach((row, i) => {
+      const r = row.getBoundingClientRect()
+      if (r.left < b.left - 0.5 || r.right > b.right + 0.5) out.push(`줄 ${i} ${r.left}~${r.right} / 본문 ${b.left}~${b.right}`)
+      for (const sel of ['.pair-word', '.pair-reading', '.pair-star']) {
+        const el = row.querySelector<HTMLElement>(sel)
+        if (el === null) continue
+        const e = el.getBoundingClientRect()
+        if (e.left < r.left - 0.5 || e.right > r.right + 0.5) out.push(`줄 ${i} ${sel} ${e.left}~${e.right} / 줄 ${r.left}~${r.right}`)
+      }
+    })
+    return out
+  })
+}
+
+for (const width of [320, 375]) {
+  test(`좁은 화면(${width}px)에서 긴 말과 읽기도 줄과 카드 안에 든다 — 열기 전후 줄 높이는 같다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 553 })
+    await startNormal(page)
+    await toPair(page)
+    // 어떤 짝이 서든 같은 조건으로 재려고, 앞 두 줄을 사전에서 가장 긴 축에 드는 말로 바꿔 쓴다.
+    // 읽기를 여닫는 것은 클래스만 바꿔 React 가 이 글자를 되돌리지 않는다
+    await page.evaluate(() => {
+      const rows = [...document.querySelectorAll<HTMLElement>('.pair-card .pair-row')]
+      const fill = [
+        { word: '一卵性双生児', reading: 'いちらんせいそうせいじ', base: '生=せい' },
+        { word: '後生大事', reading: 'ごしょうだいじ', base: '生=しょう' },
+      ]
+      fill.forEach((f, i) => {
+        const row = rows[i]
+        if (row === undefined) return
+        row.querySelector('.pair-word')!.textContent = f.word
+        row.querySelector('.pair-reading > [lang="ja"]:not(.pair-base)')!.textContent = f.reading
+        row.querySelector('.pair-base')!.textContent = f.base
+      })
+    })
+    const heights = () => page.locator('.pair-row').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)))
+
+    expect(await rowsOutside(page)).toEqual([])
+    const before = await heights()
+
+    await page.getByRole('button', { name: '읽기 보기', exact: true }).click()
+    await expect(page.locator('.pair-reading').first()).toBeVisible()
+    expect(await rowsOutside(page)).toEqual([])
+    expect(await heights()).toEqual(before)
+
+    // ★ 가 붙은 상태까지 본다
+    await page.locator('.pair-row').first().click()
+    await expect(page.locator('.pair-row').first().locator('.pair-star:not(.is-off)')).toHaveCount(1)
+    expect(await rowsOutside(page)).toEqual([])
+    expect(await overflow(page)).toBeLessThanOrEqual(0)
+  })
+}
 
 test('건너뛰기 칩은 모양보다 넓은 영역(44px 높이)이 눌린다', async ({ page }) => {
   await startNormal(page)
