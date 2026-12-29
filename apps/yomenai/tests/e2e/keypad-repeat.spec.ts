@@ -93,3 +93,15 @@ test('연타 사이가 길면 방금 친 키로 보지 않는다 — 눌린 대�
   await tapAt(page, 'y', w - 3)
   await expect(input).toHaveValue('うy')
 })
+
+test('커서가 중간이면 커서 앞 로마자로 고른다 — 뒤에 가나가 있어도 ky 뒤 y 는 u 다 (2026-12-29)', async ({ page }) => {
+  await openKeypad(page)
+  const input = page.locator('.search-input')
+  const w = await keyWidth(page, 'y')
+  await input.fill('こき')
+  await input.evaluate((el) => (el as HTMLInputElement).setSelectionRange(1, 1))
+  await tapAt(page, 'k', 18)
+  await tapAt(page, 'y', 18)
+  await tapAt(page, 'y', w - 3)
+  await expect(input).toHaveValue('こきゅき')
+})

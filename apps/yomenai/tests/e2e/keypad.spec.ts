@@ -66,6 +66,25 @@ test('로마자 자판으로 쳐서 가나가 들어가고 채점까지 간다',
   await expect(page.locator('.card.feedback')).toBeVisible()
 })
 
+test('커서를 옮기면 지우기와 입력이 그 자리에서 된다 (2026-12-29 찾기 입력창 문제와 같은 자리)', async ({ page }) => {
+  await page.goto('/')
+  await reachReadingCard(page)
+  const input = page.locator('.kana-input')
+  const key = (ch: string) => page.locator('.keypad').getByRole('button', { name: ch, exact: true })
+  const caret = () => input.evaluate((el) => (el as HTMLInputElement).selectionStart)
+
+  await input.fill('こうき')
+  await input.evaluate((el) => (el as HTMLInputElement).setSelectionRange(2, 2))
+  await key('지우기').click()
+  await expect(input).toHaveValue('こき')
+  await expect.poll(caret).toBe(1)
+
+  await key('k').click()
+  await key('a').click()
+  await expect(input).toHaveValue('こかき')
+  await expect.poll(caret).toBe(2)
+})
+
 test('누른 글자를 키 위로 확대해 보여준다', async ({ page }) => {
   await page.goto('/')
   await reachReadingCard(page)
