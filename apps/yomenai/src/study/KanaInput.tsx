@@ -5,29 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { bind, unbind } from 'wanakana'
 import type { DiffChar } from '../core/answerDiff.ts'
 import { hasHangul } from '../lib/hangul.ts'
+import { deleteBack, typeInto } from './caretInput.ts'
 import { RomajiKeypad } from './RomajiKeypad.tsx'
 import { trailingRomaji } from './romajiPrefix.ts'
 import { useAppKeypad } from './useCoarsePointer.ts'
-
-/**
- * 자판 버튼이 누른 글자를 입력창에 넣는다. 값을 직접 대입하지 않고 `execCommand` 로 넣는 이유는
- * **wanakana 가 input 이벤트로 변환하기 때문**이다 — 대입은 이벤트를 안 내서 로마자가 그대로 남는다.
- * execCommand 는 네이티브 beforeinput/input 을 내고 캐럿 위치도 알아서 옮긴다.
- * 실패하면(지원 안 하는 환경) 값 대입 + 합성 이벤트로 물러선다
- */
-function typeInto(el: HTMLInputElement, text: string): void {
-  el.focus()
-  if (document.execCommand('insertText', false, text)) return
-  el.value += text
-  el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: text }))
-}
-
-function deleteBack(el: HTMLInputElement): void {
-  el.focus()
-  if (document.execCommand('delete')) return
-  el.value = el.value.slice(0, -1)
-  el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'deleteContentBackward' }))
-}
 
 interface Props {
   onSubmit: (value: string) => void

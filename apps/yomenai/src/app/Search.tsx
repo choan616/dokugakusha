@@ -9,9 +9,8 @@
 // 남고 FSRS 는 그대로다.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CameraIcon, CloseIcon } from './icons.tsx'
-import { toKana } from 'wanakana'
+import { applyKana, deleteBack, romajiBeforeCaret, typeInto } from '../study/caretInput.ts'
 import { RomajiKeypad } from '../study/RomajiKeypad.tsx'
-import { trailingRomaji } from '../study/romajiPrefix.ts'
 import { useAppKeypad } from '../study/useCoarsePointer.ts'
 import { dataVersion } from '../core/dataVersion.ts'
 import { replay } from '../core/replay.ts'
@@ -313,7 +312,7 @@ export function Search({
           className="search-input"
           type="text"
           /* KanaInput 과 같은 처방 — 일본어 IME 후보 바를 막고 ASCII 키보드를 띄운다.
-             그쪽은 채점 제출용이라 재사용하지 않는다. 변환도 bind 가 아니라 toKana 다 —
+             그쪽은 채점 제출용이라 재사용하지 않는다. 변환도 bind 가 아니라 `applyKana` 다 —
              입력마다 결과를 다시 그려야 해서 값이 React state 에 있어야 한다 (context-notes) */
           ref={ref}
           lang="en"
@@ -328,7 +327,7 @@ export function Search({
           placeholder="읽는 법·한자"
           aria-label="읽기 또는 한자 검색"
           value={raw}
-          onChange={(e) => setRaw(toKana(e.target.value, { IMEMode: 'toHiragana' }))}
+          onChange={(e) => setRaw(applyKana(e.target))}
           onFocus={() => setTyping(true)}
         />
         {/* 입력 전체 지우기 — mousedown 을 막아 입력창 포커스(자판)를 유지한다 */}
@@ -357,9 +356,15 @@ export function Search({
             자판이 늘 떠 있으면 화면을 절반 먹는다 (2026-09-19) */}
         {keypad && typing && (
           <RomajiKeypad
-            romajiBuffer={() => trailingRomaji(ref.current?.value ?? '')}
-            onKey={(ch) => setRaw((v) => toKana(v + ch, { IMEMode: 'toHiragana' }))}
-            onBackspace={() => setRaw((v) => [...v].slice(0, -1).join(''))}
+            /* 값이 아니라 입력창에 넣고 지운다 — 값의 맨 뒤만 고치면 커서와 고른 부분을 무시한다
+               (2026-12-29 사용자 보고). 바뀐 값은 onChange 로 돌아온다 */
+            romajiBuffer={() => (ref.current ? romajiBeforeCaret(ref.current) : '')}
+            onKey={(ch) => {
+              if (ref.current) typeInto(ref.current, ch)
+            }}
+            onBackspace={() => {
+              if (ref.current) deleteBack(ref.current)
+            }}
             onSubmit={() => {
               setTyping(false)
               ref.current?.blur()
