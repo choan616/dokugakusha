@@ -31,7 +31,13 @@ export default defineConfig({
        */
       name: 'webkit',
       use: { browserName: 'webkit' },
-      testMatch: ['**/browse-mask.spec.ts', '**/browse-reroll.spec.ts', '**/ja-lang.spec.ts'],
+      testMatch: [
+        '**/browse-mask.spec.ts',
+        '**/browse-reroll.spec.ts',
+        '**/ja-lang.spec.ts',
+        // 그림이 아니라 편집이지만 `execCommand` 와 커서도 엔진마다 다르다 (2026-12-29)
+        '**/search-caret.spec.ts',
+      ],
     },
   ],
   webServer: {
