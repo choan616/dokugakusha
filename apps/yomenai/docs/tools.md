@@ -14,6 +14,7 @@
 | `test` / `test:watch` | Vitest |
 | `lint` | oxlint |
 | `e2e` | Playwright (설치된 Chrome 채널) |
+| `e2e:sw` | 빌드한 앱에서 서비스 워커의 저장·오프라인 확인 (dev 서버에는 서비스 워커가 없다) |
 
 ## 데이터 파이프라인
 
