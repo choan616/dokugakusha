@@ -1,29 +1,21 @@
-// 세로로 선 한자와 거기 매달린 꼬리 — 누르면 오른쪽에 읽기가 걷힌다. 한자 카드와 연습이 함께 쓴다
+// 세로로 선 한자와 거기 매달린 꼬리, 한자 오른쪽의 읽기 자리 — 한자 카드와 문제가 함께 쓴다
 import type { Word } from '../dict/types.ts'
 
-export function WordStand({ word, open, onClick }: { word: Word; open: boolean; onClick: () => void }) {
+export function WordStand({ word, ruby }: { word: Word; ruby: string }) {
   return (
-    <button
-      type="button"
-      className={open ? 'word open' : 'word'}
-      aria-expanded={open}
-      aria-label={`${word.headword}, ${open ? `읽기 ${word.reading}` : '읽기 보기'}`}
-      onClick={onClick}
-    >
-      <span className="v" lang="ja" aria-hidden="true">
-        <span className="word-kanji">
-          {word.headword[0]}
-          <span key={word.key} className="ruby">
-            <span className={word.stem.length > 4 ? 'ruby-text long' : 'ruby-text'}>{word.stem}</span>
+    <span className="v" lang="ja" aria-hidden="true">
+      <span className="word-kanji">
+        {word.headword[0]}
+        <span key={word.key} className="ruby">
+          {/* 慮る(おもんぱかる)처럼 길면 한자 높이를 넘지 않게 줄인다 */}
+          <span className="ruby-text" style={ruby.length > 4 ? { fontSize: `${4.4 / ruby.length}em` } : undefined}>
+            {ruby}
           </span>
         </span>
-        <span key={word.headword} className="word-tail">
-          {word.tail}
-        </span>
       </span>
-    </button>
+      <span key={word.headword} className="word-tail">
+        {word.tail}
+      </span>
+    </span>
   )
 }
-
-/** 무대의 높이. 가장 긴 꼬리만큼 잡아 두면 꼬리가 바뀌어도 아래가 들썩이지 않는다 */
-export const stageHeight = (words: readonly Word[]) => 140 + 54 * Math.max(...words.map((w) => w.tail.length))

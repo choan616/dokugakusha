@@ -8,7 +8,7 @@ import { cardHref, replaceHash } from '../route.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
-import { WordStand, stageHeight } from './WordStand.tsx'
+import { WordStand } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const votes = useVotes()
@@ -70,7 +70,8 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         </button>
       </nav>
 
-      <div className="stage" style={{ minHeight: stageHeight(card.words) }}>
+      {/* 가장 긴 꼬리만큼 자리를 잡아 둔다 — 꼬리를 바꿔도 아래 예문이 들썩이지 않는다 */}
+      <div className="stage" style={{ minHeight: 140 + 54 * Math.max(...card.words.map((w) => w.tail.length)) }}>
         <div className="senses">
           {group.map((w, i) => {
             const ko = koOf(w, votes)
@@ -93,7 +94,15 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없다.</p>}
         </div>
 
-        <WordStand word={word} open={isOpen} onClick={toggle} />
+        <button
+          type="button"
+          className={isOpen ? 'word open' : 'word'}
+          aria-expanded={isOpen}
+          aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
+          onClick={toggle}
+        >
+          <WordStand word={word} ruby={word.stem} />
+        </button>
       </div>
       <p className="hint quiet" aria-live="polite">
         {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올리고 한자를 누른다'}
