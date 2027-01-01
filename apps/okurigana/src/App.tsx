@@ -1,0 +1,49 @@
+// 사전을 받아 주소에 맞는 화면을 고르는 뼈대
+import { useCallback, useEffect, useState } from 'react'
+import type { Dict } from './dict/types.ts'
+import { useRoute } from './route.ts'
+import { CardView } from './views/Card.tsx'
+import { Find } from './views/Find.tsx'
+import { Review } from './views/Review.tsx'
+
+export function App() {
+  const [dict, setDict] = useState<Dict | null>(null)
+  const [failed, setFailed] = useState(false)
+  /** 카드를 보고 돌아왔을 때 검색 결과가 남아 있게 여기서 들고 있는다 */
+  const [query, setQuery] = useState('')
+  const route = useRoute()
+
+  const load = useCallback(() => {
+    fetch(`${import.meta.env.BASE_URL}dict/words.json`)
+      .then((r) => (r.ok ? (r.json() as Promise<Dict>) : Promise.reject(new Error(String(r.status)))))
+      .then(setDict)
+      .catch(() => setFailed(true))
+  }, [])
+  useEffect(load, [load])
+  const retry = () => {
+    setFailed(false)
+    load()
+  }
+
+  // 화면이 바뀌면 맨 위에서 시작한다. 카드 안에서 꼬리만 바꿀 때는 그대로 둔다
+  const place = route.view === 'card' ? `card${route.headword[0]}` : route.view === 'review' ? `review${route.kanji}` : 'find'
+  // 새 크롬에서는 스크롤 함수가 Promise 를 돌려준다. 그대로 반환하면 정리 함수로 불려 화면이 죽는다
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [place])
+
+  if (failed) {
+    return (
+      <main className="page notice">
+        <p>사전을 받지 못했다. 연결을 확인하고 다시 시도한다.</p>
+        <button type="button" className="text-button strong" onClick={retry}>
+          다시 받기
+        </button>
+      </main>
+    )
+  }
+  if (!dict) return <main className="page" aria-busy="true" />
+  if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
+  if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
+  return <Find dict={dict} query={query} onQuery={setQuery} />
+}
