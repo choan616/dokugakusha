@@ -2,13 +2,15 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
-import { cardHref, reviewHref } from '../route.ts'
+import { useNotes } from '../notesStore.ts'
+import { NOTES_HREF, cardHref, reviewHref } from '../route.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
 
 export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQuery: (q: string) => void }) {
   const votes = useVotes()
+  const noteCount = Object.keys(useNotes()).length
   const q = useDeferredValue(query)
   const found = useMemo(() => search(dict, q, (w) => koOf(w, votes)), [dict, q, votes])
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
@@ -53,11 +55,16 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
       )}
 
       <footer className="foot">
-        {drafts.length > 0 && (
-          <a href={reviewHref()} className="text-button strong">
-            뜻 검수 {seen}/{drafts.length}
+        <nav className="links">
+          <a href={NOTES_HREF} className="text-button strong">
+            내 노트{noteCount > 0 && ` ${noteCount}`}
           </a>
-        )}
+          {drafts.length > 0 && (
+            <a href={reviewHref()} className="text-button strong">
+              뜻 검수 {seen}/{drafts.length}
+            </a>
+          )}
+        </nav>
         <details>
           <summary>데이터 출처</summary>
           <p>
