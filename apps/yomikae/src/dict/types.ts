@@ -1,0 +1,40 @@
+// 앱이 읽는 사전(public/dict/words.json)의 모양 — tools/build-dict.ts 가 쓰고 화면이 읽는다
+
+export interface Example {
+  text: string
+  /** 문장 안에 나온 모양 (활용형) */
+  surface: string
+  /** Tatoeba 문장 번호 */
+  tatoeba: string
+  /** 가나로만 적혀 읽기가 드러나는 예문 — 읽기를 연 뒤에만 보인다 */
+  kanaOnly: boolean
+}
+
+export interface Word {
+  /** `{JMdict id}:{표기}` */
+  key: string
+  headword: string
+  tail: string
+  reading: string
+  /** 한자가 맡는 읽기 */
+  stem: string
+  /** 한국어 뜻 초안. 아직 안 쓴 단어는 null */
+  ko: string | null
+  verified: boolean
+  /** 초안을 쓴 쪽이 자신 없어 먼저 봐 달라고 표시한 뜻 */
+  doubt: boolean
+  en: string[]
+  example: Example | null
+}
+
+export interface KanjiCard {
+  kanji: string
+  /** 꼬리에 따라 읽기가 갈리는 상용한자 — 오늘의 한자가 여기서 나온다 */
+  splits: boolean
+  words: Word[]
+}
+
+export interface Dict {
+  source: string
+  cards: KanjiCard[]
+}

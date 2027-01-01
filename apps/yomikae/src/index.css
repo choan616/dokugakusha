@@ -1,0 +1,484 @@
+/* 앱 전체 모양 — 젖은 이끼빛 바탕에 먹, 색은 꼬리에만 쓴다. 상자로 감싸지 않고 글자 크기와 여백으로 가른다 */
+
+@font-face {
+  font-family: 'Yomikae Mincho';
+  src: url('/fonts/yomikae-mincho.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --ground: #dde4dc;
+  --ink: #14201b;
+  --ink-2: #47564f;
+  --line: #b3c0b5;
+  /* 꼬리. 앱에서 유일한 색이라 꼬리가 아닌 것에는 쓰지 않는다 */
+  --tail: #a3195b;
+  --slow: 420ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  --ja: 'Yomikae Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
+
+  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  background: var(--ground);
+  color: var(--ink);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0f1916;
+    --ink: #e2eae3;
+    --ink-2: #9db0a5;
+    --line: #33443c;
+    --tail: #f386b6;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+  padding: 0;
+}
+ul {
+  list-style: none;
+}
+h1,
+h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+button {
+  cursor: pointer;
+  text-align: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+:lang(ja) {
+  font-family: var(--ja);
+  font-weight: 500;
+}
+small {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.v {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+.tail-ink {
+  color: var(--tail);
+}
+.quiet,
+.en {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.page {
+  max-width: 560px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 12px) 22px calc(env(safe-area-inset-bottom) + 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.notice {
+  justify-content: center;
+  align-items: flex-start;
+}
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+}
+.text-button.strong {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 6px;
+}
+.text-button:disabled {
+  opacity: 0.45;
+}
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+}
+
+/* ── 찾기 */
+.find-input {
+  width: 100%;
+  height: 60px;
+  font-family: system-ui, var(--ja), 'Apple SD Gothic Neo', sans-serif;
+  font-size: 1.5rem;
+  border-bottom: 2px solid var(--ink);
+  outline: none;
+  appearance: none;
+}
+.find-input::placeholder {
+  color: var(--ink-2);
+  opacity: 1;
+}
+.find-input::-webkit-search-cancel-button {
+  filter: grayscale(1);
+}
+.find-input:focus-visible {
+  border-bottom-width: 4px;
+}
+.today {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+.today h1 {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.today-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.today-kanji {
+  font-size: min(52vw, 260px);
+  line-height: 1.05;
+  margin-left: -0.04em;
+}
+.today-tails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  font-size: 1.9rem;
+  line-height: 1.1;
+}
+.hit {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 0 12px;
+  padding: 14px 0 18px;
+}
+.hit h2 {
+  font-size: 3.6rem;
+  line-height: 1.05;
+}
+.hit a,
+.same a {
+  display: grid;
+  grid-template-columns: 6.2em 1fr;
+  gap: 12px;
+  align-items: baseline;
+  min-height: 44px;
+  padding: 7px 0;
+}
+.hit-word {
+  font-size: 1.25rem;
+  line-height: 1.4;
+}
+.foot {
+  margin-top: auto;
+  padding-top: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--ink-2);
+  font-size: 0.9rem;
+}
+.foot summary {
+  min-height: 44px;
+  line-height: 44px;
+  cursor: pointer;
+}
+
+/* ── 한자 카드 */
+.card {
+  padding-bottom: 0;
+  gap: 16px;
+}
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+}
+.senses {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-top: 10px;
+  font-size: 1.15rem;
+}
+.sense button {
+  display: flex;
+  flex-direction: column;
+  min-height: 44px;
+  width: 100%;
+  opacity: 0.7;
+  transition: opacity var(--slow);
+}
+.sense.on button {
+  opacity: 1;
+}
+.word {
+  display: block;
+  /* 오른쪽은 읽기가 서는 자리다. 비워 두어 읽기를 열어도 한자가 움직이지 않는다 */
+  padding-right: 40px;
+  align-self: start;
+}
+.word .v {
+  display: inline-block;
+  line-height: 1;
+}
+.word-kanji {
+  position: relative;
+  display: inline-block;
+  font-size: 128px;
+}
+.word-tail {
+  display: inline-block;
+  font-size: 54px;
+  color: var(--tail);
+  /* 세로쓰기에서 꼬리를 한자의 가운데 줄에 맞춘다 */
+  vertical-align: baseline;
+  animation: hang var(--slow);
+}
+@keyframes hang {
+  from {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.ruby {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  height: 100%;
+  width: 34px;
+  margin-left: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  line-height: 1;
+}
+.ruby-text {
+  display: inline-block;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+/* 慮る(おもんぱかる)처럼 한자 읽기가 다섯 글자인 말 */
+.ruby-text.long {
+  font-size: 22px;
+}
+/* 가림막. 위에서 아래로 천천히 걷힌다 */
+.ruby::after {
+  content: '';
+  position: absolute;
+  inset: 6px 4px;
+  background: var(--line);
+  clip-path: inset(0);
+  transition: clip-path var(--slow);
+}
+.word.open .ruby::after {
+  clip-path: inset(100% 0 0 0);
+}
+.word:not(.open) .ruby-text {
+  visibility: hidden;
+}
+.hint {
+  min-height: 2.2em;
+}
+.reading {
+  font-size: 1.25rem;
+  color: var(--ink);
+}
+.example {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 1.2rem;
+  line-height: 1.75;
+}
+.example em {
+  font-style: normal;
+  color: var(--tail);
+}
+.same h2 {
+  color: var(--ink-2);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+.tails {
+  position: sticky;
+  bottom: 0;
+  margin: auto -22px 0;
+  padding: 0 22px env(safe-area-inset-bottom);
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--ground);
+  border-top: 1px solid var(--line);
+}
+.tails button {
+  flex: none;
+  min-width: 52px;
+  height: 138px;
+  padding: 8px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  border-top: 3px solid transparent;
+  margin-top: -1px;
+  opacity: 0.75;
+  transition: opacity var(--slow);
+}
+.tails button[aria-pressed='true'] {
+  border-top-color: var(--tail);
+  opacity: 1;
+}
+.tails .v {
+  font-size: 23px;
+  line-height: 1;
+}
+.tail-stem {
+  height: 18px;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* ── 뜻 검수 */
+.judge,
+.export {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.judge button {
+  min-height: 44px;
+  min-width: 36px;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+.judge button[aria-pressed='true'] {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.judge-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.judge-form input {
+  flex: 1 1 100%;
+  height: 48px;
+  border-bottom: 2px solid var(--ink);
+  outline: none;
+}
+.big-count {
+  font-size: 4.4rem;
+  line-height: 1;
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+}
+.big-count small {
+  font-size: 1.2rem;
+}
+.review-kanji {
+  font-size: 5.4rem;
+  line-height: 1;
+}
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+.review-list h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 14px;
+}
+.review-list .hit-word {
+  font-size: 1.6rem;
+}
+.review-ko {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+.review-list .example {
+  font-size: 1.05rem;
+}
+.next {
+  position: sticky;
+  bottom: 0;
+  margin: auto -22px 0;
+  padding: 12px 22px calc(env(safe-area-inset-bottom) + 12px);
+  background: var(--ground);
+}
+.next button {
+  width: 100%;
+  min-height: 56px;
+  text-align: center;
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--ground);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

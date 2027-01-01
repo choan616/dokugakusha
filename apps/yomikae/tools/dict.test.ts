@@ -1,0 +1,39 @@
+// 앱이 읽는 사전과 폰트가 지금 데이터로 만든 것인지, 카드로 묶는 규칙이 맞는지 확인하는 테스트
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { create, type Font } from 'fontkit'
+import type { Dict } from '../src/dict/types.ts'
+import { japaneseCharsOf } from './lib/chars.ts'
+import { buildDict, type Meaning } from './lib/dict.ts'
+import type { Word } from './lib/extract.ts'
+
+const ROOT = join(import.meta.dirname, '..')
+const read = <T>(...p: string[]) => JSON.parse(readFileSync(join(ROOT, ...p), 'utf8')) as T
+const built = read<Dict>('public', 'dict', 'words.json')
+const words = read<{ words: Word[] }>('data', 'words.json').words
+const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
+
+test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
+  assert.deepEqual(built.cards, buildDict(words, meanings, '').cards)
+})
+
+test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
+  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomikae-mincho.woff2'))) as Font
+  const missing = [...japaneseCharsOf(built)].filter((c) => !font.hasGlyphForCodePoint(c.codePointAt(0)!))
+  assert.deepEqual(missing, [])
+})
+
+test('읽기가 갈리는 한자의 단어에는 모두 한국어 뜻이 있다', () => {
+  const split = built.cards.filter((c) => c.splits)
+  assert.equal(split.length, 155)
+  assert.deepEqual(split.flatMap((c) => c.words.filter((w) => !w.ko).map((w) => w.headword)), [])
+})
+
+test('표기가 같은 말은 나란히 있다', () => {
+  for (const c of built.cards) {
+    const runs = c.words.map((w) => w.headword).filter((h, i, all) => h !== all[i - 1])
+    assert.equal(runs.length, new Set(runs).size, c.kanji)
+  }
+})

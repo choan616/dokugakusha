@@ -1,0 +1,56 @@
+// 추출한 단어와 한국어 뜻을 한자별 카드로 묶는 순수 함수
+import type { Dict, Example, KanjiCard, Word as CardWord } from '../../src/dict/types.ts'
+import { groupByKanji, splitsReading, type Word } from './extract.ts'
+
+export interface Meaning {
+  headword: string
+  reading: string
+  ko: string
+  source: 'llm' | 'manual'
+  verified: boolean
+  doubt?: boolean
+}
+
+const MAX_EN = 4
+
+/** 예문은 하나만 싣는다 — 짧은 것이 읽기 쉽지만 너무 짧으면 쓰임이 안 보인다 */
+export function pickExample(word: Word): Example | null {
+  const byLength = [...word.examples].sort((a, b) => a.text.length - b.text.length)
+  const e = byLength.find((x) => x.text.length >= 10) ?? byLength.at(-1)
+  return e ? { text: e.text, surface: e.surface, tatoeba: e.tatoeba, kanaOnly: e.kanaOnly } : null
+}
+
+/** 같은 읽기끼리 이웃하게 놓는다. 묶음 사이와 안의 순서는 원래 순서를 따른다 */
+function orderByStem(words: readonly Word[]): Word[] {
+  const stems = [...new Set(words.map((w) => w.stem))]
+  const byStem = stems.flatMap((s) => words.filter((w) => w.stem === s))
+  // 표기가 같은 말(弾く ひく·はじく)은 꼬리 단추 하나를 함께 쓰므로 나란히 둔다
+  const heads = [...new Set(byStem.map((w) => w.headword))]
+  return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
+}
+
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, source: string): Dict {
+  const cards: KanjiCard[] = []
+  for (const [kanji, group] of groupByKanji(words)) {
+    cards.push({
+      kanji,
+      splits: group.every((w) => w.joyo) && splitsReading(group),
+      words: orderByStem(group).map((w): CardWord => {
+        const m = meanings[w.key]
+        return {
+          key: w.key,
+          headword: w.headword,
+          tail: w.okurigana,
+          reading: w.reading,
+          stem: w.stem,
+          ko: m?.ko ?? null,
+          verified: m?.verified ?? false,
+          doubt: m?.doubt ?? false,
+          en: w.glossEn.slice(0, MAX_EN),
+          example: pickExample(w),
+        }
+      }),
+    })
+  }
+  return { source, cards }
+}
