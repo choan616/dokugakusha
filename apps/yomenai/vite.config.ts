@@ -7,10 +7,20 @@ import { VitePWA } from 'vite-plugin-pwa'
 // 서브패스로 뜬다(2026-12-06 저장소 이름 변경, 산출물 배치는 deploy.yml). `npm run dev` 는 base 영향 없이 '/' 그대로 두고, build·preview 에서만 서브패스를 쓴다.
 //
 // 서비스 워커: mmtm(choan616.github.io 루트)의 SW 가 스코프 '/' 로 오리진 전체를 가로채
-// /yomenai/ 진입 시 mmtm 셸이 뜨는 일이 있었다. yomenai 가 자기 서브패스 스코프 SW 를
+// 이 앱 주소로 진입 시 mmtm 셸이 뜨는 일이 있었다. yomenai 가 자기 서브패스 스코프 SW 를
 // 직접 등록하면 그 경로에선 더 좁은 등록이 이긴다. 겸사겸사 오프라인(로컬 우선 PWA, PLAN §2).
+
+/**
+ * 배포 주소의 경로. **여기 한 곳만 고친다** — 아래 매니페스트와 서비스 워커 규칙이 모두 이 값에서 나온다.
+ * 저장소 이름을 바꿀 때 규칙의 주소만 옛것으로 남아, 나중에 받는 사전과 카메라 파일이
+ * 저장되지 않은 적이 있다 (2027-01-01, 확인은 `npm run e2e:sw`)
+ */
+const BASE = '/dokugakusha/yomenai/'
+
+// runtimeCaching 의 urlPattern 은 **함수로 쓰지 않는다.** 함수는 글자 그대로 sw.js 에 옮겨져 BASE 를 못 본다.
+// 정규식은 만들어진 값이 옮겨지고, 요청의 전체 주소(https://…)와 견준다
 export default defineConfig(({ command, isPreview }) => ({
-  base: command === 'build' || isPreview ? '/dokugakusha/yomenai/' : '/',
+  base: command === 'build' || isPreview ? BASE : '/',
   plugins: [
     react(),
     VitePWA({
@@ -30,8 +40,8 @@ export default defineConfig(({ command, isPreview }) => ({
         short_name: 'yomenai',
         description: '일본어 한자 읽기를 진단하고 교정하는 앱',
         lang: 'ko',
-        start_url: '/dokugakusha/yomenai/',
-        scope: '/dokugakusha/yomenai/',
+        start_url: BASE,
+        scope: BASE,
         display: 'standalone',
         background_color: '#141210',
         theme_color: '#141210',
@@ -83,7 +93,7 @@ export default defineConfig(({ command, isPreview }) => ({
         navigateFallback: 'index.html',
         // guide.html 은 앱이 아니라 독립 문서다. 이게 없으면 SW 가 설치된 기기에서
         // 안내서 주소로 들어가도 앱 셸(index.html)이 대신 뜬다.
-        navigateFallbackDenylist: [/^\/yomenai\/dict\//, /^\/yomenai\/guide\.html$/],
+        navigateFallbackDenylist: [new RegExp(`^${BASE}dict/`), new RegExp(`^${BASE}guide\\.html$`)],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         runtimeCaching: [
@@ -91,7 +101,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // 카메라 인식 자산 — 첫 사용 때 받고 그 뒤로는 캐시에서 온다.
             // 내용이 바뀌지 않는 고정 자산이라 CacheFirst 다 (band4 는 갱신될 수 있어
             // StaleWhileRevalidate 인 것과 다르다)
-            urlPattern: ({ url }) => url.pathname.startsWith('/yomenai/ocr/'),
+            urlPattern: new RegExp(`${BASE}ocr/`),
             handler: 'CacheFirst',
             options: {
               cacheName: 'yomenai-ocr-v1',
@@ -101,7 +111,7 @@ export default defineConfig(({ command, isPreview }) => ({
           },
           {
             // 읽기 음성 파일(VOICEVOX 로 미리 합성, choan616/yomenai-audio 의 Pages). 앱 오리진의 다른 경로라
-            // 서비스 워커 스코프(/yomenai/) 밖이지만, 스코프는 **제어하는 페이지**를 정하므로 이 페이지가 보내는 요청은
+            // 서비스 워커 스코프(BASE) 밖이지만, 스코프는 **제어하는 페이지**를 정하므로 이 페이지가 보내는 요청은
             // 경로와 상관없이 여기를 지난다. 들은 읽기만 쌓이고(사용자당 수 MB) CacheFirst 다. 이름이 읽기의 해시라
             // **같은 읽기를 다시 합성하면(비트레이트·음성 교체) 이름이 그대로**다 — 그때는 cacheName 의 v1 을 올린다.
             // 재생은 fetch 로 받은 200 응답을 쓴다 — <audio> 의 206 은 캐시할 수 없다 (fileTts.ts)
@@ -122,7 +132,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // (`cache: no-cache` — GitHub Pages 의 max-age=600 에 안 걸리게). 안 바뀌었으면 304 라 다시
             // 받지 않는다. 느린 회선에서 바뀐 파일을 통째로 받느라 막히지 않도록 4초 안에 안
             // 오면(오프라인 포함) 캐시를 주고, 받기는 뒤에서 이어져 다음에 새것이 된다
-            urlPattern: ({ url }) => url.pathname === '/yomenai/dict/band4.json',
+            urlPattern: new RegExp(`${BASE}dict/band4\\.json$`),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'yomenai-dict-band4-v1',
@@ -136,7 +146,7 @@ export default defineConfig(({ command, isPreview }) => ({
             // wide.json — 학습 사전 밖 조회용(2.2MB). 「사전 밖에서 찾을까」에 그렇다고
             // 답한 적이 있어야 받는다. band4 와 같은 자리, 같은 이유로 NetworkFirst 다
             // (검수 판정이 `verified` 로 실려 오므로 낡은 사전이 보이면 안 된다)
-            urlPattern: ({ url }) => url.pathname === '/yomenai/dict/wide.json',
+            urlPattern: new RegExp(`${BASE}dict/wide\\.json$`),
             handler: 'NetworkFirst',
             options: {
               cacheName: 'yomenai-dict-wide-v1',

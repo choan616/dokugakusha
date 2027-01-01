@@ -59,6 +59,4 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      # 고치기 전 코드라 실패가 맞다. 다음 커밋에서 고치며 이 줄을 뺀다
       - run: npm run e2e:sw -w apps/yomenai
-        continue-on-error: true
