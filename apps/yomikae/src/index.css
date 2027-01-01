@@ -474,6 +474,15 @@ small {
   background: var(--ink);
   color: var(--ground);
 }
+.next .plain {
+  background: var(--line);
+  color: var(--ink);
+}
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   *,

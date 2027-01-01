@@ -6,6 +6,7 @@ import { useRoute } from './route.ts'
 import { CardView } from './views/Card.tsx'
 import { Find } from './views/Find.tsx'
 import { NotesView } from './views/Notes.tsx'
+import { Practice } from './views/Practice.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
@@ -65,5 +66,6 @@ function Screen() {
   if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
   if (route.view === 'notes') return <NotesView dict={dict} />
+  if (route.view === 'practice') return <Practice dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />
 }

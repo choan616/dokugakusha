@@ -3,7 +3,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
 import { useNotes } from '../notesStore.ts'
-import { NOTES_HREF, cardHref, reviewHref } from '../route.ts'
+import { NOTES_HREF, PRACTICE_HREF, cardHref, reviewHref } from '../route.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
@@ -60,6 +60,9 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
 
       <footer className="foot">
         <nav className="links">
+          <a href={PRACTICE_HREF} className="text-button strong">
+            읽기 연습
+          </a>
           <a href={NOTES_HREF} className="text-button strong">
             내 노트{noteCount > 0 && ` ${noteCount}`}
           </a>

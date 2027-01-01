@@ -8,6 +8,7 @@ import { cardHref, replaceHash } from '../route.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
+import { WordStand, stageHeight } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const votes = useVotes()
@@ -69,8 +70,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         </button>
       </nav>
 
-      {/* 가장 긴 꼬리만큼 자리를 잡아 둔다 — 꼬리를 바꿔도 아래 예문이 들썩이지 않는다 */}
-      <div className="stage" style={{ minHeight: 140 + 54 * Math.max(...card.words.map((w) => w.tail.length)) }}>
+      <div className="stage" style={{ minHeight: stageHeight(card.words) }}>
         <div className="senses">
           {group.map((w, i) => {
             const ko = koOf(w, votes)
@@ -93,25 +93,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없다.</p>}
         </div>
 
-        <button
-          type="button"
-          className={isOpen ? 'word open' : 'word'}
-          aria-expanded={isOpen}
-          aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
-          onClick={toggle}
-        >
-          <span className="v" lang="ja" aria-hidden="true">
-            <span className="word-kanji">
-              {card.kanji}
-              <span key={word.key} className="ruby">
-                <span className={word.stem.length > 4 ? 'ruby-text long' : 'ruby-text'}>{word.stem}</span>
-              </span>
-            </span>
-            <span key={word.headword} className="word-tail">
-              {word.tail}
-            </span>
-          </span>
-        </button>
+        <WordStand word={word} open={isOpen} onClick={toggle} />
       </div>
       <p className="hint quiet" aria-live="polite">
         {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올리고 한자를 누른다'}

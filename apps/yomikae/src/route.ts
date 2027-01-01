@@ -6,6 +6,7 @@ export type Route =
   | { view: 'card'; headword: string }
   | { view: 'review'; kanji: string | null }
   | { view: 'notes' }
+  | { view: 'practice' }
 
 export function parseRoute(hash: string): Route {
   let parts: string[]
@@ -17,10 +18,12 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'k' && parts[1]) return { view: 'card', headword: parts[1] }
   if (parts[0] === 'review') return { view: 'review', kanji: parts[1] || null }
   if (parts[0] === 'notes') return { view: 'notes' }
+  if (parts[0] === 'practice') return { view: 'practice' }
   return { view: 'find' }
 }
 
 export const NOTES_HREF = '#/notes'
+export const PRACTICE_HREF = '#/practice'
 export const cardHref = (headword: string) => `#/k/${encodeURIComponent(headword)}`
 export const reviewHref = (kanji?: string) => (kanji ? `#/review/${encodeURIComponent(kanji)}` : '#/review')
 
