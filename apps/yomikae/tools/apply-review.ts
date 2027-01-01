@@ -6,7 +6,7 @@ import type { Meaning } from './lib/dict.ts'
 
 const file = process.argv[2]
 if (!file) {
-  console.error('쓰는 법. node tools/apply-review.ts <앱에서 내보낸 okurigana-review.tsv>')
+  console.error('쓰는 법. node tools/apply-review.ts <앱에서 내보낸 yomikae-review.tsv>')
   process.exit(1)
 }
 const path = join(import.meta.dirname, '..', 'data', 'meanings.json')

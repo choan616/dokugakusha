@@ -1,7 +1,8 @@
-﻿# okurigana (가칭)
+﻿# yomikae — 読み替え
 
 **꼬리(오쿠리가나)를 바꿔 끼우면 읽기가 바뀌는 한자를 익히는 앱.** 焦がす(こがす)와 焦る(あせる)처럼
 같은 한자가 꼬리에 따라 다르게 읽히는 말을 한자 단위 카드로 본다. 요메나이와는 별도 앱이다.
+이름은 読み替える(한자를 다른 읽기로 읽다)에서 왔다.
 
 ## 화면
 
@@ -25,12 +26,12 @@
 저장소 루트에서 실행한다. 스크립트와 테스트는 Node 22.18 이상이 필요하고, 빌드는 배포 환경의 Node 20 에서도 된다.
 
 ```
-npm run dev -w apps/okurigana
-npm test -w apps/okurigana
-npm run build -w apps/okurigana
-npm run build:words -w apps/okurigana      # data/raw → data/words.json
-npm run build:dict -w apps/okurigana       # words.json + meanings.json → public/dict/words.json
-npm run build:fonts -w apps/okurigana      # 사전의 글자만 담은 폰트
+npm run dev -w apps/yomikae
+npm test -w apps/yomikae
+npm run build -w apps/yomikae
+npm run build:words -w apps/yomikae      # data/raw → data/words.json
+npm run build:dict -w apps/yomikae       # words.json + meanings.json → public/dict/words.json
+npm run build:fonts -w apps/yomikae      # 사전의 글자만 담은 폰트
 ```
 
 ## 앱에서 한 뜻 검수를 반영하기
@@ -38,8 +39,8 @@ npm run build:fonts -w apps/okurigana      # 사전의 글자만 담은 폰트
 앱의 「뜻 검수」에서 내보낸 파일을 아래처럼 넣는다. 맞음과 고침은 검수 완료가 되고, 애매는 목록으로만 나온다.
 
 ```
-npm run apply:review -w apps/okurigana -- <okurigana-review.tsv 의 전체 경로>
-npm run build:dict -w apps/okurigana
+npm run apply:review -w apps/yomikae -- <yomikae-review.tsv 의 전체 경로>
+npm run build:dict -w apps/yomikae
 ```
 
 ## 데이터 출처

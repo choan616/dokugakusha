@@ -33,3 +33,8 @@
 - **판정은 `localStorage`** — 많아야 수백 개다. 판정에 그때의 초안을 함께 적어, 초안이 바뀌면 옛 판정을 무시한다.
 - **React 효과에서 스크롤 함수를 그대로 반환하지 않는다** — 새 크롬은 `scrollTo` 가 Promise 를 돌려줘 화면이 죽는다.
 - **확인하지 못한 것** — 사파리. 클라우드에는 크로미움만 있어 세로쓰기와 공유 창은 실기기에서 봐야 한다.
+
+## 2027-01-02 — 이름은 yomikae
+- **사용자가 정했다.** 読み替える는 JMdict 에 「to read a kanji with a different pronunciation」로 나온다. 요메나이와 같은 読으로 시작한다.
+  후보였던 shippo(같은 이름의 배송 회사), nanteyomu(길다), okurigana(문법 용어)는 쓰지 않는다.
+- 위 기록의 okurigana 는 가칭이다. `data/words.json` 의 `okurigana` 필드는 꼬리를 뜻하는 말이라 그대로 둔다.

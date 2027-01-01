@@ -1,8 +1,8 @@
 /* 앱 전체 모양 — 젖은 이끼빛 바탕에 먹, 색은 꼬리에만 쓴다. 상자로 감싸지 않고 글자 크기와 여백으로 가른다 */
 
 @font-face {
-  font-family: 'Okurigana Mincho';
-  src: url('/fonts/okurigana-mincho.woff2') format('woff2');
+  font-family: 'Yomikae Mincho';
+  src: url('/fonts/yomikae-mincho.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
@@ -16,7 +16,7 @@
   /* 꼬리. 앱에서 유일한 색이라 꼬리가 아닌 것에는 쓰지 않는다 */
   --tail: #a3195b;
   --slow: 420ms cubic-bezier(0.22, 0.8, 0.3, 1);
-  --ja: 'Okurigana Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
+  --ja: 'Yomikae Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
 
   font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
   font-size: 17px;

@@ -1,4 +1,4 @@
-﻿# CLAUDE.md — okurigana 앱 규칙
+﻿# CLAUDE.md — yomikae 앱 규칙
 
 전역 CLAUDE.md 와 저장소 루트 CLAUDE.md 를 따르고, 아래를 더한다.
 

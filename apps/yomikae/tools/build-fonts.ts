@@ -7,7 +7,7 @@ import { japaneseCharsOf } from './lib/chars.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const SRC = join(ROOT, 'data', 'raw', 'fonts', 'NotoSerifJP-Medium.ttf')
-const OUT = join(ROOT, 'public', 'fonts', 'okurigana-mincho.woff2')
+const OUT = join(ROOT, 'public', 'fonts', 'yomikae-mincho.woff2')
 
 const dict = JSON.parse(readFileSync(join(ROOT, 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const chars = japaneseCharsOf(dict)

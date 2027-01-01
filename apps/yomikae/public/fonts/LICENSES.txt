@@ -1,4 +1,4 @@
-okurigana-mincho.woff2 는 Noto Serif JP Medium(Version 2.003)을 이 앱의 사전에 나오는 글자만 남겨
+yomikae-mincho.woff2 는 Noto Serif JP Medium(Version 2.003)을 이 앱의 사전에 나오는 글자만 남겨
 서브셋한 것이다. 원본 파일의 저작권 표기는 (c) 2017-2024 Adobe (http://www.adobe.com/) 이다.
 SIL Open Font License 1.1 로 배포되며, 전문은 아래와 같다.
 

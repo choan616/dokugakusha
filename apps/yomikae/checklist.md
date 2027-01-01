@@ -11,4 +11,4 @@
 
 ## 3단계 — 노트와 오프라인
 ## 4단계 — 배포
-- [ ] **(사용자) PR 합치기** — 합치면 `choan616.github.io/dokugakusha/okurigana/` 로 열린다
+- [ ] **(사용자) PR 합치기** — 합치면 `choan616.github.io/dokugakusha/yomikae/` 로 열린다

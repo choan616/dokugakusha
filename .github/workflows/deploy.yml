@@ -1,6 +1,6 @@
 # main 에 푸시될 때마다 정적 빌드를 만들어 GitHub Pages 에 배포한다.
-# npm workspaces 모노레포라 npm ci 는 루트에서, 빌드는 앱마다 한다 (yomenai, okurigana).
-# 한 앱의 빌드가 실패하면 사이트 전체가 안 올라간다 — PR 의 okurigana.yml 이 새 앱의 빌드를 먼저 확인한다.
+# npm workspaces 모노레포라 npm ci 는 루트에서, 빌드는 앱마다 한다 (yomenai, yomikae).
+# 한 앱의 빌드가 실패하면 사이트 전체가 안 올라간다 — PR 의 yomikae.yml 이 새 앱의 빌드를 먼저 확인한다.
 # 사전 데이터(apps/yomenai/public/dict)·서브셋 폰트(public/fonts)는 CI 가 만들지 않고 저장소에
 # 커밋된 걸 그대로 쓴다 — data/dict/ 가 Phase 3 검수 결과라 원본만으로 재생성이 안 된다
 # (context-notes 2026-09-05 "배포 데이터 공백").
@@ -40,10 +40,10 @@ jobs:
       - run: npm run build -w apps/yomenai
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-      - run: npm run build -w apps/okurigana
+      - run: npm run build -w apps/yomikae
       # 사이트 하나에 앱마다 하위 폴더 — choan616.github.io/dokugakusha/<앱>/ (vite base 와 맞춘다)
       - run: mkdir -p _site && cp -r apps/yomenai/dist _site/yomenai
-      - run: cp -r apps/okurigana/dist _site/okurigana
+      - run: cp -r apps/yomikae/dist _site/yomikae
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

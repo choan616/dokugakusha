@@ -13,7 +13,7 @@ export interface Vote {
 
 export type Votes = Readonly<Record<string, Vote>>
 
-export const REVIEW_FILENAME = 'okurigana-review.tsv'
+export const REVIEW_FILENAME = 'yomikae-review.tsv'
 const HEADER = ['key', 'verdict', 'draft', 'fix']
 /** 요메나이의 검수 파일과 같은 글자 — 맞음 o, 애매 ~, 고침 x */
 const MARK: Record<Verdict, string> = { ok: 'o', unsure: '~', fix: 'x' }

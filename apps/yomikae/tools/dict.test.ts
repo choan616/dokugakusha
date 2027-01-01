@@ -20,7 +20,7 @@ test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르�
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
-  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'okurigana-mincho.woff2'))) as Font
+  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomikae-mincho.woff2'))) as Font
   const missing = [...japaneseCharsOf(built)].filter((c) => !font.hasGlyphForCodePoint(c.codePointAt(0)!))
   assert.deepEqual(missing, [])
 })

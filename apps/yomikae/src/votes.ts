@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 import type { Vote, Votes } from './review.ts'
 
 /** 요메나이와 같은 도메인이라 저장소를 함께 쓴다. 이름에 앱 이름을 붙인다 */
-const KEY = 'okurigana:votes:v1'
+const KEY = 'yomikae:votes:v1'
 
 function load(): Votes {
   try {
