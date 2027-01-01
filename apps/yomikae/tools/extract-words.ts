@@ -1,7 +1,7 @@
 // JMdict·KANJIDIC2 원본에서 오쿠리가나 단어를 뽑아 data/words.json 으로 굳히고 집계를 출력하는 빌드 스크립트
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { dropCompounds, groupByKanji, splitsReading, toWords, type JmWord, type Word } from './lib/extract.ts'
+import { dropCompounds, groupByKanji, readingsBySpelling, splitsReading, toWords, type JmWord, type Word } from './lib/extract.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const RAW = join(ROOT, 'data', 'raw')
@@ -18,8 +18,16 @@ const kanjidic = readRaw<{ characters: { literal: string; misc: { grade: number 
 // KANJIDIC2 학년 1~6 은 교육한자, 8 은 나머지 상용한자다 (9·10 은 인명용)
 const joyo = new Set(kanjidic.characters.filter((c) => (c.misc.grade ?? 99) <= 8).map((c) => c.literal))
 const candidates = jmdict.words.flatMap((w) => toWords(w, (k) => joyo.has(k)))
-const words: Word[] = dropCompounds(candidates).sort(
-  (a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0),
+const readings = readingsBySpelling(jmdict.words)
+const words: Word[] = dropCompounds(candidates)
+  .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  .map((w) => {
+    const also = [...readings.get(w.headword)!].filter((r) => r !== w.reading)
+    return also.length > 0 ? { ...w, also } : w
+  })
+/** 상용한자를 배우는 학년 (1~6, 중학교는 8). 수준 진단의 단계를 가른다 */
+const grades = Object.fromEntries(
+  kanjidic.characters.filter((c) => joyo.has(c.literal) && words.some((w) => w.kanji === c.literal)).map((c) => [c.literal, c.misc.grade]),
 )
 
 const meta = {
@@ -31,7 +39,7 @@ const meta = {
 }
 // 한 줄에 한 단어 — 사전을 갱신했을 때 바뀐 단어만 diff 에 나온다
 const body = words.map((w) => JSON.stringify(w)).join(',\n')
-writeFileSync(join(ROOT, 'data', 'words.json'), `{"_meta":${JSON.stringify(meta)},\n"words":[\n${body}\n]}\n`)
+writeFileSync(join(ROOT, 'data', 'words.json'), `{"_meta":${JSON.stringify(meta)},\n"grades":${JSON.stringify(grades)},\n"words":[\n${body}\n]}\n`)
 
 const groups = [...groupByKanji(words.filter((w) => w.joyo)).values()]
 const split = groups.filter(splitsReading)

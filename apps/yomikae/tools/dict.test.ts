@@ -12,11 +12,11 @@ import type { Word } from './lib/extract.ts'
 const ROOT = join(import.meta.dirname, '..')
 const read = <T>(...p: string[]) => JSON.parse(readFileSync(join(ROOT, ...p), 'utf8')) as T
 const built = read<Dict>('public', 'dict', 'words.json')
-const words = read<{ words: Word[] }>('data', 'words.json').words
+const { words, grades } = read<{ words: Word[]; grades: Record<string, number> }>('data', 'words.json')
 const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
 
 test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
-  assert.deepEqual(built.cards, buildDict(words, meanings, '').cards)
+  assert.deepEqual(built.cards, buildDict(words, meanings, grades, '').cards)
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {

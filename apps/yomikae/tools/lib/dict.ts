@@ -37,12 +37,13 @@ function orderByStem(words: readonly Word[]): Word[] {
   return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
 }
 
-export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, source: string): Dict {
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, grades: Record<string, number>, source: string): Dict {
   const cards: KanjiCard[] = []
   for (const [kanji, group] of groupByKanji(words)) {
     cards.push({
       kanji,
       splits: group.every((w) => w.joyo) && splitsReading(group),
+      grade: grades[kanji] ?? null,
       words: orderByStem(group).map((w): CardWord => {
         const m = meanings[w.key]
         return {
@@ -56,6 +57,8 @@ export function buildDict(words: readonly Word[], meanings: Record<string, Meani
           doubt: m?.doubt ?? false,
           en: w.glossEn.slice(0, MAX_EN),
           example: pickExample(w),
+          common: w.common,
+          ...(w.also && { also: w.also }),
         }
       }),
     })

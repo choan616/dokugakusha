@@ -25,12 +25,18 @@ export interface Word {
   doubt: boolean
   en: string[]
   example: Example | null
+  /** 사전이 흔한 말로 표시했는가 */
+  common: boolean
+  /** 같은 표기의 다른 읽기 */
+  also?: string[]
 }
 
 export interface KanjiCard {
   kanji: string
   /** 꼬리에 따라 읽기가 갈리는 상용한자 — 오늘의 한자가 여기서 나온다 */
   splits: boolean
+  /** 일본 학교에서 배우는 학년 (1~6, 중학교는 8). 상용한자가 아니면 null */
+  grade: number | null
   words: Word[]
 }
 

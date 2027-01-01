@@ -7,8 +7,8 @@ import type { Word } from './lib/extract.ts'
 const ROOT = join(import.meta.dirname, '..')
 const read = <T>(...p: string[]) => JSON.parse(readFileSync(join(ROOT, ...p), 'utf8')) as T
 
-const source = read<{ _meta: { version: string; dictDate: string }; words: Word[] }>('data', 'words.json')
-const dict = buildDict(source.words, read<Record<string, Meaning>>('data', 'meanings.json'), `JMdict ${source._meta.dictDate}`)
+const source = read<{ _meta: { version: string; dictDate: string }; grades: Record<string, number>; words: Word[] }>('data', 'words.json')
+const dict = buildDict(source.words, read<Record<string, Meaning>>('data', 'meanings.json'), source.grades, `JMdict ${source._meta.dictDate}`)
 
 mkdirSync(join(ROOT, 'public', 'dict'), { recursive: true })
 // 한자마다 한 줄 — 뜻을 고쳤을 때 바뀐 한자만 차이로 보인다
