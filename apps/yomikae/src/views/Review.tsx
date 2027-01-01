@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { REVIEW_FILENAME, isReviewable, koOf, reviewOrder, toTsv, voteOf, type Votes } from '../review.ts'
 import { reviewHref } from '../route.ts'
+import { saveFile } from '../saveFile.ts'
 import { setVotes, useVotes, useVotesSaved } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
@@ -34,24 +35,10 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
   }
 
   const exportFile = async () => {
-    const file = new File(['\uFEFF' + toTsv(dict.cards, votes)], REVIEW_FILENAME, { type: 'text/tab-separated-values' })
-    // 휴대폰은 내려받은 파일을 찾기 어렵다. 공유 창이 있으면 바로 보낼 곳을 고른다
-    if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] })
-        setNote(`판정 ${judged.length}개를 내보냈다.`)
-        return
-      } catch (e) {
-        if (e instanceof DOMException && e.name === 'AbortError') return
-      }
+    // BOM 은 엑셀이 한글을 바로 읽게 한다
+    if (await saveFile(REVIEW_FILENAME, '\uFEFF' + toTsv(dict.cards, votes), 'text/tab-separated-values')) {
+      setNote(`판정 ${judged.length}개를 내보냈다.`)
     }
-    const url = URL.createObjectURL(file)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = REVIEW_FILENAME
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    setNote(`판정 ${judged.length}개를 ${REVIEW_FILENAME} 로 내려받았다.`)
   }
 
   return (

@@ -8,6 +8,7 @@
 
 - **찾기** — 한자, 가나, 한국어 뜻으로 찾는다. 활용형(焦った)이나 문장을 그대로 넣어도 된다. 비어 있으면 오늘의 한자가 나온다.
 - **한자 카드** — 아래에서 꼬리를 고르면 한자에 매달린다. 읽기는 한자를 눌러야 보인다.
+- **내 노트** — 카드에서 담은 한자와 한 줄 메모. 노트와 뜻 판정을 파일로 내보내고, 불러오면 지금 것과 합친다.
 - **뜻 검수** — 초안에 맞음·애매·고침을 남긴다. 판정은 기기에 저장되고, 복사하거나 파일로 내보낸다.
 
 ## 원본 내려받기
@@ -32,7 +33,13 @@ npm run build -w apps/yomikae
 npm run build:words -w apps/yomikae      # data/raw → data/words.json
 npm run build:dict -w apps/yomikae       # words.json + meanings.json → public/dict/words.json
 npm run build:fonts -w apps/yomikae      # 사전의 글자만 담은 폰트
+npm run build:icon -w apps/yomikae       # public/icons/icon.svg. PNG 는 이것을 브라우저로 그려 만든다
 ```
+
+## 오프라인
+
+빌드가 `dist/` 의 파일 목록과 판 번호를 `src/sw.js` 에 채워 `dist/sw.js` 를 만든다. dev 서버에는 서비스 워커가 없으니
+오프라인은 `npm run build` 뒤 `npm run preview` 로 본다. 새 판은 「바꾸기」를 누르거나 앱을 모두 닫은 뒤에 적용된다.
 
 ## 앱에서 한 뜻 검수를 반영하기
 

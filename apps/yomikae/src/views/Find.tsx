@@ -2,13 +2,19 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
-import { cardHref, reviewHref } from '../route.ts'
+import { useNotes } from '../notesStore.ts'
+import { NOTES_HREF, cardHref, reviewHref } from '../route.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
 
+/** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
+const installed =
+  matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+
 export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQuery: (q: string) => void }) {
   const votes = useVotes()
+  const noteCount = Object.keys(useNotes()).length
   const q = useDeferredValue(query)
   const found = useMemo(() => search(dict, q, (w) => koOf(w, votes)), [dict, q, votes])
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
@@ -53,10 +59,28 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
       )}
 
       <footer className="foot">
-        {drafts.length > 0 && (
-          <a href={reviewHref()} className="text-button strong">
-            뜻 검수 {seen}/{drafts.length}
+        <nav className="links">
+          <a href={NOTES_HREF} className="text-button strong">
+            내 노트{noteCount > 0 && ` ${noteCount}`}
           </a>
+          {drafts.length > 0 && (
+            <a href={reviewHref()} className="text-button strong">
+              뜻 검수 {seen}/{drafts.length}
+            </a>
+          )}
+        </nav>
+        {!installed && (
+          <details>
+            <summary>홈 화면에 설치</summary>
+            <p>
+              아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 누른다. 안드로이드는 크롬 메뉴의 「홈 화면에 추가」다. 설치한
+              앱은 연결이 없어도 열린다.
+            </p>
+            <p>
+              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 노트와 판정은 「내 노트」에서 파일로 내보내 설치한
+              앱에서 불러온다.
+            </p>
+          </details>
         )}
         <details>
           <summary>데이터 출처</summary>

@@ -1,12 +1,31 @@
 // 사전을 받아 주소에 맞는 화면을 고르는 뼈대
 import { useCallback, useEffect, useState } from 'react'
+import { applyUpdate, useUpdateReady } from './appUpdate.ts'
 import type { Dict } from './dict/types.ts'
 import { useRoute } from './route.ts'
 import { CardView } from './views/Card.tsx'
 import { Find } from './views/Find.tsx'
+import { NotesView } from './views/Notes.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
+  const updateReady = useUpdateReady()
+  return (
+    <>
+      {updateReady && (
+        <div className="update" role="status">
+          <span>새 판을 받았다.</span>
+          <button type="button" className="text-button strong" onClick={applyUpdate}>
+            바꾸기
+          </button>
+        </div>
+      )}
+      <Screen />
+    </>
+  )
+}
+
+function Screen() {
   const [dict, setDict] = useState<Dict | null>(null)
   const [failed, setFailed] = useState(false)
   /** 카드를 보고 돌아왔을 때 검색 결과가 남아 있게 여기서 들고 있는다 */
@@ -26,7 +45,7 @@ export function App() {
   }
 
   // 화면이 바뀌면 맨 위에서 시작한다. 카드 안에서 꼬리만 바꿀 때는 그대로 둔다
-  const place = route.view === 'card' ? `card${route.headword[0]}` : route.view === 'review' ? `review${route.kanji}` : 'find'
+  const place = route.view === 'card' ? `card${route.headword[0]}` : route.view === 'review' ? `review${route.kanji}` : route.view
   // 새 크롬에서는 스크롤 함수가 Promise 를 돌려준다. 그대로 반환하면 정리 함수로 불려 화면이 죽는다
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -45,5 +64,6 @@ export function App() {
   if (!dict) return <main className="page" aria-busy="true" />
   if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
+  if (route.view === 'notes') return <NotesView dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />
 }

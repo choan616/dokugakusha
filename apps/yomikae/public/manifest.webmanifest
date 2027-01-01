@@ -1,0 +1,17 @@
+{
+  "name": "yomikae — 読み替え",
+  "short_name": "yomikae",
+  "description": "꼬리를 바꿔 끼우면 읽기가 바뀌는 한자를 익히는 앱",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dde4dc",
+  "theme_color": "#dde4dc",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
