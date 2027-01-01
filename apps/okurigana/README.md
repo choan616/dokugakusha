@@ -3,21 +3,43 @@
 **꼬리(오쿠리가나)를 바꿔 끼우면 읽기가 바뀌는 한자를 익히는 앱.** 焦がす(こがす)와 焦る(あせる)처럼
 같은 한자가 꼬리에 따라 다르게 읽히는 말을 한자 단위 카드로 본다. 요메나이와는 별도 앱이다.
 
+## 화면
+
+- **찾기** — 한자, 가나, 한국어 뜻으로 찾는다. 활용형(焦った)이나 문장을 그대로 넣어도 된다. 비어 있으면 오늘의 한자가 나온다.
+- **한자 카드** — 아래에서 꼬리를 고르면 한자에 매달린다. 읽기는 한자를 눌러야 보인다.
+- **뜻 검수** — 초안에 맞음·애매·고침을 남긴다. 판정은 기기에 저장되고, 복사하거나 파일로 내보낸다.
+
 ## 원본 내려받기
 
-원본은 커밋하지 않는다. jmdict-simplified 저장소(scriptin/jmdict-simplified)의 릴리스에서 아래 두 파일을
-받아 압축을 풀고 `data/raw/` 에 둔다. 지금 `data/words.json` 은 릴리스 `3.6.2+20261221203755` 로 만들었다.
+원본은 커밋하지 않는다. 받아서 `data/raw/` 에 둔다.
 
-- `jmdict-examples-eng-*.json.tgz` — 단어, 영어 뜻, 예문
-- `kanjidic2-en-*.json.tgz` — 상용한자 여부
+- `jmdict-examples-eng-*.json.tgz` — 단어, 영어 뜻, 예문. 압축을 푼다
+- `kanjidic2-en-*.json.tgz` — 상용한자 여부. 압축을 푼다
+- `fonts/NotoSerifJP-Medium.ttf` — Google Fonts 의 Noto Serif JP 굵기 500. 글자가 늘어 폰트를 다시 만들 때만 필요하다
+
+앞의 둘은 jmdict-simplified 저장소(scriptin/jmdict-simplified)의 릴리스에 있다. 지금 `data/words.json` 은
+릴리스 `3.6.2+20261221203755` 로 만들었다.
 
 ## 명령
 
-Node 22.18 이상이면 설치 없이 돈다. 앱 디렉터리에서 실행한다.
+저장소 루트에서 실행한다. 스크립트와 테스트는 Node 22.18 이상이 필요하고, 빌드는 배포 환경의 Node 20 에서도 된다.
 
 ```
-node tools/extract-words.ts                                       # data/raw → data/words.json
-node --test tools/lib/extract.test.ts tools/meanings.test.ts      # 추출 규칙과 뜻 파일 확인
+npm run dev -w apps/okurigana
+npm test -w apps/okurigana
+npm run build -w apps/okurigana
+npm run build:words -w apps/okurigana      # data/raw → data/words.json
+npm run build:dict -w apps/okurigana       # words.json + meanings.json → public/dict/words.json
+npm run build:fonts -w apps/okurigana      # 사전의 글자만 담은 폰트
+```
+
+## 앱에서 한 뜻 검수를 반영하기
+
+앱의 「뜻 검수」에서 내보낸 파일을 아래처럼 넣는다. 맞음과 고침은 검수 완료가 되고, 애매는 목록으로만 나온다.
+
+```
+npm run apply:review -w apps/okurigana -- <okurigana-review.tsv 의 전체 경로>
+npm run build:dict -w apps/okurigana
 ```
 
 ## 데이터 출처
@@ -25,3 +47,4 @@ node --test tools/lib/extract.test.ts tools/meanings.test.ts      # 추출 규�
 - 단어·영어 뜻은 JMdict, 한자 정보는 KANJIDIC2 (EDRDG, CC BY-SA 4.0)
 - 예문은 Tatoeba (CC BY). 문장 번호를 `tatoeba` 필드에 남긴다
 - 한국어 뜻은 이 저장소에서 쓴다 (`data/meanings.json`)
+- 폰트는 Noto Serif JP 서브셋 (SIL OFL 1.1, `public/fonts/LICENSES.txt`)
