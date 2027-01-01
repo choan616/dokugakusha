@@ -29,9 +29,9 @@ const REQUIRED = [
  * **들어가면 안 되는 것.** 카메라 인식 자산(7.4MB)은 런타임 캐시로 미룬다 —
  * 카메라를 안 쓰는 사람에게 받게 할 이유가 없다. globPatterns 의 js·css·html 패턴이
  * .wasm.js 와 worker 를 먼저 집으므로, globIgnores 를 건드리면 조용히 딸려 들어간다.
- * 그걸 여기서 막는다 (2026-09-23)
+ * 그걸 여기서 막는다 (2026-09-23). 큰 사전(band4.json, 26MB)도 같은 까닭으로 쓸 때만 받는다
  */
-const FORBIDDEN = [/^ocr\//, /^dict\/wide\.json$/, /^fonts\/wide\.css$/, /^fonts\/.*-wide\.woff2$/]
+const FORBIDDEN = [/^ocr\//, /^dict\/band4\.json$/, /^dict\/wide\.json$/, /^fonts\/wide\.css$/, /^fonts\/.*-wide\.woff2$/]
 
 /** `vite.config.ts` 의 `maximumFileSizeToCacheInBytes` 와 같아야 한다 */
 const CAP = 12 * 1024 * 1024
@@ -70,8 +70,8 @@ if (missing.length > 0) {
 if (sneaked.length > 0) {
   console.error(
     `\n프리캐시에 딸려 들어갔다: ${sneaked.join(', ')}\n` +
-      `카메라 인식 자산(7.4MB)은 런타임 캐시로 미룬다 — 카메라를 안 쓰는 사람에게 ` +
-      `받게 할 이유가 없다. vite.config.ts 의 globIgnores 에서 '**/ocr/**' 가 빠졌는지 봐라.`,
+      `이 파일들은 쓸 때만 받는다 — 안 쓰는 사람에게 받게 할 이유가 없다. ` +
+      `vite.config.ts 의 globIgnores 와 globPatterns 를 봐라.`,
   )
   process.exit(1)
 }

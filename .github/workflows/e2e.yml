@@ -47,3 +47,16 @@ jobs:
           name: e2e-${{ matrix.shard }}
           path: apps/yomenai/test-results
           retention-days: 7
+
+  # 서비스 워커의 저장·오프라인 — dev 서버에는 서비스 워커가 없어 빌드한 앱에서 따로 본다 (2027-01-01)
+  sw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run e2e:sw -w apps/yomenai

@@ -46,6 +46,7 @@
     "build:fonts": "tsx tools/build-fonts.ts",
     "build:icon": "tsx tools/build-icon.ts",
     "e2e": "playwright test",
+    "e2e:sw": "npm run build && playwright test -c playwright.sw.config.ts",
     "check:update": "node tools/check-update-banner.mjs",
     "apply:app-review": "tsx tools/apply-app-review.ts",
     "build:wide-dict": "tsx tools/build-wide-dict.ts",
