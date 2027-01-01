@@ -187,7 +187,8 @@ small {
   align-items: flex-start;
 }
 .today-kanji {
-  font-size: min(52vw, 260px);
+  /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
+  font-size: min(36vw, 22svh, 200px);
   line-height: 1.05;
   margin-left: -0.04em;
 }
