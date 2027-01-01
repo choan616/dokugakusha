@@ -9,6 +9,8 @@ npm workspaces 모노레포다 (`workspaces: ["apps/*", "packages/*"]`).
 
 - `apps/yomenai/` — 일본어 한자 읽기 학습 PWA. 규칙은 `apps/yomenai/CLAUDE.md`,
   열린 일은 `apps/yomenai/checklist.md`, 결정은 `apps/yomenai/decisions.md`.
+- `apps/okurigana/` — 오쿠리가나 학습 앱. 규칙은 `apps/okurigana/CLAUDE.md`,
+  열린 일은 `apps/okurigana/checklist.md`, 결정은 `apps/okurigana/context-notes.md`.
 - `packages/` — 아직 없다. 두 앱 이상이 같은 코드를 쓰게 될 때 만든다.
 
 한 앱 안의 작업은 그 앱의 `CLAUDE.md` 를 먼저 읽는다. 앱 안 경로(`src/`, `tools/`, `data/`
@@ -32,6 +34,6 @@ npm run e2e -w apps/yomenai
 
 ## 배포
 
-`.github/workflows/deploy.yml` 이 `main` 푸시마다 `apps/yomenai` 를 빌드해 GitHub Pages 에
+`.github/workflows/deploy.yml` 이 `main` 푸시마다 `apps/yomenai` 와 `apps/okurigana` 를 빌드해 GitHub Pages 에
 올린다. 사이트 하나를 앱마다 하위 폴더로 나눠 쓴다 — `choan616.github.io/dokugakusha/<앱>/`
 (앱의 vite `base`·PWA `scope` 와 `deploy.yml` 의 복사 경로를 같이 맞춘다, 2026-12-06 저장소 이름 변경). `main` 에 직접 푸시하지 않는다 — 새 브랜치에서 작업하고 PR 로 올린다.
