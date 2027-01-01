@@ -523,3 +523,19 @@ small {
 .backup {
   margin-top: auto;
 }
+
+/* ── 새 판 알림 */
+.update {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: env(safe-area-inset-top) 22px 0;
+  background: var(--ink);
+  color: var(--ground);
+}
+.update .text-button {
+  color: inherit;
+}

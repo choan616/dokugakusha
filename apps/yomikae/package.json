@@ -12,7 +12,8 @@
     "build:words": "node tools/extract-words.ts",
     "build:dict": "node tools/build-dict.ts",
     "apply:review": "node tools/apply-review.ts",
-    "build:fonts": "node tools/build-fonts.ts"
+    "build:fonts": "node tools/build-fonts.ts",
+    "build:icon": "node tools/build-icon.ts"
   },
   "dependencies": {
     "react": "^19.2.8",

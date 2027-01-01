@@ -1,5 +1,6 @@
 // 사전을 받아 주소에 맞는 화면을 고르는 뼈대
 import { useCallback, useEffect, useState } from 'react'
+import { applyUpdate, useUpdateReady } from './appUpdate.ts'
 import type { Dict } from './dict/types.ts'
 import { useRoute } from './route.ts'
 import { CardView } from './views/Card.tsx'
@@ -8,6 +9,23 @@ import { NotesView } from './views/Notes.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
+  const updateReady = useUpdateReady()
+  return (
+    <>
+      {updateReady && (
+        <div className="update" role="status">
+          <span>새 판을 받았다.</span>
+          <button type="button" className="text-button strong" onClick={applyUpdate}>
+            바꾸기
+          </button>
+        </div>
+      )}
+      <Screen />
+    </>
+  )
+}
+
+function Screen() {
   const [dict, setDict] = useState<Dict | null>(null)
   const [failed, setFailed] = useState(false)
   /** 카드를 보고 돌아왔을 때 검색 결과가 남아 있게 여기서 들고 있는다 */
