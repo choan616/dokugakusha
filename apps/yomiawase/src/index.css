@@ -219,6 +219,19 @@ small {
 .main-action.to-kun {
   --face: var(--kun);
 }
+.main-action.plain {
+  color: var(--face);
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 3px 0 var(--btn-shade);
+}
+.main-action.plain:active {
+  box-shadow: 0 1px 0 var(--btn-shade);
+}
+.main-action:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
 .main-action span {
   margin: 0 0.3em;
 }
@@ -316,6 +329,19 @@ small {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+.apps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 10px;
+  padding-bottom: 3px;
+}
+.pull-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 .fresh {
   display: flex;

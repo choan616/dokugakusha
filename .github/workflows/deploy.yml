@@ -44,8 +44,10 @@ jobs:
       - run: npm run build -w apps/yomikae
         env:
           VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
-      # 두 앱의 사전을 빌드할 때 읽는다
+      # 두 앱의 사전을 빌드할 때 읽는다. 같은 클라이언트 ID 여야 두 앱이 Drive 에 올린 백업이 보인다
       - run: npm run build -w apps/yomiawase
+        env:
+          VITE_GOOGLE_CLIENT_ID: ${{ secrets.VITE_GOOGLE_CLIENT_ID }}
       # 사이트 하나에 앱마다 하위 폴더 — choan616.github.io/dokugakusha/<앱>/ (vite base 와 맞춘다)
       - run: mkdir -p _site && cp -r apps/yomenai/dist _site/yomenai
       - run: cp -r apps/yomikae/dist _site/yomikae

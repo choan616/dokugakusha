@@ -19,7 +19,6 @@ export const kanjiHref = (kanji: string) => `#/k/${encodeURIComponent(kanji)}`
 const SITE = '/dokugakusha'
 export const YOMENAI_URL = `${SITE}/yomenai/`
 export const YOMIKAE_URL = `${SITE}/yomikae/`
-export const YOMIKAE_DIAGNOSE_URL = `${YOMIKAE_URL}#/diagnose`
 export const yomikaeCardUrl = (headword: string) => `${YOMIKAE_URL}#/k/${encodeURIComponent(headword)}`
 
 const subscribe = (f: () => void) => {

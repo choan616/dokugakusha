@@ -1,8 +1,10 @@
 // 한자 지도 — 학년별로 늘어놓은 한자를 아는 쪽만 칠한다
 import type { Filter } from '../App.tsx'
-import { kanjiHref, YOMENAI_URL, YOMIKAE_DIAGNOSE_URL } from '../route.ts'
+import { driveReady } from '../drive.ts'
+import { kanjiHref, YOMENAI_URL, YOMIKAE_URL } from '../route.ts'
 import { kindOf, type Side } from '../state.ts'
 import type { Entry, Snapshot } from '../store.ts'
+import { PullButton, PullLine } from './DrivePull.tsx'
 import { describe, HalfGlyph } from './HalfGlyph.tsx'
 
 const GRADES = [1, 2, 3, 4, 5, 6, 8]
@@ -24,29 +26,31 @@ const NOTHING: Record<Exclude<Filter, 'all'>, string> = {
 
 /** 한쪽 기록이 통째로 없으면 무엇을 하면 되는지 알려 준다 */
 function Start({ has }: { has: Snapshot['has'] }) {
-  if (has.yomenai && has.yomikae) return null
   return (
     <section className="start">
       <p>
         {!has.yomenai && !has.yomikae
-          ? '아직 기록이 없어 지도가 비어 있어요. 두 앱에서 진단을 한 번씩 마치면 칠해지기 시작해요.'
+          ? '아직 두 앱의 기록이 없어 지도가 비어 있어요.'
           : has.yomenai
-            ? 'yomikae 기록이 없어 오른쪽이 비어 있어요. yomikae의 수준 진단을 마치면 칠해지기 시작해요.'
-            : '요메나이 기록이 없어 왼쪽이 비어 있어요. 요메나이의 진입 진단을 마치면 칠해지기 시작해요.'}
+            ? 'yomikae 기록이 없어 오른쪽이 비어 있어요.'
+            : '요메나이 기록이 없어 왼쪽이 비어 있어요.'}
       </p>
-      <p className="actions">
+      {driveReady && (
+        <PullButton hint="문제를 푼 앱에서 먼저 Google Drive로 동기화해 주세요. 요메나이는 설정의 백업에, yomikae는 설정에 있어요." />
+      )}
+      <p className="apps">
         {!has.yomenai && (
-          <a className="main-action to-on" href={YOMENAI_URL}>
+          <a className="main-action plain to-on" href={YOMENAI_URL}>
             요메나이 열기
           </a>
         )}
         {!has.yomikae && (
-          <a className="main-action to-kun" href={YOMIKAE_DIAGNOSE_URL}>
-            yomikae 진단 열기
+          <a className="main-action plain to-kun" href={YOMIKAE_URL}>
+            yomikae 열기
           </a>
         )}
       </p>
-      <p className="quiet">홈 화면에 설치한 앱의 기록은 아직 못 읽어요. 같은 브라우저에서 푼 것만 보여요.</p>
+      {!driveReady && <p className="quiet">같은 브라우저에서 진단을 마치면 칠해지기 시작해요.</p>}
     </section>
   )
 }
@@ -62,7 +66,7 @@ export function MapView({
   onFilter: (f: Filter) => void
   shown: readonly Entry[]
 }) {
-  const { entries, fresh } = snapshot
+  const { entries, fresh, has, pulledAt } = snapshot
   const count = (f: Filter) => (f === 'all' ? entries.length : entries.filter((e) => kindOf(e.state) === f).length)
   return (
     <main className="page">
@@ -76,7 +80,7 @@ export function MapView({
         <li className="kun-ink">오른쪽은 훈독, yomikae</li>
       </ul>
 
-      <Start has={snapshot.has} />
+      {has.yomenai && has.yomikae ? driveReady && <PullLine at={pulledAt} /> : <Start has={has} />}
 
       {fresh.length > 0 && (
         <p className="fresh box" role="status">
