@@ -297,6 +297,7 @@ summary.row::after {
 
 .range-row > span {
   flex: 1;
+  white-space: nowrap;
 }
 .range-row output {
   flex: none;
@@ -306,8 +307,8 @@ summary.row::after {
 }
 .range-row input {
   --thumb: 24px;
-  flex: none;
-  width: min(42%, 220px);
+  flex: 0 1 min(42%, 220px);
+  min-width: 90px;
   height: 44px;
   margin: 0;
   appearance: none;
@@ -993,7 +994,7 @@ summary.row::after {
 .memo input:focus-visible {
   border-bottom: 2px solid var(--ink);
 }
-/* 뜻 검수, 메모, 책이 한 목록으로 이어진다 */
+/* 검수 모드에서는 판정, 메모, 책이 한 목록으로 이어진다 */
 .judge.row + .memo {
   margin-top: -12px;
 }
@@ -1145,6 +1146,13 @@ summary.row::after {
   margin-bottom: 8px;
   font-size: 0.9rem;
   color: var(--ink-2);
+}
+
+/* 길게 눌러도 글자가 골라지지 않게 한다 */
+.unlock {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* ── 고르는 문제 */

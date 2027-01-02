@@ -4,6 +4,7 @@ import type { Dict, Word } from '../dict/types.ts'
 import { MEMO_MAX, listNames, listOf, savedAs } from '../notes.ts'
 import { moveTo, setCurrentList, toggle as toggleNote, useCurrentList, useNotes, useNotesSaved, writeMemo } from '../notesStore.ts'
 import { koOf } from '../review.ts'
+import { useReviewMode } from '../reviewMode.ts'
 import { cardHref, replaceHash } from '../route.ts'
 import { useVotes } from '../votes.ts'
 import { BookPicker } from './BookPicker.tsx'
@@ -14,6 +15,7 @@ import { WordStand } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const votes = useVotes()
+  const reviewing = useReviewMode()
   const notes = useNotes()
   const notesSaved = useNotesSaved()
   const currentList = useCurrentList()
@@ -118,7 +120,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           <ExampleLine example={word.example} source />
         ))}
 
-      <Judge key={word.key} word={word} ask />
+      {reviewing && <Judge key={word.key} word={word} ask />}
 
       {noted && (
         <div className="memo">
