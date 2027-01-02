@@ -2,10 +2,11 @@
 import type { CSSProperties } from 'react'
 import type { Word } from '../dict/types.ts'
 
-export function WordStand({ word, ruby }: { word: Word; ruby: string }) {
+/** room 은 같은 한자에 붙는 가장 긴 꼬리의 글자 수다. 주면 꼬리를 바꿔도 한자가 움직이지 않는다 */
+export function WordStand({ word, ruby, room = word.tail.length }: { word: Word; ruby: string; room?: number }) {
   return (
     // --n 은 꼬리의 글자 수. 긴 꼬리가 화면을 넘지 않게 CSS 가 글자 크기를 정한다
-    <span className="stand" lang="ja" aria-hidden="true" style={{ '--n': Math.max(1, word.tail.length) } as CSSProperties}>
+    <span className="stand" lang="ja" aria-hidden="true" style={{ '--n': Math.max(1, room) } as CSSProperties}>
       <span className="word-kanji">
         {word.headword[0]}
         <span key={word.key} className="ruby">

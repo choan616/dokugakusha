@@ -34,8 +34,8 @@ export function Report({ dict }: { dict: Dict }) {
 
   return (
     <main className="page tabbed report">
+      <h1>리포트</h1>
       <section>
-        <h1>리포트</h1>
         <div className="summary">
           <p className="lead">
             {r.total}개 중 {r.everRight}개를 읽어 냈어요.
@@ -70,7 +70,7 @@ export function Report({ dict }: { dict: Dict }) {
       {r.mistakes.length > 0 && (
         <section>
           <h2>왜 틀렸을까요</h2>
-          <ul className="mistakes">
+          <ul className="box mistakes">
             {r.mistakes.map((m) => (
               <li key={m.type}>
                 <a href={browseWrongHref(m.type)}>
@@ -91,14 +91,16 @@ export function Report({ dict }: { dict: Dict }) {
               </li>
             ))}
           </ul>
-          <Row label="틀린 말 모두 넘겨 보기" href={browseWrongHref()} />
+          <div className="box">
+            <Row label="틀린 말 모두 넘겨 보기" href={browseWrongHref()} />
+          </div>
         </section>
       )}
 
       {r.weak.length > 0 && (
         <section className="same counted">
           <h2>아직 못 읽는 말</h2>
-          <ul>
+          <ul className="box">
             {r.weak.slice(0, WEAK_SHOWN).map(({ word: w, wrong }) => (
               <li key={w.key}>
                 <a href={cardHref(w.headword)}>
@@ -112,7 +114,9 @@ export function Report({ dict }: { dict: Dict }) {
               </li>
             ))}
           </ul>
-          <Row label="이 말만 다시 풀기" value={`모두 ${r.weak.length}개`} href={AGAIN_HREF} />
+          <div className="box">
+            <Row label="이 말만 다시 풀기" value={`모두 ${r.weak.length}개`} href={AGAIN_HREF} />
+          </div>
         </section>
       )}
 

@@ -27,7 +27,7 @@ export function Train({ dict }: { dict: Dict }) {
   return (
     <main className="page tabbed">
       <h1>연습</h1>
-      <ul className="trains">
+      <ul className="box trains">
         {!diagnosis && diagnose}
         <Row
           href={PRACTICE_HREF}

@@ -111,7 +111,7 @@ function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | nul
 
 function HitRow({ hit, koText }: { hit: Hit; koText: (w: Hit['words'][number]) => string | null }) {
   return (
-    <article className="hit">
+    <article className="box hit">
       <h2 lang="ja">{hit.card.kanji}</h2>
       <ul>
         {hit.words.map((w) => {

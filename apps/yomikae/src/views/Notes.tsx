@@ -53,7 +53,7 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
               넘겨 보기
             </a>
             {list !== null && list !== DEFAULT_LIST && !renaming && (
-              <button type="button" className="text-button strong" onClick={() => setRenaming(true)}>
+              <button type="button" className="pill" onClick={() => setRenaming(true)}>
                 책 이름 바꾸기
               </button>
             )}
@@ -77,7 +77,7 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
       {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 단어장이 남지 않아요.</p>}
 
       <section className="same">
-        <ul>
+        <ul className="box">
           {words.map(({ word: w, note: n }) => (
             <li key={w.key}>
               <a href={cardHref(w.headword)}>

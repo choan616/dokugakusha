@@ -28,10 +28,10 @@ export function Judge({ word, ask = false }: { word: Word; ask?: boolean }) {
           {word.headword} 의 바른 뜻
         </label>
         <input id={id} value={draft} onChange={(e) => setDraft(e.target.value)} autoFocus autoComplete="off" />
-        <button type="submit" className="text-button strong" disabled={!next}>
+        <button type="submit" className="pill" disabled={!next}>
           저장
         </button>
-        <button type="button" className="text-button" onClick={() => setDraft(null)}>
+        <button type="button" className="pill" onClick={() => setDraft(null)}>
           취소
         </button>
       </form>

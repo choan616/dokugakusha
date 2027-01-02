@@ -15,7 +15,7 @@ function glyph(ch: string, size: number, cx: number, bottom: number, fill: strin
 }
 
 const svg = `<!-- tools/build-icon.ts 가 만든다 -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#141417"/>${glyph('読', 470, 256, 246, '#ffffff')}${glyph('む', 236, 256, 462, '#f386b6')}</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#141210"/>${glyph('読', 470, 256, 246, '#eeeae6')}${glyph('む', 236, 256, 462, '#d291af')}</svg>
 `
 writeFileSync(join(PUBLIC, 'icons', 'icon.svg'), svg)
 console.log(`icon.svg ${svg.length}바이트`)

@@ -23,7 +23,7 @@ export function App() {
       {updateReady && (
         <div className="update" role="status">
           <span>새 버전이 준비됐어요.</span>
-          <button type="button" className="text-button strong" onClick={applyUpdate}>
+          <button type="button" className="pill" onClick={applyUpdate}>
             바꾸기
           </button>
         </div>
@@ -66,7 +66,7 @@ function Screen() {
     return (
       <main className="page notice">
         <p>사전을 불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.</p>
-        <button type="button" className="text-button strong" onClick={retry}>
+        <button type="button" className="pill" onClick={retry}>
           다시 시도
         </button>
       </main>

@@ -9,6 +9,7 @@ import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
 import { Keypad, usePhysicalKeys } from './Keypad.tsx'
+import { Verdict } from './Verdict.tsx'
 import { WordStand } from './WordStand.tsx'
 
 interface Props {
@@ -67,21 +68,14 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
   return (
     <>
       <div className={`stage quiz${result ? ' done' : ''}${form && !result ? ' form' : ''}`}>
+        {result && <Verdict {...result} />}
         <div className="word" role="img" aria-label={`${form && !result ? word.headword[0] + form.tail : word.headword}, ${result ? `읽기 ${word.reading}` : `친 글자 ${typed || '없음'}`}`}>
           <WordStand word={form && !result ? { ...word, tail: form.tail } : word} ruby={result ? word.stem : typed} />
         </div>
         <div className="senses">
           {note && <p className="quiet">{note}</p>}
           <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
-          {result && (
-            <div className="outcome">
-              <p className="verdict">
-                {result.ok ? '정답' : result.answer === '' ? '넘김' : '오답'}
-                {!result.ok && result.answer !== '' && <s lang="ja">{result.answer}</s>}
-              </p>
-              <SpeakButton reading={word.reading} />
-            </div>
-          )}
+          {result && <SpeakButton reading={word.reading} />}
           {hint && (
             <p className="quiet" role="alert">
               {hint}

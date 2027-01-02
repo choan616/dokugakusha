@@ -42,7 +42,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         <p>
           <span lang="ja">{headword[0]}</span> 카드는 없어요.
         </p>
-        <a href="#/" className="text-button strong">
+        <a href="#/" className="pill">
           찾기로
         </a>
       </main>
@@ -70,7 +70,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         <a href="#/" className="text-button">
           찾기
         </a>
-        <button type="button" className="text-button strong" aria-pressed={noted !== null} onClick={() => toggleNote(noted ?? word.key, currentList)}>
+        <button type="button" className="pill" aria-pressed={noted !== null} onClick={() => toggleNote(noted ?? word.key, currentList)}>
           {noted ? '담았어요' : '담기'}
         </button>
       </nav>
@@ -83,7 +83,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
           onClick={toggle}
         >
-          <WordStand word={word} ruby={word.stem} />
+          <WordStand word={word} ruby={word.stem} room={Math.max(...tails.map((g) => g[0].tail.length))} />
         </button>
         <div className="senses">
           {group.map((w, i) => {
@@ -106,7 +106,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없어요.</p>}
         </div>
       </div>
-      <div className="bar">
+      <div className="reveal">
         <p className="hint quiet" aria-live="polite">
           {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올린 뒤 한자를 눌러 보세요.'}
         </p>
@@ -120,10 +120,14 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           <ExampleLine example={word.example} source />
         ))}
 
-      {reviewing && <Judge key={word.key} word={word} ask />}
+      {reviewing && (
+        <div className="box">
+          <Judge key={word.key} word={word} ask />
+        </div>
+      )}
 
       {noted && (
-        <div className="memo">
+        <div className="box memo">
           <input
             key={noted}
             aria-label="메모"
@@ -150,7 +154,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
       {sameSound.length > 0 && (
         <section className="same">
           <h2>소리가 같은 다른 한자</h2>
-          <ul>
+          <ul className="box">
             {sameSound.map((w) => {
               const ko = koOf(w, votes)
               return (
