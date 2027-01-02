@@ -70,6 +70,10 @@ export function wordClassOf(pos: Iterable<string>): WordClass | null {
   return null
 }
 
+/** 음독 표기를 히라가나로 바꾼다. 앞뒤에 붙는 표시(-)는 뗀다 */
+export const toHiragana = (s: string) =>
+  s.replace(/[-.]/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+
 /** 읽기에서 꼬리를 떼어 한자가 맡는 부분을 낸다. 꼬리가 안 맞거나 남는 것이 없으면 null */
 export function stemOf(headword: string, reading: string): string | null {
   const m = SINGLE.exec(headword)

@@ -11,6 +11,11 @@ export interface Meaning {
   doubt?: boolean
 }
 
+export interface KanjiInfo {
+  grade: number | null
+  on: string[]
+}
+
 const MAX_EN = 4
 
 /**
@@ -37,13 +42,14 @@ function orderByStem(words: readonly Word[]): Word[] {
   return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
 }
 
-export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, grades: Record<string, number>, source: string): Dict {
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, info: Record<string, KanjiInfo>, source: string): Dict {
   const cards: KanjiCard[] = []
   for (const [kanji, group] of groupByKanji(words)) {
     cards.push({
       kanji,
       splits: group.every((w) => w.joyo) && splitsReading(group),
-      grade: grades[kanji] ?? null,
+      grade: info[kanji].grade,
+      on: info[kanji].on,
       words: orderByStem(group).map((w): CardWord => {
         const m = meanings[w.key]
         return {

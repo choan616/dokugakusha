@@ -7,7 +7,7 @@ import { fixVote, koOf, parseTsv, reviewOrder, toTsv, voteOf, type Votes } from 
 const word = (key: string, more: Partial<Word> = {}): Word => ({
   key, headword: key, tail: 'る', reading: 'よみ', stem: 'よ', ko: '초안', verified: false, doubt: false, en: [], example: null, common: true, ...more,
 })
-const card = (kanji: string, ...words: Word[]): KanjiCard => ({ kanji, splits: true, grade: 8, words })
+const card = (kanji: string, ...words: Word[]): KanjiCard => ({ kanji, splits: true, grade: 8, on: [], words })
 
 test('고친 뜻은 이 기기에서 바로 보인다', () => {
   const votes: Votes = { a: { verdict: 'fix', draft: '초안', fix: '바른 뜻' } }

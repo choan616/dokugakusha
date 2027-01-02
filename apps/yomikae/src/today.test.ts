@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import type { KanjiCard } from './dict/types.ts'
 import { kanjiOfDay } from './today.ts'
 
-const cards: KanjiCard[] = [...'焦滑怠担覆潜省'].map((kanji) => ({ kanji, splits: kanji !== '省', grade: 8, words: [] }))
+const cards: KanjiCard[] = [...'焦滑怠担覆潜省'].map((kanji) => ({ kanji, splits: kanji !== '省', grade: 8, on: [], words: [] }))
 
 test('같은 날이면 시각이 달라도 같은 한자다', () => {
   assert.equal(kanjiOfDay(cards, new Date(2027, 0, 2, 0, 1)), kanjiOfDay(cards, new Date(2027, 0, 2, 23, 59)))

@@ -37,6 +37,8 @@ export interface KanjiCard {
   splits: boolean
   /** 일본 학교에서 배우는 학년 (1~6, 중학교는 8). 상용한자가 아니면 null */
   grade: number | null
+  /** 음독 (히라가나) */
+  on: string[]
   words: Word[]
 }
 
