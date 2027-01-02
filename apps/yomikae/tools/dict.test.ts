@@ -5,9 +5,10 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import type { Dict } from '../src/dict/types.ts'
+import { parseRuby } from '../src/ruby.ts'
 import { japaneseCharsOf, koreanCharsOf } from './lib/chars.ts'
 import { screenTexts } from './lib/screen-text.ts'
-import { buildDict, type KanjiInfo, type Meaning } from './lib/dict.ts'
+import { buildDict, type ExampleNote, type KanjiInfo, type Meaning } from './lib/dict.ts'
 import type { Word } from './lib/extract.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -17,9 +18,10 @@ const { words, kanji } = read<{ words: Word[]; kanji: Record<string, KanjiInfo> 
 const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
 const levels = read<Record<string, number>>('data', 'levels.json')
 const pairs = read<Record<string, string>>('data', 'pairs.json')
+const examples = read<Record<string, ExampleNote>>('data', 'examples.json')
 
 test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
-  assert.deepEqual(built.cards, buildDict(words, meanings, levels, kanji, pairs, '').cards)
+  assert.deepEqual(built.cards, buildDict(words, meanings, levels, kanji, pairs, examples, '').cards)
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
@@ -46,6 +48,26 @@ test('읽기가 갈리는 한자의 단어에는 모두 난이도가 있다', ()
   const split = built.cards.filter((c) => c.splits).flatMap((c) => c.words)
   assert.deepEqual(split.filter((w) => ![1, 2, 3, 4, 5].includes(w.level!)).map((w) => w.headword), [])
   assert.equal(Object.keys(levels).length, split.length)
+})
+
+test('연습에 나오는 예문에는 모두 읽기와 해석이 있고, 배우는 말의 읽기가 사전과 같다', () => {
+  for (const w of built.cards.flatMap((c) => (c.splits ? c.words : []))) {
+    const e = w.example
+    if (!e) continue
+    assert.ok(e.ruby && e.ko, `${w.headword} ${e.tatoeba}`)
+    if (e.kanaOnly) continue
+    const mine = parseRuby(e.ruby).filter((p) => p.text.includes(w.headword[0]))
+    assert.ok(mine.some((p) => p.reading?.includes(w.stem)), `${w.headword} ${e.ruby}`)
+  }
+})
+
+test('예문의 읽기를 빼면 원래 문장이 되고, 모든 한자에 히라가나 읽기가 있다', () => {
+  for (const e of built.cards.flatMap((c) => c.words.flatMap((w) => w.example ?? []))) {
+    if (!e.ruby) continue
+    const pieces = parseRuby(e.ruby)
+    assert.equal(pieces.map((p) => p.text).join(''), e.text)
+    for (const p of pieces) assert.match(p.reading ?? p.text, p.reading ? /^[ぁ-ゖー]+$/ : /^[^\u3400-\u9fff々]*$/, e.ruby)
+  }
 })
 
 test('자동사와 타동사의 짝은 같은 한자의 자동사 하나와 타동사 하나다', () => {

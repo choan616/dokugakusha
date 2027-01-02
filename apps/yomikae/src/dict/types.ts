@@ -6,6 +6,10 @@ export interface Example {
   surface: string
   /** Tatoeba 문장 번호 */
   tatoeba: string
+  /** 읽기를 단 문장 「彼[かれ]は」. 아직 안 단 예문에는 없다 */
+  ruby?: string
+  /** 한국어 해석 초안 */
+  ko?: string
   /** 가나로만 적혀 읽기가 드러나는 예문 — 읽기를 연 뒤에만 보인다 */
   kanaOnly: boolean
 }

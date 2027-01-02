@@ -957,6 +957,22 @@ summary.row::after {
   text-align: center;
   text-wrap: balance;
 }
+/* 읽기를 달면 줄이 벌어진다. 읽기가 없는 줄도 같은 높이로 두어 들썩이지 않게 한다 */
+.example:has(rt) > [lang] {
+  line-height: 2.1;
+}
+.example rt {
+  font-size: 0.55em;
+  font-weight: 400;
+  color: var(--ink-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.example-ko {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
 .example em {
   font-style: normal;
   color: var(--tail);

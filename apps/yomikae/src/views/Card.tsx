@@ -124,7 +124,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         (word.example.kanaOnly && !isOpen ? (
           <p className="quiet">예문에 읽기가 그대로 나와요. 읽기를 열면 보여 드려요.</p>
         ) : (
-          <ExampleLine example={word.example} source />
+          <ExampleLine example={word.example} hide={isOpen ? undefined : card.kanji} source />
         ))}
 
       {reviewing && (

@@ -16,21 +16,31 @@ export interface KanjiInfo {
   on: string[]
 }
 
+/** 예문에 단 읽기와 한국어 해석. 키는 Tatoeba 번호다 */
+export interface ExampleNote {
+  ruby: string
+  ko: string
+}
+
 const MAX_EN = 4
+
+/** 쓰지 않을 문장. 차별하는 말이 들어 있거나(盲ヘビ) 배우는 사람이 보기에 괴로운 것이다. Tatoeba 번호 */
+const UNFIT_EXAMPLES = new Set(['80160', '74243'])
 
 /**
  * 읽기가 다른 말의 예문이 잘못 붙은 것. `{단어 key}|{Tatoeba 번호}`
- * ３回吐きました 는 はきました 다. JMdict 가 吐く(つく)에도 「토하다」를 실어 이 문장이 붙었다
+ * ３回吐きました 는 はきました 다. JMdict 가 吐く(つく)에도 「토하다」를 실어 이 문장이 붙었다.
+ * 雲が月を過った 는 よぎった, 不足を被る 는 こうむる 다
  */
-const WRONG_EXAMPLES = new Set(['1444150:吐く|235340'])
+const WRONG_EXAMPLES = new Set(['1444150:吐く|235340', '1196020:過つ|189374', '1484330:被る|85787'])
 
 /** 예문은 하나만 싣는다 — 짧은 것이 읽기 쉽지만 너무 짧으면 쓰임이 안 보인다 */
-export function pickExample(word: Word): Example | null {
+export function pickExample(word: Word, notes: Record<string, ExampleNote> = {}): Example | null {
   const byLength = word.examples
-    .filter((x) => !WRONG_EXAMPLES.has(`${word.key}|${x.tatoeba}`))
+    .filter((x) => !WRONG_EXAMPLES.has(`${word.key}|${x.tatoeba}`) && !UNFIT_EXAMPLES.has(x.tatoeba))
     .sort((a, b) => a.text.length - b.text.length)
   const e = byLength.find((x) => x.text.length >= 10) ?? byLength.at(-1)
-  return e ? { text: e.text, surface: e.surface, tatoeba: e.tatoeba, kanaOnly: e.kanaOnly } : null
+  return e ? { text: e.text, surface: e.surface, tatoeba: e.tatoeba, kanaOnly: e.kanaOnly, ...notes[e.tatoeba] } : null
 }
 
 /**
@@ -56,7 +66,7 @@ function orderByStem(words: readonly Word[]): Word[] {
   return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
 }
 
-export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, levels: Record<string, number>, info: Record<string, KanjiInfo>, pairs: Record<string, string>, source: string): Dict {
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, levels: Record<string, number>, info: Record<string, KanjiInfo>, pairs: Record<string, string>, examples: Record<string, ExampleNote>, source: string): Dict {
   const pairOf = new Map(Object.entries(pairs).flatMap(([vi, vt]) => [[vi, vt], [vt, vi]] as const))
   const cards: KanjiCard[] = []
   for (const [kanji, group] of groupByKanji(words)) {
@@ -77,7 +87,7 @@ export function buildDict(words: readonly Word[], meanings: Record<string, Meani
           verified: m?.verified ?? false,
           doubt: m?.doubt ?? false,
           en: w.glossEn.slice(0, MAX_EN),
-          example: pickExample(w),
+          example: pickExample(w, examples),
           common: w.common,
           ...(levels[w.key] && { level: levels[w.key] }),
           ...(w.also && { also: w.also }),
