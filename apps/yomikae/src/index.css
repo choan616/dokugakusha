@@ -543,7 +543,7 @@ summary.row::after {
   column-gap: 18px;
 }
 .today-rest .in-turn {
-  animation-delay: calc(var(--i) * 70ms);
+  animation-delay: calc(var(--i) * 160ms);
 }
 /* 네 글자 꼬리는 한자보다 조금 넓다. 꺾지 않고 사이 빈칸을 쓴다 */
 .today-tails .tail-ink {

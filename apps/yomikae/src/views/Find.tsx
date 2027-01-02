@@ -73,9 +73,10 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
 
 function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | null }) {
   const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, new Date()))
-  const { first, rest } = useMemo(() => splitTails(card.words), [card])
-  const [open, setOpen] = useState(false)
-  const shown = open ? [...first, ...rest] : first
+  const { first, more } = useMemo(() => splitTails(card.words), [card])
+  const [opened, setOpened] = useState(0)
+  const shown = more.slice(0, opened)
+  const left = more.slice(opened).flat().length
   const box = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
     if (box.current) rise(box.current, 850)
@@ -89,14 +90,14 @@ function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | nul
     </span>
   )
   return (
-    <section className={rest.length > 0 ? 'today has-more' : 'today'} aria-labelledby="today-title">
+    <section className={more.length > 0 ? 'today has-more' : 'today'} aria-labelledby="today-title">
       <h1 id="today-title" className="quiet">
         오늘의 한자
       </h1>
       <a
         href={cardHref(first[0].headword)}
         className="today-card"
-        aria-label={`${card.kanji}, ${shown.map((w) => w.headword).join(', ')}`}
+        aria-label={`${card.kanji}, ${[...first, ...shown.flat()].map((w) => w.headword).join(', ')}`}
       >
         <span className="today-kanji" lang="ja">
           {card.kanji}
@@ -104,11 +105,13 @@ function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | nul
         <span className="today-tails" ref={box}>
           {first.map((w, i) => tail(w, i))}
         </span>
-        {open && <span className="today-tails today-rest">{rest.map((w, i) => tail(w, i, true))}</span>}
+        {opened > 0 && (
+          <span className="today-tails today-rest">{shown.map((step) => step.map((w, i) => tail(w, i, true)))}</span>
+        )}
       </a>
-      {rest.length > 0 && (
-        <button type="button" className="text-button" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? '접기' : `더 보기 (${rest.length}개 남음)`}
+      {more.length > 0 && (
+        <button type="button" className="text-button" aria-expanded={opened > 0} onClick={() => setOpened(left > 0 ? opened + 1 : 0)}>
+          {left > 0 ? `더 보기 (${left}개 남음)` : '접기'}
         </button>
       )}
     </section>
