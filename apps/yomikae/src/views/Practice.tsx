@@ -1,13 +1,14 @@
-// 읽기 연습 — 같은 한자가 꼬리를 바꿔 이어 나온다. 틀린 말은 끝에 한 번 더 나온다
+// 읽기 연습 — 처음 보는 말은 먼저 보이고 조금 뒤에 묻는다. 같은 한자가 꼬리를 바꿔 이어 나온다. 틀린 말은 끝에 한 번 더 나온다
 import { useMemo, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { saveAnswer, useDiagnosis, useLog, useLogSaved } from '../logStore.ts'
-import { firstShaky, formOf } from '../quiz.ts'
+import { firstShaky, formOf, levelOf } from '../quiz.ts'
 import { savedWords } from '../notes.ts'
 import { useNotes } from '../notesStore.ts'
 import { REPORT_HREF, type ReadingOf } from '../route.ts'
-import { countDue, endOfDay, makeDrill, isFamiliar, makeSession, replay } from '../schedule.ts'
+import { countDue, endOfDay, makeDrill, isFamiliar, makeSession, replay, withMeetings, type Step } from '../schedule.ts'
 import { getSettings } from '../settings.ts'
+import { Meet } from './Meet.tsx'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
 import { SessionBar } from './SessionBar.tsx'
@@ -26,19 +27,26 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
   const log = useLog()
   const saved = useLogSaved()
   const diagnosis = useDiagnosis()
-  const [first] = useState<Word[]>(() => {
+  /** 이번에 거칠 차례. 처음 보는 말은 먼저 보이고 조금 뒤에 묻는다 */
+  const [steps] = useState<Step[]>(() => {
     const states = replay(log)
-    const size = getSettings().kanji
-    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 5) : 1, Date.now(), Math.random, size)
+    const { kanji: size, meet } = getSettings()
+    if (of.kind === 'all') {
+      const start = diagnosis ? (firstShaky(diagnosis.scores) ?? 5) : 1
+      // 진단에서 읽은 코스의 말은 안다고 보고 바로 묻는다
+      return withMeetings(makeSession(pool, states, start, Date.now(), Math.random, size), (w) => meet && !states.has(w.key) && levelOf(w) >= start)
+    }
     const book = of.kind === 'list' ? new Set(savedWords(notes, dict.cards, of.name ?? undefined).map((x) => x.word.key)) : null
-    return makeDrill(
+    const drill = makeDrill(
       pool.filter(({ word }) => (book ? book.has(word.key) : states.get(word.key)?.missed)),
       states,
       Date.now(),
       Math.random,
       size * 2,
     )
+    return drill.map((word) => ({ kind: 'ask', word }))
   })
+  const first = steps.filter((s) => s.kind === 'ask').map((s) => s.word)
   /** 여러 번 맞힌 말. 이번에 푸는 동안 바뀌지 않게 시작할 때 정한다 */
   const [familiar] = useState(() => {
     const states = replay(log)
@@ -46,9 +54,11 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
   })
   const [missed, setMissed] = useState<{ word: Word; answer: string }[]>([])
   const [at, setAt] = useState(0)
-  const again = at >= first.length
-  const queue = [...first, ...missed.map((m) => m.word)]
-  const word = queue[at]
+  const again = at >= steps.length
+  const queue: Step[] = [...steps, ...missed.map((m) => ({ kind: 'ask' as const, word: m.word }))]
+  const word = queue[at]?.word
+  const before = !again && queue[at - 1]?.kind === 'ask' ? queue[at - 1].word : undefined
+  const card = word && dict.cards.find((c) => c.kanji === word.headword[0])!
 
   return (
     <main className="page practice">
@@ -58,13 +68,15 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
           <h1>{TITLE[of.kind]}</h1>
           <p>{of.kind === 'again' ? '못 읽는 말이 남아 있지 않아요.' : '이 책에는 아직 담은 말이 없어요.'}</p>
         </>
+      ) : word && queue[at].kind === 'meet' ? (
+        <Meet key={at} card={card!} word={word} onNext={() => setAt(at + 1)} />
       ) : word ? (
         <Question
           key={at}
-          card={dict.cards.find((c) => c.kanji === word.headword[0])!}
+          card={card!}
           word={word}
           feedback
-          before={!again && queue[at - 1]?.headword[0] === word.headword[0] ? queue[at - 1] : undefined}
+          before={before?.headword[0] === word.headword[0] ? before : undefined}
           form={!again && familiar.has(word.key) ? formOf(word) : null}
           note={again ? '한 번 더' : undefined}
           onAnswer={(answer, correct, elapsedMs) => {

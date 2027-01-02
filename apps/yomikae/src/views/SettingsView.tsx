@@ -52,6 +52,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
         <h2>연습</h2>
         <div className="box">
           <RangeRow label="문제 수" value={s.kanji} {...RANGE.kanji} show={(v) => `${v * 2}개`} onCommit={(v) => setSetting('kanji', v)} />
+          <SwitchRow label="처음 보는 말 먼저 익히기" on={s.meet} onToggle={(v) => setSetting('meet', v)} />
           <SwitchRow label="다시보기에서 읽기 가리기" on={s.cover} onToggle={(v) => setSetting('cover', v)} />
         </div>
       </section>

@@ -120,6 +120,37 @@ export function makeSession(pool: Pool, states: States, start: Level, now: numbe
   return shuffle([...picked.values()], random).flat()
 }
 
+export interface Step {
+  /** meet 은 처음 보는 말을 먼저 보이는 것, ask 는 문제다 */
+  kind: 'meet' | 'ask'
+  word: Word
+}
+
+/**
+ * 처음 보는 말은 문제보다 먼저 보인다. 보자마자 물으면 외워 둔 것을 그대로 옮겨 적게 되므로
+ * 다음 한자 하나를 사이에 두고 묻는다. 같은 한자의 문제는 나뉘지 않는다
+ */
+export function withMeetings(words: readonly Word[], isNew: (w: Word) => boolean): Step[] {
+  const groups: Word[][] = []
+  for (const w of words) {
+    const last = groups.at(-1)
+    if (last?.[0].headword[0] === w.headword[0]) last.push(w)
+    else groups.push([w])
+  }
+  const steps: Step[] = []
+  const ask = (group: readonly Word[]) => steps.push(...group.map((word) => ({ kind: 'ask' as const, word })))
+  let waiting: Word[] = []
+  for (const g of groups) {
+    const fresh = g.filter(isNew)
+    if (fresh.length > 0) steps.push(...fresh.map((word) => ({ kind: 'meet' as const, word })))
+    else ask(g)
+    ask(waiting)
+    waiting = fresh.length > 0 ? g : []
+  }
+  ask(waiting)
+  return steps
+}
+
 /** 정해 둔 말만으로 짜는 연습. 같은 한자의 말은 이어 낸다 */
 export function makeDrill(pool: Pool, states: States, now: number, random: () => number, size = KANJI_PER_SESSION * 2): Word[] {
   const { due, unseen, ahead } = sortOut(pool, states, now, random)
