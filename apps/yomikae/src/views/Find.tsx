@@ -1,5 +1,5 @@
 // 첫 화면 — 검색창 하나와 오늘의 한자 하나
-import { useDeferredValue, useMemo, useState, type CSSProperties } from 'react'
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { koOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
@@ -8,6 +8,7 @@ import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
+import { rise } from './rise.ts'
 import { TabBar } from './TabBar.tsx'
 import { usePool } from './usePool.ts'
 
@@ -75,6 +76,11 @@ function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | nul
   const tails = card.words.filter((w, i, all) => all.findIndex((x) => x.headword === w.headword) === i)
   // 生 처럼 꼬리가 많으면 뜻을 빼고 꼬리만 모은다
   const many = tails.length > 4
+  const box = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    // 많으면 간격을 줄여 오래 기다리지 않게 한다
+    if (box.current) rise(box.current, many ? 2600 / tails.length : 850)
+  }, [many, tails.length])
   return (
     <section className={many ? 'today many' : 'today'} aria-labelledby="today-title">
       <h1 id="today-title" className="quiet">
@@ -84,15 +90,13 @@ function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | nul
         href={cardHref(tails[0].headword)}
         className="today-card"
         aria-label={`${card.kanji}, ${tails.map((w) => w.headword).join(', ')}`}
-        // 꼬리는 하나씩 나온다. 많으면 간격을 줄여 오래 기다리지 않게 한다
-        style={{ '--gap': `${many ? 2400 / tails.length : 650}ms` } as CSSProperties}
       >
         <span className="today-kanji" lang="ja">
           {card.kanji}
         </span>
-        <span className="today-tails">
-          {tails.map((w, i) => (
-            <span key={w.key} className="in-turn" style={{ '--i': i } as CSSProperties}>
+        <span className="today-tails" ref={box}>
+          {tails.map((w) => (
+            <span key={w.key}>
               <span lang="ja" className="tail-ink">
                 {w.tail}
               </span>
