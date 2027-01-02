@@ -6,6 +6,7 @@ import { LEVELS, LEVEL_NAME, diagnosisWords, firstShaky, verdict, type LevelScor
 import { PRACTICE_HREF } from '../route.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
+import { SessionBar } from './SessionBar.tsx'
 
 export function Diagnose({ dict }: { dict: Dict }) {
   const [words] = useState(() => LEVELS.map((l) => diagnosisWords(dict, l, Math.random)))
@@ -34,16 +35,7 @@ export function Diagnose({ dict }: { dict: Dict }) {
   const shaky = firstShaky(scores)
   return (
     <main className="page practice">
-      <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
-        </a>
-        {!finished && (
-          <span className="quiet">
-            {LEVEL_NAME[now.level]}, {now.seen + 1}번째
-          </span>
-        )}
-      </nav>
+      <SessionBar label={finished ? undefined : `${LEVEL_NAME[now.level]}, ${now.seen + 1}번째`} />
       {finished ? (
         <>
           <h1>수준 진단</h1>

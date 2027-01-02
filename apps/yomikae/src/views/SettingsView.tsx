@@ -1,30 +1,33 @@
 // 설정 — 화면 모양, 연습, 소리, 백업, 데이터 출처
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { backupFilename, fromBackup, toBackup } from '../backup.ts'
+import type { Dict } from '../dict/types.ts'
 import { useLog } from '../logStore.ts'
 import { absorb, collect } from '../records.ts'
+import { isReviewable, voteOf } from '../review.ts'
+import { reviewHref } from '../route.ts'
 import { saveFile } from '../saveFile.ts'
 import { setSetting, useSettings, type Settings } from '../settings.ts'
 import { canSpeak, listVoices, onVoices, speak } from '../speech.ts'
 import { driveReady, prepareDrive } from '../sync/drive.ts'
 import { backUp, useLastBackup, useSync } from '../sync/run.ts'
+import { useVotes } from '../votes.ts'
+import { TabBar } from './TabBar.tsx'
 
 /** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
 const installed =
   matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
-export function SettingsView({ source }: { source: string }) {
+export function SettingsView({ dict }: { dict: Dict }) {
   const s = useSettings()
+  const votes = useVotes()
+  const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
+  const judged = drafts.filter((w) => voteOf(w, votes)).length
   const pick = <K extends keyof Settings>(key: K, label: string, options: readonly (readonly [Settings[K], string])[]) => (
     <Choice label={label} value={s[key]} options={options} onPick={(v) => setSetting(key, v)} />
   )
   return (
-    <main className="page settings">
-      <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
-        </a>
-      </nav>
+    <main className="page tabbed settings">
       <h1>설정</h1>
 
       <section>
@@ -52,6 +55,16 @@ export function SettingsView({ source }: { source: string }) {
 
       <BackupSection />
 
+      {drafts.length > 0 && (
+        <section>
+          <h2>한국어 뜻</h2>
+          <p className="quiet">번역 초안이다. 맞는지 보고 고칠 수 있다. 지금까지 {drafts.length}개 중 {judged}개를 보았다.</p>
+          <a href={reviewHref()} className="text-button strong">
+            뜻 검수
+          </a>
+        </section>
+      )}
+
       {!installed && (
         <section>
           <h2>홈 화면에 설치</h2>
@@ -69,11 +82,12 @@ export function SettingsView({ source }: { source: string }) {
         <h2>데이터 출처</h2>
         <p className="quiet">
           단어와 영어 뜻은 JMdict, 상용한자 구분과 음독은 KANJIDIC2다. Electronic Dictionary Research and Development Group의
-          자료이며 CC BY-SA 4.0으로 쓴다. 예문은 Tatoeba의 문장이며 CC BY 2.0으로 쓴다. 문장 번호는 예문 옆에 있다. 글꼴은 Noto
+          자료이며 CC BY-SA 4.0으로 쓴다. 예문은 Tatoeba의 문장이며 CC BY 2.0으로 쓴다. 문장 번호는 한자 카드의 예문 아래에 있다. 글꼴은 Noto
           Serif JP다(SIL Open Font License 1.1).
         </p>
-        <p className="quiet">{source} 판</p>
+        <p className="quiet">{dict.source} 판</p>
       </section>
+      <TabBar at="settings" />
     </main>
   )
 }

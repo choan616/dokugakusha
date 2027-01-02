@@ -1,4 +1,4 @@
-// 읽기 문제 한 장 — 한자와 꼬리와 뜻을 보고 한자의 읽기를 친다. 친 글자는 한자 오른쪽 읽기 자리에 바로 선다
+// 읽기 문제 한 장 — 한자와 꼬리와 뜻을 보고 한자의 읽기를 친다. 친 글자는 한자 위 읽기 자리에 바로 나온다
 import { useState } from 'react'
 import type { KanjiCard, Word } from '../dict/types.ts'
 import { MISTAKE, classify } from '../mistakes.ts'
@@ -66,29 +66,27 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
   const ko = koOf(word, votes)
   return (
     <>
-      <div className={`stage quiz${result ? ' done' : ''}${(result || !form ? word : form).tail.length > 3 ? ' long' : ''}${form && !result ? ' form' : ''}`}>
+      <div className={`stage quiz${result ? ' done' : ''}${form && !result ? ' form' : ''}`}>
+        <div className="word" role="img" aria-label={`${form && !result ? word.headword[0] + form.tail : word.headword}, ${result ? `읽기 ${word.reading}` : `친 글자 ${typed || '없음'}`}`}>
+          <WordStand word={form && !result ? { ...word, tail: form.tail } : word} ruby={result ? word.stem : typed} />
+        </div>
         <div className="senses">
           {note && <p className="quiet">{note}</p>}
           <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
           {result && (
-            <p className="verdict">
-              {result.ok ? '맞음' : result.answer === '' ? '모르겠다' : '틀림'}
-              {!result.ok && result.answer !== '' && (
-                <s lang="ja">
-                  {result.answer}
-                </s>
-              )}
-            </p>
+            <div className="outcome">
+              <p className="verdict">
+                {result.ok ? '맞음' : result.answer === '' ? '모르겠다' : '틀림'}
+                {!result.ok && result.answer !== '' && <s lang="ja">{result.answer}</s>}
+              </p>
+              <SpeakButton reading={word.reading} />
+            </div>
           )}
-          {result && <SpeakButton reading={word.reading} />}
           {hint && (
             <p className="quiet" role="alert">
               {hint}
             </p>
           )}
-        </div>
-        <div className="word" role="img" aria-label={`${form && !result ? word.headword[0] + form.tail : word.headword}, ${result ? `읽기 ${word.reading}` : `친 글자 ${typed || '없음'}`}`}>
-          <WordStand word={form && !result ? { ...word, tail: form.tail } : word} ruby={result ? word.stem : typed} />
         </div>
       </div>
 

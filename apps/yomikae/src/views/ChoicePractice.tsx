@@ -11,6 +11,7 @@ import { getSettings } from '../settings.ts'
 import { useVotes } from '../votes.ts'
 import { Choice } from './Choice.tsx'
 import { MissedList } from './Missed.tsx'
+import { SessionBar } from './SessionBar.tsx'
 import { usePool } from './usePool.ts'
 
 const TITLE = { tail: '꼬리 고르기', sound: '소리가 같은 말' }
@@ -56,16 +57,7 @@ function Session({ dict, kind, onAgain }: { dict: Dict; kind: 'tail' | 'sound'; 
 
   return (
     <main className="page practice">
-      <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
-        </a>
-        {item && (
-          <span className="quiet">
-            {at + 1} / {queue.length}
-          </span>
-        )}
-      </nav>
+      <SessionBar at={item && at} total={item && queue.length} />
       {item ? (
         <Choice
           key={at}
@@ -82,10 +74,12 @@ function Session({ dict, kind, onAgain }: { dict: Dict; kind: 'tail' | 'sound'; 
       ) : (
         <>
           <h1>{TITLE[kind]}</h1>
-          <p className="big-count">
-            {first.length - missed.length}
-            <small> / {first.length} 한 번에 맞힌 말</small>
-          </p>
+          <div className="summary">
+            <p className="lead">{missed.length === 0 ? `${first.length}개를 모두 한 번에 맞혔다.` : `${first.length}개 중 ${first.length - missed.length}개를 한 번에 맞혔다.`}</p>
+            <div className="meter" aria-hidden="true">
+              <span style={{ width: `${(100 * (first.length - missed.length)) / first.length}%` }} />
+            </div>
+          </div>
           <MissedList title="틀린 말. 다음에 먼저 나온다" missed={missed.map((m) => ({ word: m.item.word, answer: m.answer }))} />
           {!saved && <p role="alert">이 브라우저가 저장을 막아 기록이 남지 않는다.</p>}
           <p className="quiet">

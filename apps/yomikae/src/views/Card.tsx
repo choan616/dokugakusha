@@ -1,4 +1,4 @@
-// 한자 카드 — 한자는 그대로 서 있고 아래에서 고른 꼬리가 매달린다. 읽기는 눌러야 보인다
+// 한자 카드 — 한자는 그대로 있고 아래에서 고른 꼬리가 뒤에 붙는다. 읽기는 눌러야 보인다
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { MEMO_MAX, listNames, listOf, savedAs } from '../notes.ts'
@@ -73,8 +73,16 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         </button>
       </nav>
 
-      {/* 가장 긴 꼬리만큼 자리를 잡아 둔다 — 꼬리를 바꿔도 아래 예문이 들썩이지 않는다 */}
-      <div className="stage" style={{ minHeight: 140 + 54 * Math.max(...card.words.map((w) => w.tail.length)) }}>
+      <div className="stage">
+        <button
+          type="button"
+          className={isOpen ? 'word open' : 'word'}
+          aria-expanded={isOpen}
+          aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
+          onClick={toggle}
+        >
+          <WordStand word={word} ruby={word.stem} />
+        </button>
         <div className="senses">
           {group.map((w, i) => {
             const ko = koOf(w, votes)
@@ -93,19 +101,8 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               </div>
             )
           })}
-          <Judge key={word.key} word={word} />
           {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없다.</p>}
         </div>
-
-        <button
-          type="button"
-          className={isOpen ? 'word open' : 'word'}
-          aria-expanded={isOpen}
-          aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
-          onClick={toggle}
-        >
-          <WordStand word={word} ruby={word.stem} />
-        </button>
       </div>
       <div className="bar">
         <p className="hint quiet" aria-live="polite">
@@ -118,8 +115,10 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         (word.example.kanaOnly && !isOpen ? (
           <p className="quiet">예문에 읽기가 그대로 나온다. 읽기를 열면 보인다.</p>
         ) : (
-          <ExampleLine example={word.example} />
+          <ExampleLine example={word.example} source />
         ))}
+
+      <Judge key={word.key} word={word} ask />
 
       {noted && (
         <div className="memo">
@@ -187,7 +186,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               <span className="tail-stem" lang="ja">
                 {stems.join('・')}
               </span>
-              <span className="v tail-ink" lang="ja">
+              <span className="tail-ink" lang="ja">
                 {g[0].tail}
               </span>
             </button>

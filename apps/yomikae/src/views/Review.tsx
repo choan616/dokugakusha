@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { REVIEW_FILENAME, isReviewable, koOf, reviewOrder, toTsv, voteOf, type Votes } from '../review.ts'
-import { reviewHref } from '../route.ts'
+import { SETTINGS_HREF, reviewHref } from '../route.ts'
 import { saveFile } from '../saveFile.ts'
 import { setVotes, useVotes, useVotesSaved } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
@@ -44,8 +44,8 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
   return (
     <main className="page review">
       <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
+        <a href={SETTINGS_HREF} className="text-button">
+          설정
         </a>
       </nav>
       <h1>뜻 검수</h1>
@@ -53,22 +53,24 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
         <p>검수할 초안이 없다.</p>
       ) : (
         <>
-          <p className="big-count">
-            {judged.length}
-            <small> / {all.length}</small>
-          </p>
+          <div className="summary">
+            <p className="lead">
+              {all.length}개 중 {judged.length}개를 보았다.
+            </p>
+            <div className="meter" aria-hidden="true">
+              <span style={{ width: `${(100 * judged.length) / all.length}%` }} />
+            </div>
+          </div>
           <p className="quiet">
             맞음 {count('ok')}, 애매 {count('unsure')}, 고침 {count('fix')}
           </p>
-          <p>
-            {next ? (
-              <a href={reviewHref(next.kanji)} className="text-button strong">
-                {judged.length === 0 ? '검수 시작' : '이어서 보기'}
-              </a>
-            ) : (
-              '모두 보았다.'
-            )}
-          </p>
+          {next ? (
+            <a href={reviewHref(next.kanji)} className="main-action">
+              {judged.length === 0 ? '검수 시작' : '이어서 보기'}
+            </a>
+          ) : (
+            <p>모두 보았다.</p>
+          )}
           <p>헷갈릴 만한 뜻이 있는 한자부터 나온다. 고친 뜻은 이 기기의 카드에 바로 보이고, 내보낸 판정을 반영하면 사전이 바뀐다.</p>
           {!saved && <p role="alert">이 브라우저가 저장을 막아 판정이 남지 않는다. 창을 닫기 전에 내보낸다.</p>}
           {judged.length > 0 && (
@@ -138,7 +140,7 @@ function OneKanji({ order, at }: { order: KanjiCard[]; at: number }) {
             <p lang="en" className="en">
               {w.en.join(', ')}
             </p>
-            {w.example && <ExampleLine example={w.example} />}
+            {w.example && <ExampleLine example={w.example} source />}
             <Judge word={w} />
           </li>
         ))}

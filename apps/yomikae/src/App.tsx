@@ -13,6 +13,7 @@ import { NotesView } from './views/Notes.tsx'
 import { Practice } from './views/Practice.tsx'
 import { Report } from './views/Report.tsx'
 import { SettingsView } from './views/SettingsView.tsx'
+import { Train } from './views/Train.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
@@ -80,8 +81,9 @@ function Screen() {
     if (of.kind === 'tail' || of.kind === 'sound') return <ChoicePractice key={of.kind} dict={dict} kind={of.kind} />
     return <Practice key={JSON.stringify(of)} dict={dict} of={of} />
   }
+  if (route.view === 'train') return <Train dict={dict} />
   if (route.view === 'browse') return <Browse key={JSON.stringify(route.of)} dict={dict} of={route.of} />
-  if (route.view === 'settings') return <SettingsView source={dict.source} />
+  if (route.view === 'settings') return <SettingsView dict={dict} />
   if (route.view === 'report') return <Report dict={dict} />
   if (route.view === 'diagnose') return <Diagnose dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />
