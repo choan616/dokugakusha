@@ -12,6 +12,7 @@ export type Route =
   | { view: 'find' }
   | { view: 'card'; headword: string }
   | { view: 'review'; kanji: string | null }
+  | { view: 'train' }
   | { view: 'notes'; list: string | null }
   | { view: 'practice'; of: PracticeOf }
   | { view: 'browse'; of: BrowseOf }
@@ -37,6 +38,7 @@ export function parseRoute(hash: string): Route {
     if (parts[1] === 'list') return { view: 'browse', of: { kind: 'list', name } }
     return { view: 'browse', of: { kind: 'wrong', type: parts[1] in MISTAKE ? (parts[1] as Mistake) : null } }
   }
+  if (parts[0] === 'train') return { view: 'train' }
   if (parts[0] === 'diagnose') return { view: 'diagnose' }
   if (parts[0] === 'settings') return { view: 'settings' }
   if (parts[0] === 'report') return { view: 'report' }
@@ -44,6 +46,7 @@ export function parseRoute(hash: string): Route {
 }
 
 export const NOTES_HREF = '#/notes'
+export const TRAIN_HREF = '#/train'
 export const PRACTICE_HREF = '#/practice'
 export const AGAIN_HREF = '#/practice/again'
 export const TAIL_HREF = '#/practice/tail'

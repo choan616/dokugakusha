@@ -1,14 +1,15 @@
 // 리포트 — 어느 단계에서 흔들리는지, 왜 틀리는지, 한자마다 어디까지 읽는지
 import { useMemo, useState } from 'react'
 import type { Dict } from '../dict/types.ts'
-import { useDiagnosis, useLog } from '../logStore.ts'
+import { useLog } from '../logStore.ts'
 import { MISTAKE } from '../mistakes.ts'
 import { LEVEL_NAME } from '../quiz.ts'
-import { AGAIN_HREF, DIAGNOSE_HREF, PRACTICE_HREF, browseWrongHref, cardHref } from '../route.ts'
+import { AGAIN_HREF, browseWrongHref, cardHref } from '../route.ts'
 import { koOf } from '../review.ts'
 import { useVotes } from '../votes.ts'
 import { ENOUGH, buildReport } from '../report.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
+import { TabBar } from './TabBar.tsx'
 import { usePool } from './usePool.ts'
 
 const WEAK_SHOWN = 5
@@ -17,7 +18,6 @@ const MAP_FLOOR = 45
 
 export function Report({ dict }: { dict: Dict }) {
   const log = useLog()
-  const diagnosis = useDiagnosis()
   const votes = useVotes()
   const pool = usePool(dict)
   const [now] = useState(() => Date.now())
@@ -32,22 +32,17 @@ export function Report({ dict }: { dict: Dict }) {
   const top = Math.max(1, ...r.mistakes.map((m) => m.count))
 
   return (
-    <main className="page report">
-      <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
-        </a>
-        <a href={DIAGNOSE_HREF} className="text-button">
-          {diagnosis ? '다시 진단' : '수준 진단'}
-        </a>
-      </nav>
-
+    <main className="page tabbed report">
       <section>
         <h1>리포트</h1>
-        <p className="big-count">
-          {r.everRight}
-          <small> / {r.total} 지금까지 맞힌 말</small>
-        </p>
+        <div className="summary">
+          <p className="lead">
+            {r.total}개 중 {r.everRight}개를 읽어 냈다.
+          </p>
+          <div className="meter" aria-hidden="true">
+            <span style={{ width: `${(100 * r.everRight) / r.total}%` }} />
+          </div>
+        </div>
         <p className="quiet">
           오늘 복습할 말 {today}개, 앞으로 한 주에 {week}개
         </p>
@@ -88,7 +83,7 @@ export function Report({ dict }: { dict: Dict }) {
                   {MISTAKE[m.type].why}{' '}
                   <a href={cardHref(m.word.headword)} lang="ja">
                     {m.word.headword[0]}
-                    <span className="tail-ink">{m.word.tail}</span> {m.answer !== '' && <s>{m.answer}</s>} {m.word.stem}
+                    <span className="tail-ink">{m.word.tail}</span> {m.answer !== '' && <s>{m.answer}</s>} {m.word.reading}
                   </a>
                 </span>
               </li>
@@ -163,9 +158,7 @@ export function Report({ dict }: { dict: Dict }) {
         </div>
       </section>
 
-      <div className="next">
-        <a href={PRACTICE_HREF}>읽기 연습</a>
-      </div>
+      <TabBar at="report" />
     </main>
   )
 }

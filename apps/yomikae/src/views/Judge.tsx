@@ -4,7 +4,8 @@ import type { Word } from '../dict/types.ts'
 import { fixVote, isReviewable, koOf, voteOf, type Verdict } from '../review.ts'
 import { setVotes, useVotes } from '../votes.ts'
 
-export function Judge({ word }: { word: Word }) {
+/** ask 는 무엇을 묻는 단추인지 앞에 적는다. 뜻이 바로 위에 없는 한자 카드에서 쓴다 */
+export function Judge({ word, ask = false }: { word: Word; ask?: boolean }) {
   const votes = useVotes()
   const [draft, setDraft] = useState<string | null>(null)
   const id = useId()
@@ -43,6 +44,7 @@ export function Judge({ word }: { word: Word }) {
 
   return (
     <div className="judge" role="group" aria-label={`${word.headword} ${word.reading} 뜻 판정`}>
+      {ask && <span className="quiet">뜻 검수</span>}
       <button type="button" aria-pressed={vote?.verdict === 'ok'} onClick={() => toggle('ok')}>
         맞음
       </button>

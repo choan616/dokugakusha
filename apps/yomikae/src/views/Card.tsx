@@ -93,7 +93,6 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               </div>
             )
           })}
-          <Judge key={word.key} word={word} />
           {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없다.</p>}
         </div>
 
@@ -118,8 +117,10 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         (word.example.kanaOnly && !isOpen ? (
           <p className="quiet">예문에 읽기가 그대로 나온다. 읽기를 열면 보인다.</p>
         ) : (
-          <ExampleLine example={word.example} />
+          <ExampleLine example={word.example} source />
         ))}
+
+      <Judge key={word.key} word={word} ask />
 
       {noted && (
         <div className="memo">

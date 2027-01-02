@@ -1,8 +1,8 @@
-// 예문 한 줄 — 배우는 말을 꼬리 색으로 짚고 Tatoeba 문장 번호를 붙인다
+// 예문 한 줄 — 배우는 말을 꼬리 색으로 짚는다
 import type { Example } from '../dict/types.ts'
 
-/** bare 는 문장 번호를 답한 뒤로 미룬다. 자판이 있는 화면에는 자리가 없다 */
-export function ExampleLine({ example, bare = false }: { example: Example; bare?: boolean }) {
+/** source 는 Tatoeba 문장 번호를 붙인다. 문제를 푸는 화면에서는 눈에 걸리므로 뺀다. bare 는 자판 위에 들어가게 줄인다 */
+export function ExampleLine({ example, bare = false, source = false }: { example: Example; bare?: boolean; source?: boolean }) {
   const at = example.text.indexOf(example.surface)
   return (
     <p className={bare ? 'example bare' : 'example'}>
@@ -17,7 +17,7 @@ export function ExampleLine({ example, bare = false }: { example: Example; bare?
           </>
         )}
       </span>
-      {!bare && <small>Tatoeba {example.tatoeba}</small>}
+      {source && <small>Tatoeba {example.tatoeba}</small>}
     </p>
   )
 }

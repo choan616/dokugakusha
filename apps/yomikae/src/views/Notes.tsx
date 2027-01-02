@@ -9,6 +9,7 @@ import { browseListHref, cardHref, notesHref, practiceListHref, replaceHash } fr
 import { replay } from '../schedule.ts'
 import { useVotes } from '../votes.ts'
 import { NameInput } from './BookPicker.tsx'
+import { TabBar } from './TabBar.tsx'
 
 export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
   const notes = useNotes()
@@ -23,12 +24,7 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
   const show = (name: string | null) => replaceHash(notesHref(name))
 
   return (
-    <main className="page notes">
-      <nav className="bar">
-        <a href="#/" className="text-button">
-          찾기
-        </a>
-      </nav>
+    <main className="page tabbed notes">
       <h1>단어장</h1>
       {names.length > 1 && (
         <div className="books" role="group" aria-label="책 고르기">
@@ -41,15 +37,19 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
       )}
       {words.length > 0 ? (
         <>
-          <p className="big-count">
-            {known}
-            <small> / {words.length} 읽는 말</small>
-          </p>
-          <div className="links">
-            <a href={practiceListHref(list)} className="text-button strong">
+          <div className="summary">
+            <p className="lead">
+              {words.length}개 중 {known}개를 읽는다.
+            </p>
+            <div className="meter" aria-hidden="true">
+              <span style={{ width: `${(100 * known) / words.length}%` }} />
+            </div>
+          </div>
+          <div className="actions">
+            <a href={practiceListHref(list)} className="main-action">
               이 말로 연습하기
             </a>
-            <a href={browseListHref(list)} className="text-button strong">
+            <a href={browseListHref(list)} className="main-action plain">
               넘겨 보기
             </a>
             {list !== null && list !== DEFAULT_LIST && !renaming && (
@@ -94,6 +94,7 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
           ))}
         </ul>
       </section>
+      <TabBar at="notes" />
     </main>
   )
 }

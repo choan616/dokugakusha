@@ -85,22 +85,20 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
       {done && (
         <div className="after" aria-live="polite">
           {!ok && picked !== '' && <p className="quiet">{MISTAKE[mistakeOf(card, word, { cardType: kind, answer: picked })].why}</p>}
-          <ul className="pair">
+          <ul className={`pair with-ko ${kind}`}>
             {[word, ...others].map((w) => (
               <li key={w.key}>
                 <span className="hit-word" lang="ja">
                   {w.headword[0]}
                   <span className="tail-ink">{w.tail}</span>
                 </span>
-                <span>
-                  {kind === 'tail' && (
-                    <span lang="ja">
-                      <b>{w.stem}</b>
-                      <span className="tail-ink">{w.tail}</span>{' '}
-                    </span>
-                  )}
-                  <small>{koOf(w, votes)}</small>
-                </span>
+                {kind === 'tail' && (
+                  <span lang="ja">
+                    <b>{w.stem}</b>
+                    <span className="tail-ink">{w.tail}</span>
+                  </span>
+                )}
+                <small>{koOf(w, votes)}</small>
               </li>
             ))}
           </ul>
