@@ -1,0 +1,4 @@
+# 사전 원본 (다시 내려받을 수 있다, 커밋 금지)
+data/raw/
+node_modules/
+dist/
