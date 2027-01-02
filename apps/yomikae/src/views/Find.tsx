@@ -119,9 +119,9 @@ function HitRow({ hit, koText }: { hit: Hit; koText: (w: Hit['words'][number]) =
           return (
             <li key={w.key}>
               <a href={cardHref(w.headword)}>
-                <span className="hit-word" lang="ja">
-                  {hit.card.kanji}
-                  <span className="tail-ink">{w.tail}</span>
+                <span className="hit-word tail-ink" lang="ja">
+                  <span className="sr-only">{hit.card.kanji}</span>
+                  {w.tail}
                 </span>
                 {ko ? <span>{ko}</span> : <span lang="en" className="en">{w.en.slice(0, 2).join(', ')}</span>}
               </a>

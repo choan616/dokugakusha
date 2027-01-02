@@ -9,6 +9,7 @@ import { koOf } from '../review.ts'
 import { useVotes } from '../votes.ts'
 import { ENOUGH, buildReport } from '../report.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
+import { Row } from './Row.tsx'
 import { TabBar } from './TabBar.tsx'
 import { usePool } from './usePool.ts'
 
@@ -72,31 +73,30 @@ export function Report({ dict }: { dict: Dict }) {
           <ul className="mistakes">
             {r.mistakes.map((m) => (
               <li key={m.type}>
-                <a href={browseWrongHref(m.type)} className="inline-link">
-                  {MISTAKE[m.type].name}
-                </a>
-                <span className="quiet">{m.count}번</span>
-                <span className="meter" aria-hidden="true">
-                  <span style={{ width: `${(100 * m.count) / top}%` }} />
-                </span>
-                <span className="why quiet">
-                  {MISTAKE[m.type].why}{' '}
-                  <a href={cardHref(m.word.headword)} lang="ja">
+                <a href={browseWrongHref(m.type)}>
+                  <span>{MISTAKE[m.type].name}</span>
+                  <span className="quiet">{m.count}번</span>
+                  <span className="meter" aria-hidden="true">
+                    <span style={{ width: `${(100 * m.count) / top}%` }} />
+                  </span>
+                  <span className="why quiet">{MISTAKE[m.type].why}</span>
+                  <span className="why" lang="ja">
                     {m.word.headword[0]}
-                    <span className="tail-ink">{m.word.tail}</span> {m.answer !== '' && <s>{m.answer}</s>} {m.word.reading}
-                  </a>
-                </span>
+                    <span className="tail-ink">{m.word.tail}</span>
+                    <span className="got">
+                      {m.word.reading} {m.answer !== '' && <s>{m.answer}</s>}
+                    </span>
+                  </span>
+                </a>
               </li>
             ))}
           </ul>
-          <a href={browseWrongHref()} className="text-button strong">
-            틀린 말 넘겨 보기
-          </a>
+          <Row label="틀린 말 모두 넘겨 보기" href={browseWrongHref()} />
         </section>
       )}
 
       {r.weak.length > 0 && (
-        <section className="same">
+        <section className="same counted">
           <h2>아직 못 읽는 말</h2>
           <ul>
             {r.weak.slice(0, WEAK_SHOWN).map(({ word: w, wrong }) => (
@@ -106,17 +106,13 @@ export function Report({ dict }: { dict: Dict }) {
                     {w.headword[0]}
                     <span className="tail-ink">{w.tail}</span>
                   </span>
-                  <span>
-                    {koOf(w, votes) ?? <span lang="en">{w.en[0]}</span>} <small>{wrong}번 틀림</small>
-                  </span>
+                  <span>{koOf(w, votes) ?? <span lang="en">{w.en[0]}</span>}</span>
+                  <small>{wrong}번</small>
                 </a>
               </li>
             ))}
           </ul>
-          {r.weak.length > WEAK_SHOWN && <p className="quiet">그 밖에 {r.weak.length - WEAK_SHOWN}개. 모두 다음 연습에 먼저 나온다.</p>}
-          <a href={AGAIN_HREF} className="text-button strong">
-            이 말만 다시 풀기
-          </a>
+          <Row label="이 말만 다시 풀기" value={`모두 ${r.weak.length}개`} href={AGAIN_HREF} />
         </section>
       )}
 
