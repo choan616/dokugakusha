@@ -18,7 +18,7 @@ export interface JmWord {
   }[]
 }
 
-export type WordClass = 'verb' | 'adj-i' | 'adj-na'
+export type WordClass = 'verb' | 'adj-i' | 'adj-na' | 'adv'
 
 export interface Example {
   /** Tatoeba 문장 번호 — 공개할 때 출처를 밝히는 데 쓴다 */
@@ -61,16 +61,25 @@ const SINGLE = /^([\u3400-\u9fff])([ぁ-ん]+)$/
 /** 표제어로 안 쓰는 표기 표시 — 검색용·비정상·구식·드문 표기 */
 const BAD_KANJI_TAGS = new Set(['sK', 'iK', 'oK', 'rK'])
 const BAD_KANA_TAGS = new Set(['sk', 'ik', 'ok', 'rk'])
-/** 학습 대상이 아닌 말씨 */
-const BAD_MISC = new Set(['arch', 'obs', 'vulg', 'rare', 'dated', 'on-mim', 'hum', 'derog', 'sl', 'X'])
+/** 학습 대상이 아닌 말씨. 겸양어(申す·伺う)는 초급에서 배우는 말이라 뺀 적이 있어도 다시 넣었다 */
+const BAD_MISC = new Set(['arch', 'obs', 'vulg', 'rare', 'dated', 'on-mim', 'derog', 'sl', 'X'])
 const MAX_LENGTH = 5
 const MAX_EXAMPLES = 3
+
+/**
+ * 꼬리를 바로 적어야 하는 훈독 부사. 사전의 부사를 모두 받으면 今から, 何で 처럼 이어 붙인 말이 200개 넘게 섞여,
+ * 꼬리에 따라 읽기가 갈리는 것(少し·少ない, 全く·全て)과 기본 부사만 손으로 골랐다
+ */
+const ADVERBS = new Set(
+  '必ず 全く 全て 少し 初めて 最も 専ら 自ら 自ずから 直ちに 既に 再び 更に 常に 互いに 恐らく 極めて 改めて 決して 辛うじて 大いに 殊に 誠に 正に 甚だ 強いて 絶えず 果たして 例えば 共に 半ば 主に'.split(' '),
+)
 
 export function wordClassOf(pos: Iterable<string>): WordClass | null {
   const all = [...pos]
   if (all.some((p) => p.startsWith('v1') || p.startsWith('v5') || p === 'vk' || p === 'vz')) return 'verb'
   if (all.includes('adj-i') || all.includes('adj-ix')) return 'adj-i'
   if (all.includes('adj-na')) return 'adj-na'
+  if (all.includes('adv')) return 'adv'
   return null
 }
 
@@ -147,9 +156,11 @@ export function toWords(word: JmWord, isJoyo: (kanji: string) => boolean): Word[
     if (!kana || senses.length === 0) continue
     const pos = [...new Set(senses.flatMap((s) => s.partOfSpeech))]
     const wordClass = wordClassOf(pos)
+    if (wordClass === 'adv' && !ADVERBS.has(headword)) continue
     const stem = stemOf(headword, kana.text)
     const misc = senses[0].misc
-    if (!wordClass || !stem || pos.includes('exp') || misc.some((m) => BAD_MISC.has(m))) continue
+    // 대표 뜻이 구일 때만 뺀다. 뒤쪽 뜻까지 보면 上がる 도 빠진다
+    if (!wordClass || !stem || senses[0].partOfSpeech.includes('exp') || misc.some((m) => BAD_MISC.has(m))) continue
     const voice = voiceOf(senses)
     const usuallyKana = misc.includes('uk')
     const examples = examplesOf(senses, headword[0])
@@ -193,6 +204,8 @@ function joiningForms(w: Word): string[] {
 }
 
 const DERIVED_TAIL = /(すぎる|やすい|にくい|っぽい|らしい|させる|がる)$/
+/** 흔한 말이면 한 단어로 본다 (広がる, 怖がる, 憎らしい) */
+const SETTLED_TAIL = /(らしい|がる)$/
 const PARTICLE_PHRASE = /^.[にがのをもで].{2,}$/
 
 /**
@@ -209,7 +222,7 @@ export function isCompound(w: Word, siblings: readonly Word[]): boolean {
           (f) => f.length >= minJoin && w.headword.startsWith(f) && w.headword.length - f.length >= minRest,
         ),
     )
-  if (DERIVED_TAIL.test(w.headword) && startsWithOther(1, 1)) return w.headword !== '嫌がる'
+  if (DERIVED_TAIL.test(w.headword) && startsWithOther(1, 1)) return !(w.common && SETTLED_TAIL.test(w.headword)) && w.headword !== '嫌がる'
   if (w.common) return false
   return startsWithOther(2, 2) || PARTICLE_PHRASE.test(w.headword)
 }
