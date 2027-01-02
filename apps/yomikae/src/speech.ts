@@ -35,8 +35,6 @@ export function onVoices(listener: () => void): () => void {
   return () => synth?.removeEventListener('voiceschanged', listener)
 }
 
-const RATE = { slow: 0.75, normal: 0.9, fast: 1.05 }
-
 /** 누른 자리에서 바로 불러야 아이폰에서 소리가 난다 */
 export function speak(reading: string) {
   if (!synth) return
@@ -45,6 +43,6 @@ export function speak(reading: string) {
   const u = new SpeechSynthesisUtterance(reading)
   u.lang = 'ja-JP'
   u.voice = voices().find((v) => idOf(v) === voice) ?? voices()[0] ?? null
-  u.rate = RATE[rate]
+  u.rate = rate
   synth.speak(u)
 }
