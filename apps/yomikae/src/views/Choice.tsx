@@ -8,6 +8,7 @@ import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
 import { Verdict } from './Verdict.tsx'
+import { VoicePair, VoiceTag, mateOf } from './Voice.tsx'
 import { WordStand } from './WordStand.tsx'
 
 interface Props {
@@ -50,9 +51,13 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
   const meaning = (
     <div className="senses">
       {note && <p className="quiet">{note}</p>}
-      <p>{koOf(word, votes)}</p>
+      <p>
+        {koOf(word, votes)} <VoiceTag word={word} />
+      </p>
     </div>
   )
+  const mate = mateOf(card, word)
+  const beside = [word, ...others].filter((w) => !mate || (w !== word && w !== mate))
   const gap = kind === 'sound' && !done ? blanked(word) : null
   return (
     <>
@@ -96,8 +101,9 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
       {done && (
         <div className="after" aria-live="polite">
           {!ok && picked !== '' && <p className="quiet">{MISTAKE[mistakeOf(card, word, { cardType: kind, answer: picked })].why}</p>}
-          <ul className={`pair with-ko ${kind}`}>
-            {[word, ...others].map((w) => (
+          <VoicePair card={card} word={word} reading koOf={(w) => koOf(w, votes)} />
+          <ul className={`pair with-ko ${kind}`} hidden={beside.length === 0}>
+            {beside.map((w) => (
               <li key={w.key}>
                 <span className="hit-word" lang="ja">
                   {w.headword[0]}

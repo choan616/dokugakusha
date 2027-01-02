@@ -12,6 +12,7 @@ import { SpeakButton } from './SpeakButton.tsx'
 import { KanaInput } from './KanaInput.tsx'
 import { Keypad, usePhysicalKeys } from './Keypad.tsx'
 import { Verdict } from './Verdict.tsx'
+import { VoicePair, VoiceTag, mateOf } from './Voice.tsx'
 import { WordStand } from './WordStand.tsx'
 
 /** 자판이 필요한 기기인가. 마우스가 있으면 물리 키보드도 있는 것으로 본다 */
@@ -82,6 +83,9 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
   usePhysicalKeys({ onKey, onBack, onEnter: result ? onNext : submit })
 
   const ko = koOf(word, votes)
+  // 자·타의 짝을 놓으면 이 말의 읽기가 거기에 나온다. 앞에 나온 말이 짝이 아닐 때만 견주는 줄을 따로 둔다
+  const mate = mateOf(card, word)
+  const beside = mate ? (before && before !== mate ? [before] : []) : [before, word]
   return (
     <>
       <div className={`stage quiz${result ? ' done' : ''}${form && !result ? ' form' : ''}`}>
@@ -91,7 +95,9 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
         </div>
         <div className="senses">
           {note && <p className="quiet">{note}</p>}
-          <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
+          <p>
+            {ko ?? <span lang="en">{word.en.join(', ')}</span>} <VoiceTag word={word} />
+          </p>
           {result && <SpeakButton reading={word.reading} />}
           {hint && (
             <p className="quiet" role="alert">
@@ -106,8 +112,8 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
       {result && (
         <div className="after" aria-live="polite">
           {!result.ok && result.answer !== '' && <p className="quiet">{MISTAKE[classify(card, word, withoutForm(result.answer, form))].why}</p>}
-          <ul className="pair" lang="ja">
-            {[before, word].map(
+          <ul className="pair" lang="ja" hidden={beside.length === 0}>
+            {beside.map(
               (w) =>
                 w && (
                   <li key={w.key}>
@@ -123,6 +129,7 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
                 ),
             )}
           </ul>
+          <VoicePair card={card} word={word} reading />
           {word.example && <ExampleLine example={word.example} />}
         </div>
       )}

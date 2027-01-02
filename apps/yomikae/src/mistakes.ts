@@ -9,7 +9,7 @@ export const MISTAKE: Record<Mistake, { name: string; why: string }> = {
   onyomi: { name: '음독에 끌림', why: '숙어에서 쓰는 음으로 읽었어요. 꼬리가 붙으면 거의 훈독이에요.' },
   boundary: { name: '꼬리와의 경계', why: '한자가 맡는 읽기와 꼬리 사이를 다른 데서 끊었어요.' },
   sound: { name: '탁음·촉음·장음', why: '거의 맞았는데 소리 하나가 달라요.' },
-  voice: { name: '자동사와 타동사', why: '저절로 되는 말과 무엇을 하는 말이 바뀌었어요.' },
+  voice: { name: '자동사와 타동사', why: '저절로 되는 말(자동사)과 무엇을 하는 말(타동사)이 바뀌었어요.' },
   tail: { name: '꼬리의 길이', why: '한자 밖으로 내보내는 가나의 길이가 달라요.' },
   homophone: { name: '소리가 같은 말', why: '소리는 같은데 뜻이 다른 한자예요.' },
   other: { name: '다른 읽기', why: '이 한자에는 없는 읽기예요.' },

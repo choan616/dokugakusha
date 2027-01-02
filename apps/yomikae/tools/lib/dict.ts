@@ -38,8 +38,14 @@ export function pickExample(word: Word): Example | null {
  * 損じる 는 「상하게 하다」와 「상하다」가 반반이라 가르지 않는다
  */
 const VOICE: Record<string, 'vi' | 'vt'> = { '1202450:明ける': 'vi' }
-const MIXED_VOICE = new Set(['損じる'])
-const voiceOf = (w: Word) => (MIXED_VOICE.has(w.headword) ? null : (VOICE[w.key] ?? w.voice ?? null))
+/** 사전은 타동사를 앞에 두지만 보통은 자동사로 쓰고, 한국어 뜻도 그렇게 썼다 */
+const USUALLY_VI = new Set(['生じる', '生ずる'])
+/** 자동사와 타동사가 반반이거나, 국어사전과 JMdict 가 다르게 보아 표시하지 않는 말 */
+const MIXED_VOICE = new Set('損じる 辞す 乗じる 乗ずる 超える 越える 超す 越す 挑む 毒づく 話しかける 呼びかける 忍ぶ 争う 競う 訝る 伴う 病む 募る 迫る'.split(' '))
+export function voiceOf(w: Word): 'vi' | 'vt' | null {
+  if (w.wordClass !== 'verb' || MIXED_VOICE.has(w.headword)) return null
+  return USUALLY_VI.has(w.headword) ? 'vi' : (VOICE[w.key] ?? w.voice ?? null)
+}
 
 /** 같은 읽기끼리 이웃하게 놓는다. 묶음 사이와 안의 순서는 원래 순서를 따른다 */
 function orderByStem(words: readonly Word[]): Word[] {
@@ -50,7 +56,8 @@ function orderByStem(words: readonly Word[]): Word[] {
   return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
 }
 
-export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, levels: Record<string, number>, info: Record<string, KanjiInfo>, source: string): Dict {
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, levels: Record<string, number>, info: Record<string, KanjiInfo>, pairs: Record<string, string>, source: string): Dict {
+  const pairOf = new Map(Object.entries(pairs).flatMap(([vi, vt]) => [[vi, vt], [vt, vi]] as const))
   const cards: KanjiCard[] = []
   for (const [kanji, group] of groupByKanji(words)) {
     cards.push({
@@ -75,6 +82,7 @@ export function buildDict(words: readonly Word[], meanings: Record<string, Meani
           ...(levels[w.key] && { level: levels[w.key] }),
           ...(w.also && { also: w.also }),
           ...(voiceOf(w) && { voice: voiceOf(w)! }),
+          ...(pairOf.has(w.key) && { pair: pairOf.get(w.key) }),
           ...(w.wrongTails.length > 0 && { wrongTails: w.wrongTails }),
         }
       }),

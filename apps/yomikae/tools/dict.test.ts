@@ -16,9 +16,10 @@ const built = read<Dict>('public', 'dict', 'words.json')
 const { words, kanji } = read<{ words: Word[]; kanji: Record<string, KanjiInfo> }>('data', 'words.json')
 const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
 const levels = read<Record<string, number>>('data', 'levels.json')
+const pairs = read<Record<string, string>>('data', 'pairs.json')
 
 test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
-  assert.deepEqual(built.cards, buildDict(words, meanings, levels, kanji, '').cards)
+  assert.deepEqual(built.cards, buildDict(words, meanings, levels, kanji, pairs, '').cards)
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
@@ -45,6 +46,23 @@ test('읽기가 갈리는 한자의 단어에는 모두 난이도가 있다', ()
   const split = built.cards.filter((c) => c.splits).flatMap((c) => c.words)
   assert.deepEqual(split.filter((w) => ![1, 2, 3, 4, 5].includes(w.level!)).map((w) => w.headword), [])
   assert.equal(Object.keys(levels).length, split.length)
+})
+
+test('자동사와 타동사의 짝은 같은 한자의 자동사 하나와 타동사 하나다', () => {
+  for (const [vi, vt] of Object.entries(pairs)) {
+    const card = built.cards.find((c) => c.words.some((w) => w.key === vi))
+    const [a, b] = [vi, vt].map((key) => card?.words.find((w) => w.key === key))
+    assert.deepEqual([a?.voice, b?.voice, a?.pair, b?.pair], ['vi', 'vt', vt, vi], `${vi} ${vt}`)
+  }
+  assert.equal(new Set(Object.values(pairs)).size, Object.keys(pairs).length)
+})
+
+test('자동사·타동사 표시는 동사에만 있고, 반반인 말에는 없다', () => {
+  const byKey = new Map(words.map((w) => [w.key, w]))
+  const all = built.cards.flatMap((c) => c.words)
+  assert.deepEqual(all.filter((w) => w.voice && byKey.get(w.key)!.wordClass !== 'verb').map((w) => w.headword), [])
+  const voice = (h: string) => all.find((w) => w.headword === h)!.voice
+  assert.deepEqual(['越える', '競う', '生じる', '下がる', '下げる'].map(voice), [undefined, undefined, 'vi', 'vi', 'vt'])
 })
 
 test('표기가 같은 말은 나란히 있다', () => {

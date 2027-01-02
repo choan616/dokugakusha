@@ -776,6 +776,63 @@ summary.row::after {
   font-size: 1.2rem;
   line-height: 1.5;
 }
+/* 자동사·타동사 이름표. 뜻의 마지막 글자와 떨어져 혼자 다음 줄로 가도 읽힌다 */
+.senses .voice-tag {
+  display: inline-block;
+  margin-left: 0.2em;
+  font-size: 0.8rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.voice-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-self: stretch;
+  border-block: 1px solid var(--line);
+}
+.voice-pair li + li {
+  border-left: 1px solid var(--line);
+}
+.voice-pair li > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.voice-pair small {
+  font-size: 0.8rem;
+  color: var(--ink-2);
+}
+.voice-pair li {
+  min-width: 0;
+}
+.voice-pair b {
+  margin-left: 0.6em;
+  color: var(--ink);
+}
+.voice-pair .voice-ko {
+  overflow: hidden;
+  max-width: 100%;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.voice-pair .on small:not(.voice-ko) {
+  font-weight: 700;
+  color: var(--ink);
+}
+.voice-pair .hit-word {
+  font-size: 1.15rem;
+}
+.voice-pair i {
+  margin-right: 0.2em;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--ink-2);
+}
 /* 꼬리를 바꿔 뜻의 줄 수가 달라져도 아래 예문이 들썩이지 않게 두 줄을 비워 둔다 */
 .card .senses {
   min-height: 3em;
