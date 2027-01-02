@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { create, type Font } from 'fontkit'
-import { japaneseCharsOf } from './lib/chars.ts'
+import { japaneseCharsOf, koreanCharsOf } from './lib/chars.ts'
 import { buildMap } from './lib/map.ts'
+import { screenTexts } from './lib/screen-text.ts'
 import { loadMap, readSources } from './lib/sources.ts'
 
 const ROOT = join(import.meta.dirname, '..')
@@ -46,8 +47,16 @@ test('드문 숙어의 목록은 지도에 있는 음독만 담고 기본 사전
   }
 })
 
-test('화면에 나오는 일본어 글자가 폰트에 모두 있다', () => {
-  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomiawase-mincho.woff2'))) as Font
+test('화면에 나오는 일본어 글자가 폰트에 모두 있다 (빠지면 npm run build:fonts)', () => {
+  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomiawase-gothic.woff2'))) as Font
   const missing = [...japaneseCharsOf(map)].filter((ch) => !font.hasGlyphForCodePoint(ch.codePointAt(0)!))
   assert.deepEqual(missing, [])
+})
+
+test('한글 폰트에 화면과 뜻의 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
+  const chars = koreanCharsOf(...screenTexts(ROOT, map))
+  for (const name of ['yomiawase-ko-regular.woff2', 'yomiawase-ko-bold.woff2']) {
+    const font = create(readFileSync(join(ROOT, 'public', 'fonts', name))) as Font
+    assert.deepEqual([...chars].filter((ch) => !font.hasGlyphForCodePoint(ch.codePointAt(0)!)), [], name)
+  }
 })

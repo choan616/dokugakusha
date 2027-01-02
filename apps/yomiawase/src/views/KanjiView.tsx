@@ -57,14 +57,14 @@ function Next({ card, state }: { card: HalfKanji; state: KanjiState }) {
             : '혼자 쓰일 때는 읽을 수 있어요. 음독만 채우면 온전해져요.'
           : '아직 어느 쪽도 안 찼어요.'}
       </p>
-      <p className="start-links">
+      <p className="actions">
         {state.on !== 'known' && (
-          <a className="link on-ink" href={YOMENAI_URL}>
+          <a className="main-action to-on" href={YOMENAI_URL}>
             요메나이에서 <span lang="ja">{openOn.map((r) => r.reading.reading).join('·')}</span> 채우기
           </a>
         )}
         {state.kun !== 'known' && word && (
-          <a className="link kun-ink" href={yomikaeCardUrl(word.headword)}>
+          <a className="main-action to-kun" href={yomikaeCardUrl(word.headword)}>
             yomikae에서 <span lang="ja">{word.headword}</span> 보기
           </a>
         )}
@@ -93,20 +93,20 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
   return (
     <main className="page">
       <nav className="bar">
-        <a className="link" href="#/">
+        <a className="back" href="#/">
           지도
         </a>
         <span className="steps">
-          <button type="button" className="link" disabled={at <= 0} onClick={() => go(list[at - 1])}>
+          <button type="button" className="pill" disabled={at <= 0} onClick={() => go(list[at - 1])}>
             앞 한자
           </button>
-          <button type="button" className="link" disabled={at >= list.length - 1} onClick={() => go(list[at + 1])}>
+          <button type="button" className="pill" disabled={at >= list.length - 1} onClick={() => go(list[at + 1])}>
             다음 한자
           </button>
         </span>
       </nav>
 
-      <header className="sheet">
+      <header className="sheet box">
         <h1 aria-label={`${card.kanji}, ${describe(state.on, state.kun)}`}>
           <HalfGlyph kanji={card.kanji} on={state.on} kun={state.kun} />
         </h1>
@@ -117,7 +117,7 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
           {state.onReadings.map(({ reading, side, tally }) => (
             <p key={reading.pairId} className={reading.main ? '' : 'minor'}>
               <span lang="ja">{reading.reading}</span>{' '}
-              <small>{tally ? `${tally.seen}번 중 ${tally.seen - tally.wrong}번 맞혔어요` : SIDE_LABEL[side]}</small>
+              <small>{tally ? `${tally.seen}번 중 ${tally.seen - tally.wrong}번 정답` : SIDE_LABEL[side]}</small>
             </p>
           ))}
         </div>
@@ -138,7 +138,7 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
       {card.links.length > 0 && (
         <section aria-labelledby="links">
           <h2 id="links">뜻으로 잇기</h2>
-          <ul className="links">
+          <ul className="links box">
             {card.links.map(([id, key]) => (
               <li key={key}>
                 <IdiomItem idiom={idioms.get(id)!} records={records} />
@@ -149,7 +149,7 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
         </section>
       )}
 
-      <section className="rest" aria-label="그 밖의 말">
+      <section className="rest box" aria-label="그 밖의 말">
         <div>
           <h2 className="on-ink">다른 숙어</h2>
           {card.on.map((r) => r.idioms.filter((i) => !linkedIdioms.has(i.id)).map((i) => <IdiomItem key={i.id} idiom={i} records={records} />))}
