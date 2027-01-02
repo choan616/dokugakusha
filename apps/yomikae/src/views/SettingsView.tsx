@@ -5,6 +5,7 @@ import type { Dict } from '../dict/types.ts'
 import { useLog } from '../logStore.ts'
 import { absorb, collect } from '../records.ts'
 import { isReviewable, voteOf } from '../review.ts'
+import { setReviewMode, useReviewMode, useUnlock } from '../reviewMode.ts'
 import { reviewHref } from '../route.ts'
 import { saveFile } from '../saveFile.ts'
 import { RANGE, setSetting, useSettings } from '../settings.ts'
@@ -22,6 +23,8 @@ const installed =
 export function SettingsView({ dict }: { dict: Dict }) {
   const s = useSettings()
   const votes = useVotes()
+  const reviewing = useReviewMode()
+  const unlock = useUnlock()
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
   const judged = drafts.filter((w) => voteOf(w, votes)).length
   return (
@@ -29,7 +32,10 @@ export function SettingsView({ dict }: { dict: Dict }) {
       <h1>설정</h1>
 
       <section>
-        <h2>화면</h2>
+        {/* 이 제목을 길게 누르면 검수 모드가 열린다. 눈에 띄는 표시는 두지 않는다 */}
+        <h2 className="unlock" {...unlock}>
+          화면
+        </h2>
         <PickRow
           label="밝기"
           value={s.theme}
@@ -56,9 +62,16 @@ export function SettingsView({ dict }: { dict: Dict }) {
 
       <BackupSection />
 
+      {reviewing && (
+        <section>
+          <h2>검수</h2>
+          <Row label="뜻 검수" value={`${drafts.length}개 중 ${judged}개`} href={reviewHref()} />
+          <SwitchRow label="검수 모드" on onToggle={setReviewMode} />
+        </section>
+      )}
+
       <section>
         <h2>앱 정보</h2>
-        {drafts.length > 0 && <Row label="뜻 검수" value={`${drafts.length}개 중 ${judged}개`} href={reviewHref()} />}
         {!installed && (
           <MoreRow label="홈 화면에 설치">
             <p>아이폰은 사파리의 공유 단추에서, 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」를 누른다. 설치한 앱은 연결이 없어도 열린다.</p>
