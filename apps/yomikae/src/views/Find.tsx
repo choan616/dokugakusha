@@ -6,7 +6,7 @@ import { useDiagnosis, useLog } from '../logStore.ts'
 import { DIAGNOSE_HREF, PRACTICE_HREF, cardHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
-import { kanjiOfDay, tailPages } from '../today.ts'
+import { dayFrom, kanjiOfDay, tailPages } from '../today.ts'
 import { useVotes } from '../votes.ts'
 import { calm, rise } from './rise.ts'
 import { TabBar } from './TabBar.tsx'
@@ -73,7 +73,7 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
 
 /** 한자는 제자리에 두고 꼬리만 옆으로 넘긴다. 넘김은 손가락을 따라오도록 브라우저의 스크롤에 맡긴다 */
 function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | null }) {
-  const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, new Date()))
+  const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, dayFrom(location.search, new Date())))
   const pages = useMemo(() => tailPages(card.words), [card])
   const [at, setAt] = useState(0)
   const track = useRef<HTMLDivElement>(null)
