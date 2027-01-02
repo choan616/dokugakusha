@@ -1,12 +1,18 @@
 // 주소의 # 뒤를 화면으로 바꾼다 — 휴대폰의 뒤로 가기가 그대로 듣고, 카드마다 주소가 생긴다
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
+import { MISTAKE, type Mistake } from './mistakes.ts'
+
+/** all 은 오늘의 연습, again 은 아직 못 읽는 말, list 는 단어장의 말(name 이 null 이면 모든 책) */
+export type PracticeOf = { kind: 'all' } | { kind: 'again' } | { kind: 'list'; name: string | null }
+export type BrowseOf = { kind: 'wrong'; type: Mistake | null } | { kind: 'list'; name: string | null }
 
 export type Route =
   | { view: 'find' }
   | { view: 'card'; headword: string }
   | { view: 'review'; kanji: string | null }
-  | { view: 'notes' }
-  | { view: 'practice' }
+  | { view: 'notes'; list: string | null }
+  | { view: 'practice'; of: PracticeOf }
+  | { view: 'browse'; of: BrowseOf }
   | { view: 'diagnose' }
   | { view: 'report' }
 
@@ -19,8 +25,15 @@ export function parseRoute(hash: string): Route {
   }
   if (parts[0] === 'k' && parts[1]) return { view: 'card', headword: parts[1] }
   if (parts[0] === 'review') return { view: 'review', kanji: parts[1] || null }
-  if (parts[0] === 'notes') return { view: 'notes' }
-  if (parts[0] === 'practice') return { view: 'practice' }
+  if (parts[0] === 'notes') return { view: 'notes', list: parts[1] || null }
+  const name = parts[2] || null
+  if (parts[0] === 'practice') {
+    return { view: 'practice', of: parts[1] === 'list' ? { kind: 'list', name } : { kind: parts[1] === 'again' ? 'again' : 'all' } }
+  }
+  if (parts[0] === 'browse') {
+    if (parts[1] === 'list') return { view: 'browse', of: { kind: 'list', name } }
+    return { view: 'browse', of: { kind: 'wrong', type: parts[1] in MISTAKE ? (parts[1] as Mistake) : null } }
+  }
   if (parts[0] === 'diagnose') return { view: 'diagnose' }
   if (parts[0] === 'report') return { view: 'report' }
   return { view: 'find' }
@@ -28,6 +41,12 @@ export function parseRoute(hash: string): Route {
 
 export const NOTES_HREF = '#/notes'
 export const PRACTICE_HREF = '#/practice'
+export const AGAIN_HREF = '#/practice/again'
+const withName = (base: string, name: string | null) => (name === null ? base : `${base}/${encodeURIComponent(name)}`)
+export const notesHref = (name: string | null) => withName(NOTES_HREF, name)
+export const practiceListHref = (name: string | null) => withName('#/practice/list', name)
+export const browseListHref = (name: string | null) => withName('#/browse/list', name)
+export const browseWrongHref = (type?: Mistake) => (type ? `#/browse/${type}` : '#/browse')
 export const DIAGNOSE_HREF = '#/diagnose'
 export const REPORT_HREF = '#/report'
 export const cardHref = (headword: string) => `#/k/${encodeURIComponent(headword)}`
@@ -44,4 +63,7 @@ const subscribe = (f: () => void) => {
   return () => window.removeEventListener('hashchange', f)
 }
 
-export const useRoute = (): Route => parseRoute(useSyncExternalStore(subscribe, () => location.hash))
+export function useRoute(): Route {
+  const hash = useSyncExternalStore(subscribe, () => location.hash)
+  return useMemo(() => parseRoute(hash), [hash])
+}

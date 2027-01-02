@@ -4,9 +4,12 @@ import type { Dict } from '../dict/types.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { MISTAKE } from '../mistakes.ts'
 import { LEVEL_NAME } from '../quiz.ts'
-import { DIAGNOSE_HREF, PRACTICE_HREF, cardHref } from '../route.ts'
+import { AGAIN_HREF, DIAGNOSE_HREF, PRACTICE_HREF, browseWrongHref, cardHref } from '../route.ts'
+import { koOf } from '../review.ts'
+import { useVotes } from '../votes.ts'
 import { ENOUGH, buildReport } from '../report.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
+import { usePool } from './usePool.ts'
 
 const WEAK_SHOWN = 5
 /** 아직 못 읽는 한자도 알아볼 수 있는 진하기 */
@@ -15,12 +18,14 @@ const MAP_FLOOR = 45
 export function Report({ dict }: { dict: Dict }) {
   const log = useLog()
   const diagnosis = useDiagnosis()
+  const votes = useVotes()
+  const pool = usePool(dict)
   const [now] = useState(() => Date.now())
   const { r, today, week } = useMemo(() => {
     const states = replay(log)
-    const due = countDue(dict, states, endOfDay(now))
-    return { r: buildReport(dict, log, states, now), today: due, week: countDue(dict, states, endOfDay(now, 7)) - due }
-  }, [dict, log, now])
+    const due = countDue(pool, states, endOfDay(now))
+    return { r: buildReport(dict, pool, log, states, now), today: due, week: countDue(pool, states, endOfDay(now, 7)) - due }
+  }, [dict, pool, log, now])
 
   const shaky = r.levels.find((l) => l.seen >= ENOUGH && l.correct / l.seen < 0.8)
   const judged = r.levels.some((l) => l.seen >= ENOUGH)
@@ -72,7 +77,9 @@ export function Report({ dict }: { dict: Dict }) {
           <ul className="mistakes">
             {r.mistakes.map((m) => (
               <li key={m.type}>
-                <span>{MISTAKE[m.type].name}</span>
+                <a href={browseWrongHref(m.type)} className="inline-link">
+                  {MISTAKE[m.type].name}
+                </a>
                 <span className="quiet">{m.count}번</span>
                 <span className="meter" aria-hidden="true">
                   <span style={{ width: `${(100 * m.count) / top}%` }} />
@@ -87,6 +94,9 @@ export function Report({ dict }: { dict: Dict }) {
               </li>
             ))}
           </ul>
+          <a href={browseWrongHref()} className="text-button strong">
+            틀린 말 넘겨 보기
+          </a>
         </section>
       )}
 
@@ -102,13 +112,16 @@ export function Report({ dict }: { dict: Dict }) {
                     <span className="tail-ink">{w.tail}</span>
                   </span>
                   <span>
-                    {w.ko} <small>{wrong}번 틀림</small>
+                    {koOf(w, votes) ?? <span lang="en">{w.en[0]}</span>} <small>{wrong}번 틀림</small>
                   </span>
                 </a>
               </li>
             ))}
           </ul>
           {r.weak.length > WEAK_SHOWN && <p className="quiet">그 밖에 {r.weak.length - WEAK_SHOWN}개. 모두 다음 연습에 먼저 나온다.</p>}
+          <a href={AGAIN_HREF} className="text-button strong">
+            이 말만 다시 풀기
+          </a>
         </section>
       )}
 

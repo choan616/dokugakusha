@@ -8,11 +8,12 @@ import { answerEvent } from './events.fixture.ts'
 import { mergeLog, newEventId, type ReviewEvent } from './events.ts'
 import { classify } from './mistakes.ts'
 import { levelOf } from './quiz.ts'
-import { buildReport } from './report.ts'
-import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeSession, replay } from './schedule.ts'
+import { buildReport, wrongWords } from './report.ts'
+import { KANJI_PER_SESSION, WORDS_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay } from './schedule.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const splits = dict.cards.filter((c) => c.splits)
+const pool = makePool(dict, new Set())
 const all = splits.flatMap((c) => c.words)
 const cardOf = (w: Word) => dict.cards.find((c) => c.kanji === w.headword[0])!
 const find = (headword: string, reading: string) => all.find((w) => w.headword === headword && w.reading === reading)!
@@ -58,7 +59,7 @@ test('맞힐수록 간격이 늘고, 틀리면 바로 다시 볼 말이 된다',
 
 test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 낸다', () => {
   for (let i = 1; i <= 50; i++) {
-    const words = makeSession(dict, new Map(), 1, T0, seeded(i))
+    const words = makeSession(pool, new Map(), 1, T0, seeded(i))
     assert.equal(words.length, KANJI_PER_SESSION * 2)
     for (let p = 0; p < words.length; p += 2) {
       assert.equal(words[p].headword[0], words[p + 1].headword[0])
@@ -70,14 +71,14 @@ test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 낸다', 
 test('틀린 말은 다음 연습에 반드시 나온다', () => {
   const word = splits[40].words[0]
   const states = replay([answerEvent(word.key, false, T0)])
-  for (let i = 1; i <= 20; i++) assert.ok(makeSession(dict, states, 1, T0, seeded(i)).includes(word))
+  for (let i = 1; i <= 20; i++) assert.ok(makeSession(pool, states, 1, T0, seeded(i)).includes(word))
 })
 
 test('복습이 밀려 있어도 새 한자를 하나는 낸다', () => {
   const late = splits.slice(0, 30).flatMap((c) => c.words.map((w) => answerEvent(w.key, false, T0)))
   const states = replay(late)
   for (let i = 1; i <= 20; i++) {
-    const words = makeSession(dict, states, 1, T0, seeded(i))
+    const words = makeSession(pool, states, 1, T0, seeded(i))
     assert.equal(new Set(words.filter((w) => !states.has(w.key)).map((w) => w.headword[0])).size, 1)
   }
 })
@@ -88,16 +89,16 @@ test('날마다 두 번 연습하면 모든 말을 만나고 복습이 끝없이
   for (let day = 0; day < 180; day++) {
     for (let s = 0; s < 2; s++) {
       const now = T0 + day * DAY + s * 3_600_000
-      makeSession(dict, replay(log), 1, now, random).forEach((w, i) => log.push(answerEvent(w.key, true, now + i * 1000)))
+      makeSession(pool, replay(log), 1, now, random).forEach((w, i) => log.push(answerEvent(w.key, true, now + i * 1000)))
     }
   }
   assert.equal(new Set(log.map((e) => e.idiomId)).size, all.length)
-  const due = countDue(dict, replay(log), endOfDay(T0 + 180 * DAY))
+  const due = countDue(pool, replay(log), endOfDay(T0 + 180 * DAY))
   assert.ok(due < 60, `${due}`)
 })
 
 test('시작 단계가 있으면 그보다 쉬운 말은 짝으로만 나온다', () => {
-  const words = makeSession(dict, new Map(), 3, T0, seeded(5))
+  const words = makeSession(pool, new Map(), 3, T0, seeded(5))
   for (let p = 0; p < words.length; p += 2) assert.ok(words.slice(p, p + 2).some((w) => levelOf(cardOf(w), w) >= 3))
 })
 
@@ -125,7 +126,7 @@ test('리포트는 맞힌 말과 오답을 세고, 한 번 더 푼 답은 세지
     answerEvent(b.key, true, T0 + 2, { source: 'retry' }),
     answerEvent('없는 말', true, T0 + 3),
   ]
-  const r = buildReport(dict, log, replay(log), T0 + 10)
+  const r = buildReport(dict, pool, log, replay(log), T0 + 10)
   assert.equal(r.everRight, 1)
   assert.equal(r.total, all.length)
   assert.equal(r.levels.reduce((n, l) => n + l.seen, 0), 3)
@@ -137,4 +138,38 @@ test('리포트는 맞힌 말과 오답을 세고, 한 번 더 푼 답은 세지
   const today = r.days.find((d) => d.date.getDate() === 4 && d.date.getMonth() === 0)!
   assert.equal(today.count, 4)
   assert.equal(r.days.at(-1)!.count, null)
+})
+
+test('단어장의 새 말은 연습에 먼저 나오고, 읽기가 갈리지 않는 한자의 말도 들어온다', () => {
+  const plain = dict.cards.find((c) => !c.splits)!.words[0]
+  const hard = all.find((w) => levelOf(cardOf(w), w) === 4)!
+  const withSaved = makePool(dict, new Set([plain.key, hard.key]))
+  for (let i = 1; i <= 20; i++) {
+    const words = makeSession(withSaved, new Map(), 1, T0, seeded(i))
+    assert.ok(words.includes(plain) && words.includes(hard))
+  }
+  assert.ok(!pool.some((x) => x.word === plain))
+})
+
+test('정해 둔 말의 연습은 그 말만, 틀린 말부터 낸다', () => {
+  const book = pool.slice(0, 15)
+  const last = book[14].word
+  const words = makeDrill(book, replay([answerEvent(last.key, false, T0)]), T0, seeded(1))
+  assert.equal(words.length, WORDS_PER_SESSION)
+  assert.ok(words.includes(last))
+  assert.ok(words.every((w) => book.some((x) => x.word === w)))
+  assert.deepEqual(makeDrill([], new Map(), T0, seeded(1)), [])
+})
+
+test('다시보기는 많이 틀린 말부터 낸 답과 함께 내고, 유형으로 거른다', () => {
+  const w = find('焦る', 'あせる')
+  const log = [
+    answerEvent(all[0].key, false, T0),
+    answerEvent(w.key, false, T0 + 1, { answer: 'こ' }),
+    answerEvent(w.key, false, T0 + 2, { answer: 'こ' }),
+    answerEvent(w.key, false, T0 + 3, { answer: 'しょう' }),
+  ]
+  const r = wrongWords(dict, log)
+  assert.deepEqual(r.map((x) => [x.word.key, x.wrong, x.answers]), [[w.key, 3, ['こ', 'しょう']], [all[0].key, 1, []]])
+  assert.deepEqual(wrongWords(dict, log, 'onyomi').map((x) => x.wrong), [1])
 })

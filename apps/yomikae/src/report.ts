@@ -3,7 +3,7 @@ import type { Dict, KanjiCard, Word } from './dict/types.ts'
 import { firstTries, type Log, type ReviewEvent } from './events.ts'
 import { classify, type Mistake } from './mistakes.ts'
 import { LEVELS, levelOf, type LevelScore } from './quiz.ts'
-import type { States } from './schedule.ts'
+import type { Pool, States } from './schedule.ts'
 
 /** 단계마다 최근 이만큼의 답만 본다. 실력이 늘면 판정도 따라간다 */
 const WINDOW = 30
@@ -26,7 +26,7 @@ export interface KanjiProgress {
 }
 
 export interface Report {
-  /** 한 번이라도 맞힌 말. 줄지 않는다 */
+  /** 읽기가 갈리는 한자의 말 가운데 한 번이라도 맞힌 것. 줄지 않는다 */
   everRight: number
   total: number
   levels: LevelScore[]
@@ -52,13 +52,38 @@ function studyDays(log: Log, now: number): Report['days'] {
   })
 }
 
-export function buildReport(dict: Dict, log: Log, states: States, now: number): Report {
-  const cards = dict.cards.filter((c) => c.splits)
-  const byKey = new Map(cards.flatMap((card) => card.words.map((word) => [word.key, { card, word }])))
-  const answers = firstTries(log).flatMap((e: ReviewEvent) => {
+interface Answered {
+  card: KanjiCard
+  word: Word
+  e: ReviewEvent
+}
+
+/** 사전에서 사라진 말의 기록은 건너뛴다 */
+function answersIn(dict: Dict, log: Log): Answered[] {
+  const byKey = new Map(dict.cards.flatMap((card) => card.words.map((word) => [word.key, { card, word }])))
+  return firstTries(log).flatMap((e) => {
     const hit = byKey.get(e.idiomId)
     return hit ? [{ ...hit, e }] : []
   })
+}
+
+const BROWSE_MAX = 20
+
+/** 많이 틀린 말부터, 낸 오답과 함께. 유형을 주면 그 오답만 센다 */
+export function wrongWords(dict: Dict, log: Log, type?: Mistake): { card: KanjiCard; word: Word; wrong: number; answers: string[] }[] {
+  const out = new Map<string, { card: KanjiCard; word: Word; wrong: number; answers: string[]; last: number }>()
+  for (const { card, word, e } of answersIn(dict, log)) {
+    if (e.correct || (type && classify(card, word, e.answer) !== type)) continue
+    const x = out.get(word.key) ?? { card, word, wrong: 0, answers: [], last: 0 }
+    const answers = e.answer === '' || x.answers.includes(e.answer) ? x.answers : [...x.answers, e.answer]
+    out.set(word.key, { ...x, wrong: x.wrong + 1, answers, last: e.at })
+  }
+  return [...out.values()].sort((a, b) => b.wrong - a.wrong || b.last - a.last).slice(0, BROWSE_MAX)
+}
+
+export function buildReport(dict: Dict, pool: Pool, log: Log, states: States, now: number): Report {
+  const cards = dict.cards.filter((c) => c.splits)
+  const answers = answersIn(dict, log)
 
   const levels = LEVELS.map((level) => {
     const recent = answers.filter((a) => levelOf(a.card, a.word) === level).slice(-WINDOW)
@@ -72,15 +97,15 @@ export function buildReport(dict: Dict, log: Log, states: States, now: number): 
     groups.set(type, { type, count: (groups.get(type)?.count ?? 0) + 1, word, answer: e.answer })
   }
 
-  const weak = [...byKey.values()]
+  const weak = pool
     .map((x) => ({ ...x, state: states.get(x.word.key) }))
     .filter((x) => x.state?.missed)
     .map(({ card, word, state }) => ({ card, word, wrong: state!.wrong }))
     .sort((a, b) => b.wrong - a.wrong)
 
   return {
-    everRight: new Set(answers.filter((a) => a.e.correct).map((a) => a.word.key)).size,
-    total: byKey.size,
+    everRight: new Set(answers.filter((a) => a.e.correct && a.card.splits).map((a) => a.word.key)).size,
+    total: cards.flatMap((c) => c.words).length,
     levels,
     mistakes: [...groups.values()].sort((a, b) => b.count - a.count),
     weak,
