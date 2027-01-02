@@ -1,4 +1,4 @@
-// 연습 고르기 — 문제마다 무엇을 묻는지 견본을 세워 보인다
+// 연습 고르기 — 문제마다 무엇을 묻는지 견본을 앞에 놓는다
 import { useMemo, useState, type ReactNode } from 'react'
 import type { Dict } from '../dict/types.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
@@ -20,7 +20,7 @@ export function Train({ dict }: { dict: Dict }) {
   const shaky = diagnosis && firstShaky(diagnosis.scores)
 
   const diagnose = (
-    <Row href={DIAGNOSE_HREF} title="수준 진단" specimen={<span className="v">段</span>}>
+    <Row href={DIAGNOSE_HREF} title="수준 진단" specimen="段">
       {!diagnosis ? '어느 단계의 읽기부터 흔들리는지 찾는다' : shaky ? `지난번에는 「${LEVEL_NAME[shaky]}」부터 흔들렸다` : '지난번에는 네 단계가 모두 안정되어 있었다'}
     </Row>
   )
@@ -33,7 +33,7 @@ export function Train({ dict }: { dict: Dict }) {
           href={PRACTICE_HREF}
           title="읽기 연습"
           specimen={
-            <span className="v">
+            <span>
               <span className="sideline">焦</span>
               <span className="tail-ink">る</span>
             </span>
@@ -45,7 +45,7 @@ export function Train({ dict }: { dict: Dict }) {
           href={TAIL_HREF}
           title="꼬리 고르기"
           specimen={
-            <span className="v">
+            <span>
               優<span className="tail-slot" />
             </span>
           }
@@ -56,10 +56,11 @@ export function Train({ dict }: { dict: Dict }) {
           href={SOUND_HREF}
           title="소리가 같은 말"
           specimen={
-            <>
-              <span className="v small">あける</span>
-              <span className="v small">開明空</span>
-            </>
+            <span className="small">
+              あける
+              <br />
+              開明空
+            </span>
           }
         >
           같은 소리에 맞는 한자를 고른다
@@ -68,11 +69,7 @@ export function Train({ dict }: { dict: Dict }) {
           <Row
             href={AGAIN_HREF}
             title="못 읽는 말 다시 풀기"
-            specimen={
-              <span className="v">
-                <s>弾</s>
-              </span>
-            }
+            specimen={<s>弾</s>}
           >
             마지막에 틀린 말 {missed}개
           </Row>
@@ -88,12 +85,12 @@ function Row({ href, title, specimen, children }: { href: string; title: string;
   return (
     <li>
       <a href={href}>
+        <span className="specimen" lang="ja" aria-hidden="true">
+          {specimen}
+        </span>
         <span>
           <b>{title}</b>
           <span className="quiet">{children}</span>
-        </span>
-        <span className="specimen" lang="ja" aria-hidden="true">
-          {specimen}
         </span>
       </a>
     </li>

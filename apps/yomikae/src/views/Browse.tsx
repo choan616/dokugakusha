@@ -64,16 +64,7 @@ function Slide({ card, word, answers, ko }: { card: KanjiCard; word: Word; answe
   const stand = <WordStand word={word} ruby={shown ? word.stem : ''} />
   return (
     <li>
-      <div className={`stage quiz${shown ? ' done' : ''}${word.tail.length > 3 ? ' long' : ''}`}>
-        <div className="senses">
-          <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
-          {answers.length > 0 && (
-            <p className="quiet">
-              내가 낸 답 <s lang="ja">{answers.join('・')}</s>
-            </p>
-          )}
-          {shown && <SpeakButton reading={word.reading} />}
-        </div>
+      <div className={`stage quiz${shown ? ' done' : ''}`}>
         {shown ? (
           <a className="word" href={cardHref(word.headword)} aria-label={`${word.headword}, 읽기 ${word.reading}`}>
             {stand}
@@ -83,6 +74,15 @@ function Slide({ card, word, answers, ko }: { card: KanjiCard; word: Word; answe
             {stand}
           </button>
         )}
+        <div className="senses">
+          <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
+          {answers.length > 0 && (
+            <p className="quiet">
+              내가 낸 답 <s lang="ja">{answers.join('・')}</s>
+            </p>
+          )}
+          {shown && <SpeakButton reading={word.reading} />}
+        </div>
       </div>
       {!shown && <p className="quiet">읽기를 떠올리고 한자를 누른다</p>}
       {shown && others.length > 0 && (

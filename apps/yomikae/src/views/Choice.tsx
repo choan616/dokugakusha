@@ -1,5 +1,5 @@
 // 고르는 문제 한 장 — 꼬리 고르기는 한자와 뜻을, 소리가 같은 말은 소리와 뜻을 보고 바른 표기를 고른다
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { blanked } from '../choices.ts'
 import type { KanjiCard, Word } from '../dict/types.ts'
 import { MISTAKE, mistakeOf } from '../mistakes.ts'
@@ -46,29 +46,46 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
     return () => window.removeEventListener('keydown', onKey)
   })
 
+  const meaning = (
+    <div className="senses">
+      {note && <p className="quiet">{note}</p>}
+      <p>{koOf(word, votes)}</p>
+    </div>
+  )
   const gap = kind === 'sound' && !done ? blanked(word) : null
   return (
     <>
-      <div className={`stage quiz choice-stage${done ? ' done' : ''}${word.tail.length > 3 ? ' long' : ''}`}>
-        <div className="senses">
-          {note && <p className="quiet">{note}</p>}
-          <p>{koOf(word, votes)}</p>
-          {done && (
+      <div className={`stage quiz choice-stage${done ? ' done' : ''}`}>
+        {kind === 'tail' && meaning}
+        {done || kind === 'tail' ? (
+          <div className="pick">
+            <div className="word" role="img" aria-label={done ? `${word.headword}, 읽기 ${word.reading}` : `${card.kanji}, 꼬리를 고른다`}>
+              <WordStand word={done ? word : { ...word, headword: card.kanji, tail: '' }} ruby={done ? word.stem : ''} />
+            </div>
+            {!done && (
+              <div className="tail-options" lang="ja" style={{ '--n': Math.max(...options.map((o) => o.length - 1)) } as CSSProperties}>
+                {options.map((o, i) => (
+                  <button key={o} type="button" className="in-turn tail-ink" style={{ '--i': i } as CSSProperties} aria-label={o} onClick={() => pick(o)}>
+                    {o.slice(1)}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="sound-word" lang="ja">
+            {word.reading}
+          </p>
+        )}
+        {kind === 'sound' && meaning}
+        {done && (
+          <div className="outcome">
             <p className="verdict">
               {ok ? '맞음' : picked === '' ? '모르겠다' : '틀림'}
               {!ok && picked !== '' && <s lang="ja">{picked}</s>}
             </p>
-          )}
-          {done && <SpeakButton reading={word.reading} />}
-        </div>
-        {done || kind === 'tail' ? (
-          <div className="word" role="img" aria-label={done ? `${word.headword}, 읽기 ${word.reading}` : `${card.kanji}, 꼬리를 고른다`}>
-            <WordStand word={done ? word : { ...word, headword: card.kanji, tail: '' }} ruby={done ? word.stem : ''} />
+            <SpeakButton reading={word.reading} />
           </div>
-        ) : (
-          <p className="v sound-word" lang="ja">
-            {word.reading}
-          </p>
         )}
       </div>
 
@@ -113,14 +130,16 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
           </button>
         ) : (
           <>
-            <div className="options" lang="ja">
-              {options.map((o) => (
-                <button key={o} type="button" className="plain" onClick={() => pick(o)}>
-                  {o[0]}
-                  <span className="tail-ink">{o.slice(1)}</span>
-                </button>
-              ))}
-            </div>
+            {kind === 'sound' && (
+              <div className="options" lang="ja">
+                {options.map((o) => (
+                  <button key={o} type="button" className="plain" onClick={() => pick(o)}>
+                    {o[0]}
+                    <span className="tail-ink">{o.slice(1)}</span>
+                  </button>
+                ))}
+              </div>
+            )}
             <button type="button" className="text-button" onClick={() => pick('')}>
               모르겠다
             </button>

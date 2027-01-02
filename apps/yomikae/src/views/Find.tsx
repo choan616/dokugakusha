@@ -1,6 +1,6 @@
 // 첫 화면 — 검색창 하나와 오늘의 한자 하나
-import { useDeferredValue, useMemo, useState } from 'react'
-import type { Dict, KanjiCard } from '../dict/types.ts'
+import { useDeferredValue, useMemo, useState, type CSSProperties } from 'react'
+import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { koOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { DIAGNOSE_HREF, PRACTICE_HREF, cardHref } from '../route.ts'
@@ -42,7 +42,7 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
       </search>
 
       {q.trim() === '' ? (
-        <Today dict={dict} />
+        <Today dict={dict} koText={(w) => koOf(w, votes)} />
       ) : (
         <section aria-label="찾은 한자">
           {found.hits.map((h) => (
@@ -70,28 +70,33 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
   )
 }
 
-function Today({ dict }: { dict: Dict }) {
+function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | null }) {
   const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, new Date()))
-  const tails = [...new Map(card.words.map((w) => [w.headword, w])).values()]
-  const stems = new Set(card.words.map((w) => w.stem)).size
+  const tails = card.words.filter((w, i, all) => all.findIndex((x) => x.headword === w.headword) === i)
+  // 生 처럼 꼬리가 많으면 뜻을 빼고 꼬리만 모은다
+  const many = tails.length > 4
   return (
-    <section className={tails.length > 4 ? 'today many' : 'today'} aria-labelledby="today-title">
-      <div>
-        <h1 id="today-title">오늘의 한자</h1>
-        <p className="quiet">
-          꼬리 {tails.length}개
-          <br />
-          읽기 {stems}가지
-        </p>
-      </div>
-      <a href={cardHref(tails[0].headword)} className="today-card" aria-label={`${card.kanji}, ${tails.map((w) => w.headword).join(', ')}`}>
+    <section className={many ? 'today many' : 'today'} aria-labelledby="today-title">
+      <h1 id="today-title" className="quiet">
+        오늘의 한자
+      </h1>
+      <a
+        href={cardHref(tails[0].headword)}
+        className="today-card"
+        aria-label={`${card.kanji}, ${tails.map((w) => w.headword).join(', ')}`}
+        // 꼬리는 하나씩 나온다. 많으면 간격을 줄여 오래 기다리지 않게 한다
+        style={{ '--gap': `${many ? 2400 / tails.length : 650}ms` } as CSSProperties}
+      >
         <span className="today-kanji" lang="ja">
           {card.kanji}
         </span>
-        <span className="today-tails" lang="ja">
-          {tails.map((w) => (
-            <span key={w.key} className="v tail-ink">
-              {w.tail}
+        <span className="today-tails">
+          {tails.map((w, i) => (
+            <span key={w.key} className="in-turn" style={{ '--i': i } as CSSProperties}>
+              <span lang="ja" className="tail-ink">
+                {w.tail}
+              </span>
+              {!many && <small>{koText(w)?.split(',')[0]}</small>}
             </span>
           ))}
         </span>
