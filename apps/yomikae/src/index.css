@@ -525,20 +525,20 @@ summary.row::after {
 .today-tails {
   display: flex;
   flex-direction: column;
-  gap: min(14px, 1.8svh);
+  gap: min(6px, 0.8svh);
   font-size: min(1.85rem, 4.5svh);
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .today-tails small {
   display: block;
-  line-height: 1.4;
+  line-height: 1.25;
 }
 .today.many .today-kanji {
   font-size: min(27vw, 17svh, 140px);
 }
 .today.many .today-tails {
   flex-flow: row wrap;
-  gap: 8px 18px;
+  gap: 4px 18px;
   font-size: min(1.4rem, 3.4svh);
 }
 @media (max-height: 600px) {
