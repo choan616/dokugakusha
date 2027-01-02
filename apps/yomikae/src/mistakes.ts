@@ -1,13 +1,17 @@
 // 오답이 왜 나왔는지 답에서 가려낸다. 꼬리가 달라지면 읽기가 달라지는 말에서 생기는 실수들이다
 import type { KanjiCard, Word } from './dict/types.ts'
+import type { ReviewEvent } from './events.ts'
 
-export type Mistake = 'neighbor' | 'onyomi' | 'boundary' | 'sound' | 'other' | 'blank'
+export type Mistake = 'neighbor' | 'onyomi' | 'boundary' | 'sound' | 'voice' | 'tail' | 'homophone' | 'other' | 'blank'
 
 export const MISTAKE: Record<Mistake, { name: string; why: string }> = {
-  neighbor: { name: '이웃 꼬리의 읽기', why: '같은 한자에 다른 꼬리가 붙었을 때의 읽기를 댔다.' },
+  neighbor: { name: '이웃 꼬리와 헷갈림', why: '같은 한자에 다른 꼬리가 붙은 말과 바꿨다.' },
   onyomi: { name: '음독에 끌림', why: '숙어에서 쓰는 음으로 읽었다. 꼬리가 붙으면 거의 훈독이다.' },
   boundary: { name: '꼬리와의 경계', why: '한자가 맡는 읽기와 꼬리 사이를 잘못 끊었다.' },
   sound: { name: '탁음·촉음·장음', why: '거의 맞았으나 소리 하나가 다르다.' },
+  voice: { name: '자동사와 타동사', why: '저절로 되는 말과 무엇을 하는 말을 바꿨다.' },
+  tail: { name: '꼬리의 길이', why: '한자 밖으로 내보낼 가나의 길이가 다르다.' },
+  homophone: { name: '소리가 같은 말', why: '소리는 같으나 뜻이 다른 한자를 골랐다.' },
   other: { name: '다른 읽기', why: '이 한자에서 나오지 않는 읽기를 댔다.' },
   blank: { name: '모르겠다', why: '답을 내지 않았다.' },
 }
@@ -27,3 +31,22 @@ export function classify(card: KanjiCard, word: Word, answer: string): Mistake {
   if ([answer, cut].some((a) => a !== '' && bare(a) === bare(word.stem))) return 'sound'
   return 'other'
 }
+
+const isVoicePair = (a: Word, b: Word) => a.voice !== undefined && b.voice !== undefined && a.voice !== b.voice
+
+/** 그 표기의 말. 읽기가 둘이면(開ける あける·ひらける) 자동사와 타동사의 짝이 되는 쪽을 고른다 */
+export function counterpart(card: KanjiCard, word: Word, headword: string): Word | undefined {
+  const same = card.words.filter((w) => w.headword === headword)
+  return same.find((w) => isVoicePair(word, w)) ?? same[0]
+}
+
+/** 꼬리 고르기에서 고른 표기가 왜 틀렸는가 */
+export function classifyTail(card: KanjiCard, word: Word, picked: string): Mistake {
+  if (picked === '') return 'blank'
+  const other = counterpart(card, word, picked)
+  if (!other) return 'tail'
+  return isVoicePair(word, other) ? 'voice' : 'neighbor'
+}
+
+export const mistakeOf = (card: KanjiCard, word: Word, e: Pick<ReviewEvent, 'cardType' | 'answer'>): Mistake =>
+  e.answer === '' ? 'blank' : e.cardType === 'reading' ? classify(card, word, e.answer) : e.cardType === 'tail' ? classifyTail(card, word, e.answer) : 'homophone'

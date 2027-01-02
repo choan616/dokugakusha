@@ -41,9 +41,10 @@ function readEvent(x: unknown): ReviewEvent | null {
   if (!isRecord(x) || typeof x.id !== 'string' || typeof x.deviceId !== 'string' || !Number.isFinite(x.at)) return null
   if (typeof x.idiomId !== 'string' || !isWordKey(x.idiomId) || typeof x.answer !== 'string' || typeof x.expected !== 'string') return null
   if (typeof x.correct !== 'boolean' || !Number.isFinite(x.elapsedMs)) return null
+  if (x.cardType !== 'reading' && x.cardType !== 'tail' && x.cardType !== 'sound') return null
   if (x.source !== 'diagnosis' && x.source !== 'practice' && x.source !== 'retry') return null
   return {
-    id: x.id, userId: USER_ID, deviceId: x.deviceId, at: x.at as number, type: 'review', idiomId: x.idiomId, cardType: 'reading',
+    id: x.id, userId: USER_ID, deviceId: x.deviceId, at: x.at as number, type: 'review', idiomId: x.idiomId, cardType: x.cardType,
     mistakeType: null, deletedAt: null, grade: x.correct ? 3 : 1, answer: x.answer.slice(0, 20), expected: x.expected.slice(0, 20),
     correct: x.correct, elapsedMs: x.elapsedMs as number, source: x.source,
   }

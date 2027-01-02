@@ -6,6 +6,7 @@ import { loadLog } from './logStore.ts'
 import { useRoute } from './route.ts'
 import { Browse } from './views/Browse.tsx'
 import { CardView } from './views/Card.tsx'
+import { ChoicePractice } from './views/ChoicePractice.tsx'
 import { Diagnose } from './views/Diagnose.tsx'
 import { Find } from './views/Find.tsx'
 import { NotesView } from './views/Notes.tsx'
@@ -74,7 +75,11 @@ function Screen() {
   if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
   if (route.view === 'notes') return <NotesView dict={dict} list={route.list} />
-  if (route.view === 'practice') return <Practice key={JSON.stringify(route.of)} dict={dict} of={route.of} />
+  if (route.view === 'practice') {
+    const { of } = route
+    if (of.kind === 'tail' || of.kind === 'sound') return <ChoicePractice key={of.kind} dict={dict} kind={of.kind} />
+    return <Practice key={JSON.stringify(of)} dict={dict} of={of} />
+  }
   if (route.view === 'browse') return <Browse key={JSON.stringify(route.of)} dict={dict} of={route.of} />
   if (route.view === 'settings') return <SettingsView source={dict.source} />
   if (route.view === 'report') return <Report dict={dict} />

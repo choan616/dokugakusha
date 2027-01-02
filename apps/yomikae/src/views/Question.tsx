@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import type { KanjiCard, Word } from '../dict/types.ts'
 import { MISTAKE, classify } from '../mistakes.ts'
-import { gradeOf } from '../quiz.ts'
+import { gradeOf, withoutForm, type Form } from '../quiz.ts'
 import { koOf } from '../review.ts'
 import { finishRomaji, typeRomaji } from '../romaji.ts'
 import { useVotes } from '../votes.ts'
@@ -18,12 +18,14 @@ interface Props {
   feedback: boolean
   /** 바로 앞에 나온 같은 한자의 말. 답한 뒤 나란히 놓고 견준다 */
   before?: Word
+  /** 사전의 꼴 대신 예문에 나온 꼴로 묻는다 */
+  form?: Form | null
   note?: string
   onAnswer: (answer: string, ok: boolean, elapsedMs: number) => void
   onNext: () => void
 }
 
-export function Question({ card, word, feedback, before, note, onAnswer, onNext }: Props) {
+export function Question({ card, word, feedback, before, form = null, note, onAnswer, onNext }: Props) {
   const votes = useVotes()
   const [shownAt] = useState(() => performance.now())
   const [typed, setTyped] = useState('')
@@ -43,7 +45,9 @@ export function Question({ card, word, feedback, before, note, onAnswer, onNext 
       setHint('아직 가나가 되지 않은 글자가 있다.')
       return
     }
-    const grade = gradeOf(word, card.words, answer)
+    // 사전의 꼴로 답했을 수도 있으므로 먼저 그대로 본다
+    const whole = gradeOf(word, card.words, answer)
+    const grade = whole === 'wrong' ? gradeOf(word, card.words, withoutForm(answer, form)) : whole
     if (grade === 'other') {
       setHint(`「${answer}」로도 읽는다. 이 뜻에 쓰는 다른 읽기를 답한다.`)
       setTyped('')
@@ -62,7 +66,7 @@ export function Question({ card, word, feedback, before, note, onAnswer, onNext 
   const ko = koOf(word, votes)
   return (
     <>
-      <div className={`stage quiz${result ? ' done' : ''}${word.tail.length > 3 ? ' long' : ''}`}>
+      <div className={`stage quiz${result ? ' done' : ''}${(result || !form ? word : form).tail.length > 3 ? ' long' : ''}${form && !result ? ' form' : ''}`}>
         <div className="senses">
           {note && <p className="quiet">{note}</p>}
           <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
@@ -83,14 +87,16 @@ export function Question({ card, word, feedback, before, note, onAnswer, onNext 
             </p>
           )}
         </div>
-        <div className="word" role="img" aria-label={`${word.headword}, ${result ? `읽기 ${word.reading}` : `친 글자 ${typed || '없음'}`}`}>
-          <WordStand word={word} ruby={result ? word.stem : typed} />
+        <div className="word" role="img" aria-label={`${form && !result ? word.headword[0] + form.tail : word.headword}, ${result ? `읽기 ${word.reading}` : `친 글자 ${typed || '없음'}`}`}>
+          <WordStand word={form && !result ? { ...word, tail: form.tail } : word} ruby={result ? word.stem : typed} />
         </div>
       </div>
 
+      {form && !result && word.example && <ExampleLine example={word.example} bare />}
+
       {result && (
         <div className="after" aria-live="polite">
-          {!result.ok && result.answer !== '' && <p className="quiet">{MISTAKE[classify(card, word, result.answer)].why}</p>}
+          {!result.ok && result.answer !== '' && <p className="quiet">{MISTAKE[classify(card, word, withoutForm(result.answer, form))].why}</p>}
           <ul className="pair" lang="ja">
             {[before, word].map(
               (w) =>

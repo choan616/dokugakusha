@@ -1,6 +1,8 @@
 // 학습 기록의 모양 — 요메나이의 채점 이벤트와 같은 칸을 쓴다. 두 앱의 기록을 그대로 합칠 수 있게 하려는 것이다
 export const USER_ID = 'local'
 
+export type CardType = 'reading' | 'tail' | 'sound'
+
 export interface ReviewEvent {
   /** 시간순으로 정렬되는 이름. 기기 사이에서 합칠 때의 열쇠다 */
   id: string
@@ -10,13 +12,14 @@ export interface ReviewEvent {
   type: 'review'
   /** 단어 key (`{JMdict id}:{표기}`). 칸 이름은 요메나이를 따른다 */
   idiomId: string
-  cardType: 'reading'
+  /** reading 한자의 읽기, tail 꼬리 고르기, sound 소리가 같은 말 가르기. 요메나이와 겹치는 것은 reading 뿐이다 */
+  cardType: CardType
   /** 오답 유형은 답에서 그때그때 계산한다 (mistakes.ts). 여기에는 남기지 않는다 */
   mistakeType: null
   deletedAt: number | null
   /** 1 틀림, 3 맞음 */
   grade: 1 | 3
-  /** 낸 답. 모르겠다고 했으면 빈 글자 */
+  /** 낸 답. 모르겠다고 했으면 빈 글자. 읽기 문제는 가나, 나머지는 고른 표기다 */
   answer: string
   expected: string
   correct: boolean
@@ -41,4 +44,4 @@ export const mergeLog = (mine: Log, theirs: Log): Log =>
   [...new Map([...mine, ...theirs].map((e) => [e.id, e])).values()].sort(byTime)
 
 /** 다시 푼 것을 뺀, 실력을 말해 주는 답 */
-export const firstTries = (log: Log) => log.filter((e) => e.source !== 'retry')
+export const firstTries = (log: Log, type?: CardType) => log.filter((e) => e.source !== 'retry' && (type === undefined || e.cardType === type))

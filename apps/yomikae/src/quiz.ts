@@ -76,3 +76,25 @@ export function verdict({ seen, correct }: Pick<LevelScore, 'seen' | 'correct'>)
 /** 흔들리는 첫 단계. 모두 안정되었으면 null */
 export const firstShaky = (scores: readonly LevelScore[]): Level | null =>
   scores.find((s) => verdict(s) === 'stop' || s.correct / s.seen < OK_RATE)?.level ?? null
+
+/* ── 활용형. 낯이 익은 말은 사전의 꼴 대신 예문에 나온 꼴로 묻는다 */
+
+/** 자판과 함께 작은 아이폰 한 화면에 들어오는 길이 */
+const FORM_TEXT_MAX = 30
+
+export interface Form {
+  /** 예문에 나온 꼬리 (焦げてる 의 げてる) */
+  tail: string
+}
+
+/** 예문의 꼴로 물을 수 있으면 그 꼬리를 낸다. 꼬리가 바뀌어도 한자가 맡는 읽기는 그대로다 */
+export function formOf(word: Word): Form | null {
+  const e = word.example
+  if (!e || e.kanaOnly || e.surface === word.headword || e.text.length > FORM_TEXT_MAX) return null
+  const tail = e.surface.slice(1)
+  return e.surface[0] === word.headword[0] && /^[ぁ-ん]{1,5}$/.test(tail) ? { tail } : null
+}
+
+/** 활용형까지 쳤으면 그 꼬리를 떼고 본다 */
+export const withoutForm = (answer: string, form: Form | null) =>
+  form && answer.length > form.tail.length && answer.endsWith(form.tail) ? answer.slice(0, -form.tail.length) : answer

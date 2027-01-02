@@ -1,7 +1,7 @@
 // JMdict·KANJIDIC2 원본에서 오쿠리가나 단어를 뽑아 data/words.json 으로 굳히고 집계를 출력하는 빌드 스크립트
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { dropCompounds, groupByKanji, readingsBySpelling, splitsReading, toHiragana, toWords, type JmWord, type Word } from './lib/extract.ts'
+import { dropCompounds, groupByKanji, readingsBySpelling, splitsReading, toHiragana, toWords, wrongTailsOf, type JmWord, type Word } from './lib/extract.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const RAW = join(ROOT, 'data', 'raw')
@@ -25,8 +25,10 @@ const kanjidic = readRaw<{
 const joyo = new Set(kanjidic.characters.filter((c) => (c.misc.grade ?? 99) <= 8).map((c) => c.literal))
 const candidates = jmdict.words.flatMap((w) => toWords(w, (k) => joyo.has(k)))
 const readings = readingsBySpelling(jmdict.words)
+const spellings = new Set(jmdict.words.flatMap((w) => w.kanji.map((k) => k.text)))
 const words: Word[] = dropCompounds(candidates)
   .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+  .map((w) => ({ ...w, wrongTails: wrongTailsOf(w, spellings) }))
   .map((w) => {
     const also = [...readings.get(w.headword)!].filter((r) => r !== w.reading)
     return also.length > 0 ? { ...w, also } : w

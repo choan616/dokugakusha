@@ -1,0 +1,134 @@
+// 고르는 문제 한 장 — 꼬리 고르기는 한자와 뜻을, 소리가 같은 말은 소리와 뜻을 보고 바른 표기를 고른다
+import { useEffect, useState } from 'react'
+import { blanked } from '../choices.ts'
+import type { KanjiCard, Word } from '../dict/types.ts'
+import { MISTAKE, mistakeOf } from '../mistakes.ts'
+import { koOf } from '../review.ts'
+import { useVotes } from '../votes.ts'
+import { ExampleLine } from './Example.tsx'
+import { SpeakButton } from './SpeakButton.tsx'
+import { WordStand } from './WordStand.tsx'
+
+interface Props {
+  kind: 'tail' | 'sound'
+  card: KanjiCard
+  word: Word
+  /** 표기. 사전에 없는 것(경계를 잘못 끊은 꼬리)도 섞여 있다 */
+  options: readonly string[]
+  /** 답한 뒤 견줄 말 — 보기 가운데 사전에 있는 것 */
+  others: readonly Word[]
+  note?: string
+  onAnswer: (answer: string, ok: boolean, elapsedMs: number) => void
+  onNext: () => void
+}
+
+export function Choice({ kind, card, word, options, others, note, onAnswer, onNext }: Props) {
+  const votes = useVotes()
+  const [shownAt] = useState(() => performance.now())
+  const [picked, setPicked] = useState<string | null>(null)
+  const done = picked !== null
+  const ok = picked === word.headword
+
+  const pick = (answer: string) => {
+    if (done) return
+    setPicked(answer)
+    onAnswer(answer, answer === word.headword, Math.round(performance.now() - shownAt))
+  }
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+      if (done && e.key === 'Enter') {
+        e.preventDefault()
+        onNext()
+      } else if (!done && options[Number(e.key) - 1]) pick(options[Number(e.key) - 1])
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  })
+
+  const gap = kind === 'sound' && !done ? blanked(word) : null
+  return (
+    <>
+      <div className={`stage quiz choice-stage${done ? ' done' : ''}${word.tail.length > 3 ? ' long' : ''}`}>
+        <div className="senses">
+          {note && <p className="quiet">{note}</p>}
+          <p>{koOf(word, votes)}</p>
+          {done && (
+            <p className="verdict">
+              {ok ? '맞음' : picked === '' ? '모르겠다' : '틀림'}
+              {!ok && picked !== '' && <s lang="ja">{picked}</s>}
+            </p>
+          )}
+          {done && <SpeakButton reading={word.reading} />}
+        </div>
+        {done || kind === 'tail' ? (
+          <div className="word" role="img" aria-label={done ? `${word.headword}, 읽기 ${word.reading}` : `${card.kanji}, 꼬리를 고른다`}>
+            <WordStand word={done ? word : { ...word, headword: card.kanji, tail: '' }} ruby={done ? word.stem : ''} />
+          </div>
+        ) : (
+          <p className="v sound-word" lang="ja">
+            {word.reading}
+          </p>
+        )}
+      </div>
+
+      {gap && (
+        <p className="example" lang="ja">
+          <span>
+            {gap.before}
+            <span className="gap" role="img" aria-label="빈칸" />
+            {gap.after}
+          </span>
+        </p>
+      )}
+
+      {done && (
+        <div className="after" aria-live="polite">
+          {!ok && picked !== '' && <p className="quiet">{MISTAKE[mistakeOf(card, word, { cardType: kind, answer: picked })].why}</p>}
+          <ul className="pair">
+            {[word, ...others].map((w) => (
+              <li key={w.key}>
+                <span className="hit-word" lang="ja">
+                  {w.headword[0]}
+                  <span className="tail-ink">{w.tail}</span>
+                </span>
+                <span>
+                  {kind === 'tail' && (
+                    <span lang="ja">
+                      <b>{w.stem}</b>
+                      <span className="tail-ink">{w.tail}</span>{' '}
+                    </span>
+                  )}
+                  <small>{koOf(w, votes)}</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+          {word.example && <ExampleLine example={word.example} />}
+        </div>
+      )}
+
+      <div className="next">
+        {done ? (
+          <button type="button" onClick={onNext}>
+            다음
+          </button>
+        ) : (
+          <>
+            <div className="options" lang="ja">
+              {options.map((o) => (
+                <button key={o} type="button" className="plain" onClick={() => pick(o)}>
+                  {o[0]}
+                  <span className="tail-ink">{o.slice(1)}</span>
+                </button>
+              ))}
+            </div>
+            <button type="button" className="text-button" onClick={() => pick('')}>
+              모르겠다
+            </button>
+          </>
+        )}
+      </div>
+    </>
+  )
+}

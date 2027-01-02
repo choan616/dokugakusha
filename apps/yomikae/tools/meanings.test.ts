@@ -1,9 +1,9 @@
-// 뜻 파일이 단어 파일과 맞는지, 초안을 쓴 한자에 빠진 단어가 없는지 확인하는 테스트
+// 뜻 파일이 단어 파일과 맞는지, 읽기가 갈리는 한자에 빠진 단어가 없는지 확인하는 테스트
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Word } from './lib/extract.ts'
+import { groupByKanji, splitsReading, type Word } from './lib/extract.ts'
 
 const DATA = join(import.meta.dirname, '..', 'data')
 const read = <T>(file: string) => JSON.parse(readFileSync(join(DATA, file), 'utf8')) as T
@@ -29,8 +29,8 @@ test('뜻은 비어 있지 않고 출처와 검수 여부를 적는다', () => {
   }
 })
 
-test('뜻을 쓴 한자는 그 한자의 단어를 모두 채웠다', () => {
-  const started = new Set(Object.keys(meanings).map((k) => byKey.get(k)!.kanji))
-  const missing = words.filter((w) => started.has(w.kanji) && !(w.key in meanings)).map((w) => w.headword)
-  assert.deepEqual(missing, [])
+test('읽기가 갈리는 상용한자의 단어에는 모두 뜻이 있다', () => {
+  // 그 밖의 한자는 소리가 같은 말 가르기에 쓰는 것만 뜻을 썼다
+  const split = [...groupByKanji(words.filter((w) => w.joyo)).values()].filter(splitsReading).flat()
+  assert.deepEqual(split.filter((w) => !(w.key in meanings)).map((w) => w.headword), [])
 })

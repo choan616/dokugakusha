@@ -3,7 +3,9 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { MISTAKE, type Mistake } from './mistakes.ts'
 
 /** all 은 오늘의 연습, again 은 아직 못 읽는 말, list 는 단어장의 말(name 이 null 이면 모든 책) */
-export type PracticeOf = { kind: 'all' } | { kind: 'again' } | { kind: 'list'; name: string | null }
+export type ReadingOf = { kind: 'all' } | { kind: 'again' } | { kind: 'list'; name: string | null }
+/** tail 은 꼬리 고르기, sound 는 소리가 같은 말 */
+export type PracticeOf = ReadingOf | { kind: 'tail' } | { kind: 'sound' }
 export type BrowseOf = { kind: 'wrong'; type: Mistake | null } | { kind: 'list'; name: string | null }
 
 export type Route =
@@ -29,7 +31,7 @@ export function parseRoute(hash: string): Route {
   if (parts[0] === 'notes') return { view: 'notes', list: parts[1] || null }
   const name = parts[2] || null
   if (parts[0] === 'practice') {
-    return { view: 'practice', of: parts[1] === 'list' ? { kind: 'list', name } : { kind: parts[1] === 'again' ? 'again' : 'all' } }
+    return { view: 'practice', of: parts[1] === 'list' ? { kind: 'list', name } : { kind: parts[1] === 'again' || parts[1] === 'tail' || parts[1] === 'sound' ? parts[1] : 'all' } }
   }
   if (parts[0] === 'browse') {
     if (parts[1] === 'list') return { view: 'browse', of: { kind: 'list', name } }
@@ -44,6 +46,8 @@ export function parseRoute(hash: string): Route {
 export const NOTES_HREF = '#/notes'
 export const PRACTICE_HREF = '#/practice'
 export const AGAIN_HREF = '#/practice/again'
+export const TAIL_HREF = '#/practice/tail'
+export const SOUND_HREF = '#/practice/sound'
 const withName = (base: string, name: string | null) => (name === null ? base : `${base}/${encodeURIComponent(name)}`)
 export const notesHref = (name: string | null) => withName(NOTES_HREF, name)
 export const practiceListHref = (name: string | null) => withName('#/practice/list', name)

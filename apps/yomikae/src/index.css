@@ -201,7 +201,7 @@ small {
 }
 .today-kanji {
   /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
-  font-size: min(36vw, 22svh, 200px);
+  font-size: min(36vw, 19svh, 200px);
   line-height: 1.05;
   margin-left: -0.04em;
 }
@@ -237,7 +237,7 @@ small {
 }
 .foot {
   margin-top: auto;
-  padding-top: 20px;
+  padding-top: 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -821,4 +821,46 @@ small {
 }
 .settings .choice {
   padding: 6px 0;
+}
+
+/* ── 고르는 문제 */
+.options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.next .options button {
+  width: 100%;
+  min-height: 60px;
+  font-family: var(--ja);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+.next > .text-button {
+  justify-content: center;
+  min-height: 44px;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.sound-word {
+  font-size: 2.6rem;
+  line-height: 1.2;
+}
+.gap {
+  display: inline-block;
+  width: 1.6em;
+  border-bottom: 2px solid var(--ink);
+  margin: 0 0.15em;
+}
+.choice-stage:not(.done) .ruby {
+  background: none;
+}
+/* 문장이 함께 놓이는 활용형 문제 */
+.quiz.form {
+  --k: min(116px, 14svh);
+}
+.example.bare {
+  font-size: 1.1rem;
+  line-height: 1.55;
 }
