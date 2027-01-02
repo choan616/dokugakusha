@@ -8,7 +8,7 @@ import { describe, HalfGlyph, SIDE_LABEL } from './HalfGlyph.tsx'
 /** 그 말을 풀어 본 결과. 안 풀었으면 아무것도 붙이지 않는다 */
 function Mark({ tally }: { tally: Tally | undefined }) {
   if (!tally) return null
-  return <span className="mark">{tally.missed ? '틀림' : '맞힘'}</span>
+  return <span className="mark">{tally.missed ? '오답' : '정답'}</span>
 }
 
 function IdiomItem({ idiom, records }: { idiom: Idiom; records: Records }) {
@@ -44,7 +44,7 @@ function WordItem({ word, records }: { word: KunWord; records: Records }) {
 /** 비어 있는 쪽의 다음 할 일 */
 function Next({ card, state }: { card: HalfKanji; state: KanjiState }) {
   const kind = kindOf(state)
-  if (kind === 'whole') return <p className="next">숙어로도 혼자서도 읽는 온전한 한자다.</p>
+  if (kind === 'whole') return <p className="next">숙어로도 혼자서도 읽을 수 있는 온전한 한자예요.</p>
   const openOn = state.onReadings.filter((r) => r.reading.main && r.side !== 'known')
   const openKun = state.kunReadings.filter((r) => r.reading.main && r.side !== 'known')
   const word = openKun[0]?.reading.words[0]
@@ -53,9 +53,9 @@ function Next({ card, state }: { card: HalfKanji; state: KanjiState }) {
       <p>
         {kind === 'half'
           ? state.on === 'known'
-            ? '숙어로는 읽는다. 훈독만 채우면 온전해진다.'
-            : '혼자 쓰일 때는 읽는다. 음독만 채우면 온전해진다.'
-          : '아직 어느 쪽도 차지 않았다.'}
+            ? '숙어로는 읽을 수 있어요. 훈독만 채우면 온전해져요.'
+            : '혼자 쓰일 때는 읽을 수 있어요. 음독만 채우면 온전해져요.'
+          : '아직 어느 쪽도 안 찼어요.'}
       </p>
       <p className="start-links">
         {state.on !== 'known' && (
@@ -71,10 +71,10 @@ function Next({ card, state }: { card: HalfKanji; state: KanjiState }) {
       </p>
       {state.on !== 'known' && openOn[0]?.reading.idioms[0] && (
         <p className="quiet">
-          요메나이는 첫 화면이 열린다. 찾기에서 <span lang="ja">{openOn[0].reading.idioms[0].headword}</span>를 담아 두면 하루 뒤부터 문제로 나온다.
+          요메나이는 첫 화면이 열려요. 찾기에서 <span lang="ja">{openOn[0].reading.idioms[0].headword}</span>를 담아 두면 하루 뒤부터 문제로 나와요.
         </p>
       )}
-      {card.links.length === 0 && <p className="quiet">뜻이 바로 이어지는 숙어는 없다.</p>}
+      {card.links.length === 0 && <p className="quiet">뜻이 바로 이어지는 숙어는 없어요.</p>}
     </div>
   )
 }
@@ -117,7 +117,7 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
           {state.onReadings.map(({ reading, side, tally }) => (
             <p key={reading.pairId} className={reading.main ? '' : 'minor'}>
               <span lang="ja">{reading.reading}</span>{' '}
-              <small>{tally ? `${tally.seen}번 중 ${tally.seen - tally.wrong}번 맞힘` : SIDE_LABEL[side]}</small>
+              <small>{tally ? `${tally.seen}번 중 ${tally.seen - tally.wrong}번 맞혔어요` : SIDE_LABEL[side]}</small>
             </p>
           ))}
         </div>
@@ -161,8 +161,8 @@ export function KanjiView({ entry, records, list }: { entry: Entry; records: Rec
       </section>
 
       <footer className="quiet">
-        <p>음독은 자주 쓰는 읽기를 3번 이상 만나 오답이 20% 이하일 때, 훈독은 자주 쓰는 읽기마다 단어 하나를 2번 이상 풀고 마지막 답이 맞을 때 찬다.</p>
-        {unverified && <p>뜻과 이음은 아직 검수하지 않은 초안이다.</p>}
+        <p>음독은 자주 쓰는 읽기를 3번 이상 만나 오답이 20% 이하일 때, 훈독은 자주 쓰는 읽기마다 단어 하나를 2번 이상 풀고 마지막 답이 맞을 때 차요.</p>
+        {unverified && <p>뜻과 이음은 아직 검수하지 않은 초안이에요.</p>}
       </footer>
     </main>
   )
