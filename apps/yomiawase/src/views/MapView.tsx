@@ -34,14 +34,14 @@ function Start({ has }: { has: Snapshot['has'] }) {
             ? 'yomikae 기록이 없어 오른쪽이 비어 있어요. yomikae의 수준 진단을 마치면 칠해지기 시작해요.'
             : '요메나이 기록이 없어 왼쪽이 비어 있어요. 요메나이의 진입 진단을 마치면 칠해지기 시작해요.'}
       </p>
-      <p className="start-links">
+      <p className="actions">
         {!has.yomenai && (
-          <a className="link on-ink" href={YOMENAI_URL}>
+          <a className="main-action to-on" href={YOMENAI_URL}>
             요메나이 열기
           </a>
         )}
         {!has.yomikae && (
-          <a className="link kun-ink" href={YOMIKAE_DIAGNOSE_URL}>
+          <a className="main-action to-kun" href={YOMIKAE_DIAGNOSE_URL}>
             yomikae 진단 열기
           </a>
         )}
@@ -66,30 +66,32 @@ export function MapView({
   const count = (f: Filter) => (f === 'all' ? entries.length : entries.filter((e) => kindOf(e.state) === f).length)
   return (
     <main className="page">
-      <header className="map-head">
-        <h1>
-          반쪽 한자 <small lang="en">yomiawase</small>
-        </h1>
-        <ul className="legend">
-          <li className="on-ink">왼쪽은 음독, 요메나이</li>
-          <li className="kun-ink">오른쪽은 훈독, yomikae</li>
-        </ul>
+      <header className="bar">
+        <h1>반쪽 한자</h1>
+        <small lang="en">yomiawase</small>
       </header>
+
+      <ul className="legend">
+        <li className="on-ink">왼쪽은 음독, 요메나이</li>
+        <li className="kun-ink">오른쪽은 훈독, yomikae</li>
+      </ul>
 
       <Start has={snapshot.has} />
 
       {fresh.length > 0 && (
-        <p className="fresh" role="status">
-          새로 온전해진 한자 {fresh.length > SHOW_FRESH && `${fresh.length}자`}{' '}
-          {fresh.slice(0, SHOW_FRESH).map((k) => (
-            <a key={k} href={kanjiHref(k)} lang="ja">
-              {k}
-            </a>
-          ))}
+        <p className="fresh box" role="status">
+          <span>새로 온전해진 한자 {fresh.length > SHOW_FRESH && `${fresh.length}자`}</span>
+          <span>
+            {fresh.slice(0, SHOW_FRESH).map((k) => (
+              <a key={k} href={kanjiHref(k)} lang="ja">
+                {k}
+              </a>
+            ))}
+          </span>
         </p>
       )}
 
-      <div className="filters" role="group" aria-label="지도에 보일 한자">
+      <div className="filters box" role="group" aria-label="지도에 보일 한자">
         {FILTERS.map(({ id, label, sample }) => (
           <button key={id} type="button" aria-pressed={filter === id} onClick={() => onFilter(id)}>
             {sample && <HalfGlyph kanji="字" on={sample[0]} kun={sample[1]} />}
@@ -107,7 +109,7 @@ export function MapView({
         return (
           <section key={g} className="grade" aria-labelledby={`grade-${g}`}>
             <h2 id={`grade-${g}`}>{gradeLabel(g)}</h2>
-            <ul className="grid">
+            <ul className="grid box">
               {list.map(({ card, state }) => (
                 <li key={card.kanji}>
                   <a href={kanjiHref(card.kanji)} aria-label={`${card.kanji}, ${describe(state.on, state.kun)}`}>

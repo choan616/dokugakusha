@@ -12,4 +12,4 @@ npm run build -w apps/yomiawase
 - 두 앱과 주소가 같아야 기록을 읽는다. dev 서버에서는 포트가 달라 지도가 비어 있다.
 - 사전은 빌드할 때 `apps/yomenai/public/dict` 와 `apps/yomikae/public/dict` 에서 뽑는다.
 - 사전이 바뀌어 폰트에 없는 글자가 생기면 테스트가 알려 준다. `npm run build:fonts` 로 다시 만든다.
-  원본 폰트는 `apps/yomikae/data/raw/fonts/NotoSerifJP-Medium.ttf` 를 쓴다.
+  원본은 `apps/yomikae/data/raw/fonts/` 의 Noto Sans JP 와 Pretendard 를 쓴다 (SIL OFL 1.1, `public/fonts/LICENSES.txt`).
