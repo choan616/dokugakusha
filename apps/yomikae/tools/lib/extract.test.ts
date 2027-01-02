@@ -102,3 +102,27 @@ test('이어 붙인 말은 빼고 흔한 말은 남긴다', () => {
   )
   assert.deepEqual(got.map((w) => w.headword), ['抱く', '抱える', '話す', '話しかける'])
 })
+
+test('뒤쪽 뜻이 구이거나 겸양어여도 남긴다', () => {
+  const up = entry('19', { forms: ['上がる'], kana: 'あがる', pos: ['v5r', 'vi'] })
+  const phrase = { ...up.sense[0], partOfSpeech: ['exp', 'v5r'] }
+  assert.equal(words({ ...up, sense: [...up.sense, phrase] }).length, 1)
+  assert.equal(words({ ...up, sense: [phrase] }).length, 0)
+  assert.equal(words(entry('20', { forms: ['申す'], kana: 'もうす', pos: ['v5s', 'vt'], misc: ['hum'] })).length, 1)
+})
+
+test('がる 로 끝나도 흔한 말이면 한 단어로 본다', () => {
+  const got = dropCompounds(
+    words(
+      entry('21', { forms: ['広い'], kana: 'ひろい', pos: ['adj-i'] }),
+      entry('22', { forms: ['広がる'], kana: 'ひろがる', pos: ['v5r', 'vi'] }),
+      entry('23', { forms: ['広すぎる'], kana: 'ひろすぎる', pos: ['v1'] }),
+    ),
+  )
+  assert.deepEqual(got.map((w) => w.headword), ['広い', '広がる'])
+})
+
+test('부사는 골라 둔 것만 받는다', () => {
+  assert.equal(words(entry('24', { forms: ['少し'], kana: 'すこし', pos: ['adv'] })).length, 1)
+  assert.equal(words(entry('25', { forms: ['何で'], kana: 'なんで', pos: ['adv'] })).length, 0)
+})

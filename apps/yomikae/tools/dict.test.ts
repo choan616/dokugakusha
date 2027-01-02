@@ -37,7 +37,7 @@ test('한글 폰트에 화면과 뜻의 글자가 모두 있다 (빠지면 npm r
 
 test('읽기가 갈리는 한자의 단어에는 모두 한국어 뜻이 있다', () => {
   const split = built.cards.filter((c) => c.splits)
-  assert.equal(split.length, 155)
+  assert.equal(split.length, 163)
   assert.deepEqual(split.flatMap((c) => c.words.filter((w) => !w.ko).map((w) => w.headword)), [])
 })
 
@@ -52,4 +52,10 @@ test('표기가 같은 말은 나란히 있다', () => {
     const runs = c.words.map((w) => w.headword).filter((h, i, all) => h !== all[i - 1])
     assert.equal(runs.length, new Set(runs).size, c.kanji)
   }
+})
+
+test('기본 단어가 거르는 규칙에 걸려 빠지지 않는다', () => {
+  const have = new Set(built.cards.flatMap((c) => c.words.map((w) => w.headword)))
+  const basic = '上がる 違う 広がる 怖がる 申す 伺う 頂く 参る 少し 全く 必ず 初めて 行く 見る 食べる 大きい 新しい'.split(' ')
+  assert.deepEqual(basic.filter((w) => !have.has(w)), [])
 })

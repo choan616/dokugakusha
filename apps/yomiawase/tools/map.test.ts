@@ -12,8 +12,8 @@ import { loadMap, readSources } from './lib/sources.ts'
 const ROOT = join(import.meta.dirname, '..')
 const { map, rare } = loadMap(ROOT)
 
-test('읽기가 갈리는 한자 153자를 싣고, 양쪽에 꼭 알아야 하는 읽기가 있다', () => {
-  assert.equal(map.cards.length, 153)
+test('읽기가 갈리는 한자 161자를 싣고, 양쪽에 꼭 알아야 하는 읽기가 있다', () => {
+  assert.equal(map.cards.length, 161)
   for (const c of map.cards) {
     assert.ok(c.on.some((r) => r.main) && c.kun.some((r) => r.main), c.kanji)
     assert.ok(c.on.every((r) => r.idioms.length > 0 || !r.main), c.kanji)
