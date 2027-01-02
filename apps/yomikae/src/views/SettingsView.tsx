@@ -7,12 +7,12 @@ import { absorb, collect } from '../records.ts'
 import { isReviewable, voteOf } from '../review.ts'
 import { reviewHref } from '../route.ts'
 import { saveFile } from '../saveFile.ts'
-import { setSetting, useSettings, type Settings } from '../settings.ts'
+import { RANGE, setSetting, useSettings } from '../settings.ts'
 import { canSpeak, listVoices, onVoices, speak } from '../speech.ts'
 import { driveReady, prepareDrive } from '../sync/drive.ts'
 import { backUp, useLastBackup, useSync } from '../sync/run.ts'
 import { useVotes } from '../votes.ts'
-import { MoreRow, PickRow, Row } from './Row.tsx'
+import { MoreRow, PickRow, RangeRow, Row, SwitchRow } from './Row.tsx'
 import { TabBar } from './TabBar.tsx'
 
 /** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
@@ -24,29 +24,31 @@ export function SettingsView({ dict }: { dict: Dict }) {
   const votes = useVotes()
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
   const judged = drafts.filter((w) => voteOf(w, votes)).length
-  const pick = <K extends keyof Settings>(key: K, label: string, options: readonly (readonly [Settings[K], string])[]) => (
-    <PickRow label={label} value={s[key]} options={options} onPick={(v) => setSetting(key, v)} />
-  )
   return (
     <main className="page tabbed settings">
       <h1>설정</h1>
 
       <section>
         <h2>화면</h2>
-        {pick('theme', '밝기', [['system', '기기에 맞춤'], ['light', '밝게'], ['dark', '어둡게']])}
-        {pick('scale', '글자 크기', [['sm', '작게'], ['md', '보통'], ['lg', '크게']])}
+        <PickRow
+          label="밝기"
+          value={s.theme}
+          options={[['system', '기기에 맞춤'], ['light', '밝게'], ['dark', '어둡게']] as const}
+          onPick={(v) => setSetting('theme', v)}
+        />
+        <RangeRow label="글자 크기" value={s.scale} {...RANGE.scale} show={(v) => `${v}%`} onCommit={(v) => setSetting('scale', v)} />
       </section>
 
       <section>
         <h2>연습</h2>
-        {pick('kanji', '한 번에 푸는 양', [[3, '6문제'], [5, '10문제'], [10, '20문제']])}
-        {pick('cover', '다시보기의 읽기', [[true, '가려 둠'], [false, '바로 보임']])}
+        <RangeRow label="문제 수" value={s.kanji} {...RANGE.kanji} show={(v) => `${v * 2}개`} onCommit={(v) => setSetting('kanji', v)} />
+        <SwitchRow label="다시보기에서 읽기 가리기" on={s.cover} onToggle={(v) => setSetting('cover', v)} />
       </section>
 
       {canSpeak && (
         <section>
           <h2>소리</h2>
-          {pick('rate', '빠르기', [['slow', '느리게'], ['normal', '보통'], ['fast', '빠르게']])}
+          <RangeRow label="빠르기" value={s.rate} {...RANGE.rate} show={(v) => `${v.toFixed(2)}배`} onCommit={(v) => setSetting('rate', v)} />
           <Voice value={s.voice} />
           <Row label="들어 보기" value={<span lang="ja">あせる</span>} onClick={() => speak('あせる')} />
         </section>
