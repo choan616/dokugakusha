@@ -20,8 +20,10 @@ export function steps(down: readonly number[], gap: number): { end: number; fram
   return { end, frames }
 }
 
+export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+
 export function rise(box: HTMLElement, gap: number): void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (calm()) return
   const items = [...box.children] as HTMLElement[]
   const down = shifts(
     items.map((x) => ({ top: x.offsetTop - items[0].offsetTop, height: x.offsetHeight })),
