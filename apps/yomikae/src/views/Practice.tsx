@@ -7,6 +7,7 @@ import { savedWords } from '../notes.ts'
 import { useNotes } from '../notesStore.ts'
 import { REPORT_HREF, type PracticeOf } from '../route.ts'
 import { countDue, endOfDay, makeDrill, makeSession, replay } from '../schedule.ts'
+import { getSettings } from '../settings.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
 import { usePool } from './usePool.ts'
@@ -26,13 +27,15 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: PracticeOf; onAgain: (
   const diagnosis = useDiagnosis()
   const [first] = useState<Word[]>(() => {
     const states = replay(log)
-    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 4) : 1, Date.now(), Math.random)
+    const size = getSettings().kanji
+    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 4) : 1, Date.now(), Math.random, size)
     const book = of.kind === 'list' ? new Set(savedWords(notes, dict.cards, of.name ?? undefined).map((x) => x.word.key)) : null
     return makeDrill(
       pool.filter(({ word }) => (book ? book.has(word.key) : states.get(word.key)?.missed)),
       states,
       Date.now(),
       Math.random,
+      size * 2,
     )
   })
   const [missed, setMissed] = useState<{ word: Word; answer: string }[]>([])

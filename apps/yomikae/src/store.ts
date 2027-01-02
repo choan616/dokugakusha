@@ -4,6 +4,7 @@ import { useSyncExternalStore } from 'react'
 export interface Store<T> {
   /** 저장된 최신 값에서 시작해 바꾼다. 다른 탭에서 남긴 것을 덮지 않는다 */
   update: (change: (now: T) => T) => void
+  get: () => T
   use: () => T
   /** 저장에 실패하면 false. 남은 줄 알고 창을 닫으면 잃으므로 화면이 알려야 한다 */
   useSaved: () => boolean
@@ -47,6 +48,7 @@ export function createStore<T>(key: `yomikae:${string}`, empty: T): Store<T> {
       }
       listeners.forEach((l) => l())
     },
+    get: () => value,
     use: () => useSyncExternalStore(subscribe, () => value),
     useSaved: () => useSyncExternalStore(subscribe, () => saved),
   }

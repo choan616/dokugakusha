@@ -9,6 +9,8 @@ export interface Vote {
   draft: string
   /** 고친 뜻 (verdict 가 fix 일 때만) */
   fix?: string
+  /** 판정한 때. 기기 사이에서 합칠 때 나중 것을 고른다. 백업이 생기기 전의 판정에는 없다 */
+  at?: number
 }
 
 export type Votes = Readonly<Record<string, Vote>>

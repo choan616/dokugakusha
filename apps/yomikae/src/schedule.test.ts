@@ -9,7 +9,7 @@ import { mergeLog, newEventId, type ReviewEvent } from './events.ts'
 import { classify } from './mistakes.ts'
 import { levelOf } from './quiz.ts'
 import { buildReport, wrongWords } from './report.ts'
-import { KANJI_PER_SESSION, WORDS_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay } from './schedule.ts'
+import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay } from './schedule.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const splits = dict.cards.filter((c) => c.splits)
@@ -155,7 +155,7 @@ test('정해 둔 말의 연습은 그 말만, 틀린 말부터 낸다', () => {
   const book = pool.slice(0, 15)
   const last = book[14].word
   const words = makeDrill(book, replay([answerEvent(last.key, false, T0)]), T0, seeded(1))
-  assert.equal(words.length, WORDS_PER_SESSION)
+  assert.equal(words.length, KANJI_PER_SESSION * 2)
   assert.ok(words.includes(last))
   assert.ok(words.every((w) => book.some((x) => x.word === w)))
   assert.deepEqual(makeDrill([], new Map(), T0, seeded(1)), [])

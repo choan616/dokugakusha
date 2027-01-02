@@ -1,6 +1,6 @@
 // 다시보기 — 틀린 말이나 단어장의 말을 채점 없이 한 장씩 넘겨 본다. 넘김은 브라우저의 스크롤 스냅이 한다
 import { useMemo, useState } from 'react'
-import type { Dict } from '../dict/types.ts'
+import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { useLog } from '../logStore.ts'
 import { MISTAKE } from '../mistakes.ts'
 import { savedWords } from '../notes.ts'
@@ -8,6 +8,7 @@ import { useNotes } from '../notesStore.ts'
 import { wrongWords } from '../report.ts'
 import { koOf } from '../review.ts'
 import { REPORT_HREF, cardHref, notesHref, type BrowseOf } from '../route.ts'
+import { useSettings } from '../settings.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
@@ -46,46 +47,61 @@ export function Browse({ dict, of }: { dict: Dict; of: BrowseOf }) {
           aria-label={title}
           onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         >
-          {items.map(({ card, word, answers }) => {
-            const others = card.words.filter((w) => w.stem !== word.stem)
-            return (
-              <li key={word.key}>
-                <div className={`stage quiz done${word.tail.length > 3 ? ' long' : ''}`}>
-                  <div className="senses">
-                    <p>{koOf(word, votes) ?? <span lang="en">{word.en.join(', ')}</span>}</p>
-                    {answers.length > 0 && (
-                      <p className="quiet">
-                        내가 낸 답 <s lang="ja">{answers.join('・')}</s>
-                      </p>
-                    )}
-                    <SpeakButton reading={word.reading} />
-                  </div>
-                  <a className="word" href={cardHref(word.headword)} aria-label={`${word.headword}, 읽기 ${word.reading}`}>
-                    <WordStand word={word} ruby={word.stem} />
-                  </a>
-                </div>
-                {others.length > 0 && (
-                  <ul className="pair" lang="ja">
-                    {others.slice(0, 3).map((w) => (
-                      <li key={w.key}>
-                        <span className="hit-word">
-                          {w.headword[0]}
-                          <span className="tail-ink">{w.tail}</span>
-                        </span>
-                        <span>
-                          <b>{w.stem}</b>
-                          <span className="tail-ink">{w.tail}</span>
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {word.example && <ExampleLine example={word.example} />}
-              </li>
-            )
-          })}
+          {items.map(({ card, word, answers }) => (
+            <Slide key={word.key} card={card} word={word} answers={answers} ko={koOf(word, votes)} />
+          ))}
         </ul>
       )}
     </main>
+  )
+}
+
+function Slide({ card, word, answers, ko }: { card: KanjiCard; word: Word; answers: readonly string[]; ko: string | null }) {
+  const { cover } = useSettings()
+  const [open, setOpen] = useState(false)
+  const shown = open || !cover
+  const others = card.words.filter((w) => w.stem !== word.stem)
+  const stand = <WordStand word={word} ruby={shown ? word.stem : ''} />
+  return (
+    <li>
+      <div className={`stage quiz${shown ? ' done' : ''}${word.tail.length > 3 ? ' long' : ''}`}>
+        <div className="senses">
+          <p>{ko ?? <span lang="en">{word.en.join(', ')}</span>}</p>
+          {answers.length > 0 && (
+            <p className="quiet">
+              내가 낸 답 <s lang="ja">{answers.join('・')}</s>
+            </p>
+          )}
+          {shown && <SpeakButton reading={word.reading} />}
+        </div>
+        {shown ? (
+          <a className="word" href={cardHref(word.headword)} aria-label={`${word.headword}, 읽기 ${word.reading}`}>
+            {stand}
+          </a>
+        ) : (
+          <button type="button" className="word" aria-label={`${word.headword}, 읽기 보기`} onClick={() => setOpen(true)}>
+            {stand}
+          </button>
+        )}
+      </div>
+      {!shown && <p className="quiet">읽기를 떠올리고 한자를 누른다</p>}
+      {shown && others.length > 0 && (
+        <ul className="pair" lang="ja">
+          {others.slice(0, 3).map((w) => (
+            <li key={w.key}>
+              <span className="hit-word">
+                {w.headword[0]}
+                <span className="tail-ink">{w.tail}</span>
+              </span>
+              <span>
+                <b>{w.stem}</b>
+                <span className="tail-ink">{w.tail}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {word.example && (shown || !word.example.kanaOnly) && <ExampleLine example={word.example} />}
+    </li>
   )
 }

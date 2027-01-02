@@ -15,6 +15,7 @@ export type Route =
   | { view: 'browse'; of: BrowseOf }
   | { view: 'diagnose' }
   | { view: 'report' }
+  | { view: 'settings' }
 
 export function parseRoute(hash: string): Route {
   let parts: string[]
@@ -35,6 +36,7 @@ export function parseRoute(hash: string): Route {
     return { view: 'browse', of: { kind: 'wrong', type: parts[1] in MISTAKE ? (parts[1] as Mistake) : null } }
   }
   if (parts[0] === 'diagnose') return { view: 'diagnose' }
+  if (parts[0] === 'settings') return { view: 'settings' }
   if (parts[0] === 'report') return { view: 'report' }
   return { view: 'find' }
 }
@@ -49,6 +51,7 @@ export const browseListHref = (name: string | null) => withName('#/browse/list',
 export const browseWrongHref = (type?: Mistake) => (type ? `#/browse/${type}` : '#/browse')
 export const DIAGNOSE_HREF = '#/diagnose'
 export const REPORT_HREF = '#/report'
+export const SETTINGS_HREF = '#/settings'
 export const cardHref = (headword: string) => `#/k/${encodeURIComponent(headword)}`
 export const reviewHref = (kanji?: string) => (kanji ? `#/review/${encodeURIComponent(kanji)}` : '#/review')
 

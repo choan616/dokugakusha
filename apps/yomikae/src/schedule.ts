@@ -78,10 +78,10 @@ function sortOut(pool: Pool, states: States, now: number, random: () => number) 
 }
 
 /**
- * 한자 다섯을 고르고, 한자마다 읽기가 다른 두 말을 이어 낸다.
+ * 한자를 `size` 개 고르고, 한자마다 읽기가 다른 두 말을 이어 낸다.
  * 순서는 틀린 말, 기한이 된 말, 새 말(단어장의 말, 진단에서 막힌 단계부터), 아직 기한이 안 된 말이다.
  */
-export function makeSession(pool: Pool, states: States, start: Level, now: number, random: () => number): Word[] {
+export function makeSession(pool: Pool, states: States, start: Level, now: number, random: () => number, size = KANJI_PER_SESSION): Word[] {
   const { due, unseen, ahead } = sortOut(pool, states, now, random)
   const fresh = unseen.filter((x) => x.saved || x.level >= start).sort((a, b) => Number(b.saved) - Number(a.saved) || a.level - b.level)
   const easy = unseen.filter((x) => !x.saved && x.level < start)
@@ -93,11 +93,8 @@ export function makeSession(pool: Pool, states: States, start: Level, now: numbe
       if (!picked.has(x.card.kanji)) picked.set(x.card.kanji, x)
     }
   }
-  take(due, KANJI_PER_SESSION - NEW_KANJI)
-  take(fresh, KANJI_PER_SESSION)
-  take(due, KANJI_PER_SESSION)
-  take(ahead, KANJI_PER_SESSION)
-  take(easy, KANJI_PER_SESSION)
+  take(due, size - NEW_KANJI)
+  for (const list of [fresh, due, ahead, easy]) take(list, size)
 
   const partners = [...due, ...fresh, ...easy, ...ahead]
   return shuffle([...picked.values()], random).flatMap((x) => {
@@ -106,12 +103,10 @@ export function makeSession(pool: Pool, states: States, start: Level, now: numbe
   })
 }
 
-export const WORDS_PER_SESSION = 10
-
 /** 정해 둔 말만으로 짜는 연습. 같은 한자의 말은 이어 낸다 */
-export function makeDrill(pool: Pool, states: States, now: number, random: () => number): Word[] {
+export function makeDrill(pool: Pool, states: States, now: number, random: () => number, size = KANJI_PER_SESSION * 2): Word[] {
   const { due, unseen, ahead } = sortOut(pool, states, now, random)
-  const words = [...due, ...unseen, ...ahead].slice(0, WORDS_PER_SESSION).map((x) => x.word)
+  const words = [...due, ...unseen, ...ahead].slice(0, size).map((x) => x.word)
   const groups = new Map<string, Word[]>()
   for (const w of words) groups.set(w.headword[0], [...(groups.get(w.headword[0]) ?? []), w])
   return [...groups.values()].flat()

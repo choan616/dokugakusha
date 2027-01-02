@@ -11,6 +11,7 @@ import { Find } from './views/Find.tsx'
 import { NotesView } from './views/Notes.tsx'
 import { Practice } from './views/Practice.tsx'
 import { Report } from './views/Report.tsx'
+import { SettingsView } from './views/SettingsView.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
@@ -75,6 +76,7 @@ function Screen() {
   if (route.view === 'notes') return <NotesView dict={dict} list={route.list} />
   if (route.view === 'practice') return <Practice key={JSON.stringify(route.of)} dict={dict} of={route.of} />
   if (route.view === 'browse') return <Browse key={JSON.stringify(route.of)} dict={dict} of={route.of} />
+  if (route.view === 'settings') return <SettingsView source={dict.source} />
   if (route.view === 'report') return <Report dict={dict} />
   if (route.view === 'diagnose') return <Diagnose dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />

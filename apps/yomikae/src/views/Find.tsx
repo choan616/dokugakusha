@@ -5,7 +5,7 @@ import { isReviewable, koOf, voteOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { useNotes } from '../notesStore.ts'
 import { savedWords } from '../notes.ts'
-import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, cardHref, reviewHref } from '../route.ts'
+import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, SETTINGS_HREF, cardHref, reviewHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
@@ -87,6 +87,9 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
               뜻 검수 {seen}/{drafts.length}
             </a>
           )}
+          <a href={SETTINGS_HREF} className="text-button strong">
+            설정
+          </a>
         </nav>
         {!installed && (
           <details>
@@ -96,20 +99,11 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
               앱은 연결이 없어도 열린다.
             </p>
             <p>
-              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 「단어장」에서 파일로 내보내 설치한
-              앱에서 불러온다.
+              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 「설정」에서 백업하고, 설치한 앱의
+              「설정」에서 같은 것으로 맞춘다.
             </p>
           </details>
         )}
-        <details>
-          <summary>데이터 출처</summary>
-          <p>
-            단어와 영어 뜻은 JMdict, 상용한자 구분은 KANJIDIC2다. Electronic Dictionary Research and Development Group의
-            자료이며 CC BY-SA 4.0으로 쓴다. 예문은 Tatoeba의 문장이며 CC BY 2.0으로 쓴다. 문장 번호는 예문 옆에 있다. 글꼴은
-            Noto Serif JP다(SIL Open Font License 1.1).
-          </p>
-          <p>{dict.source} 판</p>
-        </details>
       </footer>
     </main>
   )
