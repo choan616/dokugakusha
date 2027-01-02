@@ -68,21 +68,27 @@ test('같은 표기의 다른 읽기는 틀린 것으로 세지 않는다', () =
   assert.equal(gradeOf(iku, cardOf(iku).words, 'ゆ'), 'other')
 })
 
-test('진단은 단계마다 열두 문제를 내고, 뜻으로 못 가르는 말은 빼며, 세 단계까지는 읽기를 바꿔 이어 낸다', () => {
+test('진단은 코스마다 열두 문제를 내고, 뜻으로 못 가르는 말은 빼며, 한 한자에서 두 말을 내면 읽기가 다르다', () => {
   for (let i = 1; i <= 20; i++) {
     for (const level of LEVELS) {
       const words = diagnosisWords(dict, level, seeded(i))
       assert.equal(words.length, PER_LEVEL)
       for (const w of words) {
-        assert.equal(levelOf(cardOf(w), w), level)
+        assert.equal(levelOf(w), level)
         assert.equal(cardOf(w).words.filter((o) => o.headword === w.headword).length, 1, w.headword)
+        assert.ok(words.every((o) => o === w || o.headword[0] !== w.headword[0] || o.stem !== w.stem), w.headword)
       }
-      if (level < 4) for (let p = 0; p < words.length; p += 2) assert.notEqual(words[p].stem, words[p + 1].stem)
     }
   }
 })
 
-test('세 번 틀리면 끝나고, 여덟 문제부터 여덟 할이면 다음 단계로 간다', () => {
+test('쉬운 한자의 어려운 말은 어려운 코스에 있다', () => {
+  const level = (h: string, r: string) => levelOf(find(h, r))
+  assert.deepEqual([level('集まる', 'あつまる'), level('集う', 'つどう'), level('集る', 'たかる')], [1, 4, 5])
+  assert.ok(level('強い', 'つよい') < level('強いる', 'しいる'))
+})
+
+test('세 번 틀리면 끝나고, 여덟 문제부터 여덟 할이면 다음 코스로 간다', () => {
   assert.equal(verdict({ seen: 3, correct: 0 }), 'stop')
   assert.equal(verdict({ seen: 7, correct: 7 }), 'more')
   assert.equal(verdict({ seen: 8, correct: 7 }), 'pass')

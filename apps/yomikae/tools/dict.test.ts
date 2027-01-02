@@ -15,9 +15,10 @@ const read = <T>(...p: string[]) => JSON.parse(readFileSync(join(ROOT, ...p), 'u
 const built = read<Dict>('public', 'dict', 'words.json')
 const { words, kanji } = read<{ words: Word[]; kanji: Record<string, KanjiInfo> }>('data', 'words.json')
 const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
+const levels = read<Record<string, number>>('data', 'levels.json')
 
 test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
-  assert.deepEqual(built.cards, buildDict(words, meanings, kanji, '').cards)
+  assert.deepEqual(built.cards, buildDict(words, meanings, levels, kanji, '').cards)
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
@@ -38,6 +39,12 @@ test('읽기가 갈리는 한자의 단어에는 모두 한국어 뜻이 있다'
   const split = built.cards.filter((c) => c.splits)
   assert.equal(split.length, 155)
   assert.deepEqual(split.flatMap((c) => c.words.filter((w) => !w.ko).map((w) => w.headword)), [])
+})
+
+test('읽기가 갈리는 한자의 단어에는 모두 난이도가 있다', () => {
+  const split = built.cards.filter((c) => c.splits).flatMap((c) => c.words)
+  assert.deepEqual(split.filter((w) => ![1, 2, 3, 4, 5].includes(w.level!)).map((w) => w.headword), [])
+  assert.equal(Object.keys(levels).length, split.length)
 })
 
 test('표기가 같은 말은 나란히 있다', () => {

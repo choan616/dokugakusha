@@ -1,9 +1,9 @@
-// 리포트 — 어느 단계에서 흔들리는지, 왜 틀리는지, 한자마다 어디까지 읽는지
+// 리포트 — 어느 코스에서 흔들리는지, 왜 틀리는지, 한자마다 어디까지 읽는지
 import { useMemo, useState } from 'react'
 import type { Dict } from '../dict/types.ts'
 import { useLog } from '../logStore.ts'
 import { MISTAKE } from '../mistakes.ts'
-import { LEVEL_NAME } from '../quiz.ts'
+import { LEVEL_HINT, LEVEL_NAME } from '../quiz.ts'
 import { AGAIN_HREF, browseWrongHref, cardHref } from '../route.ts'
 import { koOf } from '../review.ts'
 import { useVotes } from '../votes.ts'
@@ -50,14 +50,16 @@ export function Report({ dict }: { dict: Dict }) {
       </section>
 
       <section>
-        <h2>단계</h2>
+        <h2>코스</h2>
         <p className="lead">
-          {shaky ? `「${LEVEL_NAME[shaky.level]}」에서 흔들려요.` : judged ? '지금까지 푼 단계는 안정이에요.' : '아직 수준을 말할 만큼 안 풀었어요.'}
+          {shaky ? `「${LEVEL_NAME[shaky.level]}」에서 흔들려요.` : judged ? '지금까지 푼 코스는 안정이에요.' : '아직 수준을 말할 만큼 안 풀었어요.'}
         </p>
         <ul className="levels">
           {r.levels.map((l) => (
             <li key={l.level}>
-              <span>{LEVEL_NAME[l.level]}</span>
+              <span>
+                {LEVEL_NAME[l.level]} <small className="quiet">{LEVEL_HINT[l.level]}</small>
+              </span>
               <span className="quiet">{l.seen === 0 ? '안 풀었어요' : `최근 ${l.seen}개 중 ${l.correct}개`}</span>
               <span className="meter" aria-hidden="true">
                 <span style={{ width: l.seen > 0 ? `${(100 * l.correct) / l.seen}%` : 0 }} />

@@ -1,8 +1,8 @@
-// 수준 진단 — 쉬운 단계부터 읽기를 묻고, 흔들리기 시작하는 단계를 찾으면 끝낸다
+// 수준 진단 — 쉬운 코스부터 읽기를 묻고, 흔들리기 시작하는 코스를 찾으면 끝낸다
 import { useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { saveAnswer, saveDiagnosis } from '../logStore.ts'
-import { LEVELS, LEVEL_NAME, diagnosisWords, firstShaky, verdict, type LevelScore } from '../quiz.ts'
+import { LEVELS, LEVEL_HINT, LEVEL_NAME, diagnosisWords, firstShaky, verdict, type LevelScore } from '../quiz.ts'
 import { PRACTICE_HREF } from '../route.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
@@ -39,13 +39,15 @@ export function Diagnose({ dict }: { dict: Dict }) {
       {finished ? (
         <>
           <h1>수준 진단</h1>
-          <p className="lead">{shaky ? `「${LEVEL_NAME[shaky]}」부터 읽기가 조금 흔들려요.` : '네 단계의 읽기가 모두 안정이에요.'}</p>
+          <p className="lead">{shaky ? `「${LEVEL_NAME[shaky]}」부터 읽기가 조금 흔들려요.` : '다섯 코스의 읽기가 모두 안정이에요.'}</p>
           <ul className="levels">
             {LEVELS.map((l) => {
               const s = scores.find((x) => x.level === l)
               return (
                 <li key={l}>
-                  <span>{LEVEL_NAME[l]}</span>
+                  <span>
+                    {LEVEL_NAME[l]} <small className="quiet">{LEVEL_HINT[l]}</small>
+                  </span>
                   <span className="quiet">{s ? `${s.seen}개 중 ${s.correct}개` : '안 풀었어요'}</span>
                   <span className="meter" aria-hidden="true">
                     <span style={{ width: s ? `${(100 * s.correct) / s.seen}%` : 0 }} />

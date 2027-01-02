@@ -40,8 +40,10 @@ test('백업을 그대로 되읽는다', () => {
   const notes = toggleNote(setMemo(added('焦'), '焦', '줄\n바꿈 "따옴표"', 3), '1:焦る', 4, '소설')
   const votes: Votes = { '1:焦る': { verdict: 'fix', draft: '초안', fix: '바른 뜻' }, '2:滑る': { verdict: 'ok', draft: '초안' } }
   const events = [answerEvent('1:焦る', false, 9, { answer: 'こげ', source: 'diagnosis' })]
-  const diagnosis = { at: 9, scores: [{ level: 1 as const, seen: 3, correct: 0 }] }
+  const diagnosis = { rule: 2 as const, at: 9, scores: [{ level: 1 as const, seen: 3, correct: 0 }] }
   assert.deepEqual(fromBackup(toBackup({ notes, votes, events, diagnosis })), { notes, votes, events, diagnosis })
+  // 한자의 학년으로 가르던 때의 진단은 코스가 달라 버린다
+  assert.equal(fromBackup(JSON.stringify({ app: 'yomikae', version: 1, diagnosis: { at: 9, scores: diagnosis.scores } }))!.diagnosis, null)
   assert.equal(backupFilename(new Date(2027, 0, 2)), 'yomikae-2027-01-02.json')
 })
 

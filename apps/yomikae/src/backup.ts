@@ -1,7 +1,7 @@
 // 단어장과 뜻 판정과 답 기록을 담은 백업 파일의 모양과, 되읽을 때의 검사
 import { LIST_MAX, MEMO_MAX, type Note, type Notes } from './notes.ts'
 import { USER_ID, type Log, type ReviewEvent } from './events.ts'
-import { LEVELS, type Diagnosis } from './quiz.ts'
+import { LEVELS, LEVEL_RULE, type Diagnosis } from './quiz.ts'
 import type { Vote, Votes } from './review.ts'
 
 const APP = 'yomikae'
@@ -51,12 +51,12 @@ function readEvent(x: unknown): ReviewEvent | null {
 }
 
 function readDiagnosis(x: unknown): Diagnosis | null {
-  if (!isRecord(x) || !Number.isFinite(x.at) || !Array.isArray(x.scores)) return null
+  if (!isRecord(x) || x.rule !== LEVEL_RULE || !Number.isFinite(x.at) || !Array.isArray(x.scores)) return null
   const scores = x.scores.flatMap((s: unknown) => {
     const level = isRecord(s) && LEVELS.find((l) => l === s.level)
     return isRecord(s) && level && Number.isInteger(s.seen) && Number.isInteger(s.correct) ? [{ level, seen: s.seen as number, correct: s.correct as number }] : []
   })
-  return scores.length > 0 ? { at: x.at as number, scores } : null
+  return scores.length > 0 ? { rule: LEVEL_RULE, at: x.at as number, scores } : null
 }
 
 function readAll<T>(x: unknown, read: (v: unknown) => T | null, okKey: (k: string) => boolean): Record<string, T> {

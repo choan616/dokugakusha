@@ -27,6 +27,8 @@ export interface Word {
   example: Example | null
   /** 사전이 흔한 말로 표시했는가 */
   common: boolean
+  /** 말의 난이도 1~5. 읽기가 갈리는 한자의 말에만 있다 */
+  level?: number
   /** 같은 표기의 다른 읽기 */
   also?: string[]
   /** 자동사 vi, 타동사 vt. 둘 다거나 동사가 아니면 없다 */

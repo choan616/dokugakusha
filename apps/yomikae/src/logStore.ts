@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react'
 import { db } from './db.ts'
 import { USER_ID, mergeLog, newEventId, type Log, type ReviewEvent } from './events.ts'
-import type { Diagnosis, LevelScore } from './quiz.ts'
+import { LEVEL_RULE, type Diagnosis, type LevelScore } from './quiz.ts'
 import { createStore } from './store.ts'
 
 let log: Log = []
@@ -73,8 +73,8 @@ export const useLog = () => useSyncExternalStore(subscribe, () => log)
 export const useLogSaved = () => useSyncExternalStore(subscribe, () => saved)
 
 /** 한 번도 안 했으면 null */
-const diagnosis = createStore<Diagnosis | null>('yomikae:diagnosis:v1', null)
-export const saveDiagnosis = (scores: readonly LevelScore[]) => diagnosis.update(() => ({ at: Date.now(), scores }))
+const diagnosis = createStore<Diagnosis | null>('yomikae:diagnosis:v2', null)
+export const saveDiagnosis = (scores: readonly LevelScore[]) => diagnosis.update(() => ({ rule: LEVEL_RULE, at: Date.now(), scores }))
 export const updateDiagnosis = diagnosis.update
 export const getDiagnosis = diagnosis.get
 export const useDiagnosis = diagnosis.use
