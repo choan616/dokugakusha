@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
-    "build:fonts": "node tools/build-fonts.ts"
+    "build:fonts": "node tools/build-fonts.ts",
+    "build:icon": "node tools/build-icon.ts"
   },
   "dependencies": {
     "react": "^19.2.8",
