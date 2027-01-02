@@ -8,8 +8,8 @@ export function BookPicker({ value, names, onPick }: { value: string; names: rea
   const [naming, setNaming] = useState(false)
   if (naming) return <NameInput initial="" label="새 책 이름" onDone={(name) => (setNaming(false), name && onPick(name))} />
   return (
-    <label className="book-picker">
-      <span className="quiet">책</span>
+    <label className="row pick-row">
+      <span>책</span>
       <select value={value} onChange={(e) => (e.target.value === NEW ? setNaming(true) : onPick(e.target.value))}>
         {[...new Set([DEFAULT_LIST, value, ...names])].map((n) => (
           <option key={n}>{n}</option>

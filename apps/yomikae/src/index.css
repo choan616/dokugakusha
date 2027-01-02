@@ -167,6 +167,78 @@ small {
   min-height: 44px;
 }
 
+/* ── 한 줄짜리 항목. 이름은 왼쪽, 값은 오른쪽이다 */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 54px;
+  border-top: 1px solid var(--line);
+}
+.row:disabled {
+  opacity: 0.45;
+}
+.row-value {
+  margin-left: auto;
+  color: var(--ink-2);
+  text-align: right;
+}
+.row-note {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  font-size: 0.9rem;
+  color: var(--ink-2);
+}
+/* 꺾쇠. 이동하는 줄은 오른쪽, 펼치거나 고르는 줄은 아래를 본다 */
+.row.go::after,
+summary.row::after,
+.pick-row::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin: 0 3px 0 -4px;
+  border: solid var(--ink-2);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+summary.row::after,
+.pick-row::after {
+  transform: translateY(-3px) rotate(135deg);
+}
+details[open] > summary.row::after {
+  transform: translateY(2px) rotate(-45deg);
+}
+.pick-row span {
+  flex: none;
+}
+/* 이름 옆 빈 곳을 눌러도 열리게 남는 폭을 다 쓴다 */
+.pick-row select {
+  flex: 1;
+  min-width: 0;
+  min-height: 53px;
+  appearance: none;
+  color: var(--ink-2);
+  text-align: right;
+  text-align-last: right;
+  text-overflow: ellipsis;
+}
+summary {
+  cursor: pointer;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.more {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 18px;
+}
+
 /* ── 찾기 */
 .find-input {
   width: 100%;
@@ -286,7 +358,7 @@ small {
 }
 
 /* ── 연습 고르기 */
-.trains li + li {
+.trains li {
   border-top: 1px solid var(--line);
 }
 .trains a {
@@ -339,24 +411,31 @@ small {
 }
 .hit {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 64px 1fr;
   gap: 0 12px;
-  padding: 14px 0 18px;
+  padding: 10px 0;
 }
 .hit h2 {
-  font-size: 3.6rem;
+  font-size: 3.2rem;
   line-height: 1.05;
 }
 .hit a,
-.same a {
+.same li a {
   display: grid;
-  grid-template-columns: 6.2em 1fr;
+  grid-template-columns: 6.3em 1fr;
   gap: 12px;
   align-items: baseline;
-  min-height: 44px;
-  padding: 7px 0;
+  min-height: 54px;
+  padding: 11px 0;
+}
+.hit a {
+  grid-template-columns: 5.1em 1fr;
+}
+.same.counted li a {
+  grid-template-columns: 6.3em 1fr auto;
 }
 .hit-word {
+  white-space: nowrap;
   font-size: 1.25rem;
   line-height: 1.4;
 }
@@ -495,7 +574,7 @@ small {
   color: var(--tail);
 }
 .same h2 {
-  margin-bottom: 4px;
+  margin-bottom: 10px;
 }
 .same li {
   border-top: 1px solid var(--line);
@@ -541,19 +620,18 @@ small {
 }
 
 /* ── 뜻 검수 */
-.judge {
-  align-items: center;
-}
-.judge,
+.judge:not(.row),
 .export {
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
 }
+.judge.row > span {
+  flex: 1;
+}
 .judge button {
   min-height: 44px;
   min-width: 36px;
-  font-size: 0.9rem;
   color: var(--ink-2);
 }
 .judge button[aria-pressed='true'] {
@@ -578,10 +656,9 @@ small {
   font-size: 5.4rem;
   line-height: 1;
 }
-.review-list {
-  display: flex;
-  flex-direction: column;
-  gap: 30px;
+.review-list li {
+  padding: 16px 0 10px;
+  border-top: 1px solid var(--line);
 }
 .review-list h2 {
   display: flex;
@@ -800,8 +877,8 @@ small {
 }
 .memo input {
   width: 100%;
-  height: 48px;
-  border-bottom: 1px solid var(--line);
+  height: 54px;
+  border-top: 1px solid var(--line);
   outline: none;
 }
 .memo input::placeholder {
@@ -811,30 +888,15 @@ small {
 .memo input:focus-visible {
   border-bottom: 2px solid var(--ink);
 }
-.memo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+/* 뜻 검수, 메모, 책이 한 목록으로 이어진다 */
+.judge.row + .memo {
+  margin-top: -12px;
 }
 .name-input {
   width: 100%;
   height: 48px;
   border-bottom: 1px solid var(--ink);
   outline: none;
-}
-.book-picker {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-}
-.book-picker select {
-  max-width: 100%;
-  min-height: 44px;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
 }
 .note-memo {
   display: block;
@@ -879,43 +941,42 @@ small {
 
 /* ── 리포트 */
 .report {
-  gap: 34px;
+  gap: 44px;
 }
-.report section > h1,
+.report section > h1 {
+  margin-bottom: 20px;
+}
 .report section > h2 {
   margin-bottom: 12px;
-}
-.report section + section,
-.settings section + section {
-  border-top: 1px solid var(--line);
-  padding-top: 20px;
-}
-.report section > h2,
-.settings h2 {
-  font-size: 1.15rem;
-}
-.summary + .quiet {
-  margin-top: 10px;
-}
-.report .lead {
-  margin-bottom: 14px;
-}
-.mistakes {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+  font-size: 1.2rem;
 }
 .mistakes li {
+  border-top: 1px solid var(--line);
+}
+.mistakes a {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 2px 12px;
+  gap: 4px 12px;
+  padding: 13px 0 14px;
 }
 .mistakes .why,
 .mistakes .meter {
   grid-column: 1 / -1;
 }
+.mistakes .meter {
+  margin: 3px 0 5px;
+}
 .mistakes s {
   color: var(--ink-2);
+}
+.mistakes .got {
+  margin-left: 1em;
+}
+.summary + .quiet {
+  margin-top: 10px;
+}
+.report h2 + .lead {
+  margin-bottom: 16px;
 }
 .week {
   display: grid;
@@ -973,13 +1034,12 @@ small {
 }
 /* ── 설정 */
 .settings {
-  gap: 26px;
+  gap: 34px;
 }
 .settings h2 {
-  margin-bottom: 6px;
-}
-.settings .choice {
-  padding: 6px 0;
+  margin-bottom: 8px;
+  font-size: 0.9rem;
+  color: var(--ink-2);
 }
 
 /* ── 고르는 문제 */
