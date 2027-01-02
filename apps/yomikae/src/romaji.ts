@@ -29,3 +29,15 @@ export function typeRomaji(text: string, ch: string): string {
 
 /** 답을 낼 때의 마무리 — 끝에 남은 n 은 ん 이다. hon 과 honn 이 모두 ほん 이 된다 */
 export const finishRomaji = (text: string) => text.replace(/んn$/, 'ん').replace(/n$/, 'ん')
+
+/** 기기 키보드로 들어온 글을 바꾼다. 받아쓰기는 가나를 바로 넣고 가타카나로 넣기도 한다 */
+export const typeText = (text: string) =>
+  [...text.toLowerCase()].reduce((t, c) => (/[a-z]/.test(c) ? typeRomaji(t, c) : t + c.replace(/[ァ-ヶ]/, (k) => String.fromCharCode(k.charCodeAt(0) - 0x60))), '')
+
+/** 이 글자를 붙여도 음절이 되어 가는가. 자판이 이웃한 두 키 사이에서 고르는 근거다 */
+export function canExtend(text: string, ch: string): boolean {
+  const rest = /[a-z]*$/.exec(typeRomaji(text, ch))![0]
+  // yy 와 ww 로 촉음을 치는 일은 없다. 이웃 키를 잘못 누른 것이다
+  if (/[yw]/.test(ch) && text.endsWith(ch)) return false
+  return rest === '' || [...SYLLABLES.keys()].some((k) => k.startsWith(rest))
+}

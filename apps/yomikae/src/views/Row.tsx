@@ -20,13 +20,13 @@ export function Row({ label, value, href, disabled, onClick }: { label: string; 
   )
 }
 
-export function PickRow<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string])[]; onPick: (v: T) => void }) {
+export function PickRow<T extends string | number | boolean>({ label, value, options, onPick }: { label: string; value: T; options: readonly (readonly [T, string, disabled?: boolean])[]; onPick: (v: T) => void }) {
   return (
     <label className="row pick-row">
       <span>{label}</span>
       <select value={options.findIndex(([v]) => v === value)} onChange={(e) => onPick(options[Number(e.target.value)][0])}>
-        {options.map(([v, text], i) => (
-          <option key={String(v)} value={i}>
+        {options.map(([v, text, disabled], i) => (
+          <option key={String(v)} value={i} disabled={disabled}>
             {text}
           </option>
         ))}

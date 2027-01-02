@@ -5,12 +5,19 @@ import { MISTAKE, classify } from '../mistakes.ts'
 import { gradeOf, withoutForm, type Form } from '../quiz.ts'
 import { koOf } from '../review.ts'
 import { finishRomaji, typeRomaji } from '../romaji.ts'
+import { useSettings } from '../settings.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
+import { KanaInput } from './KanaInput.tsx'
 import { Keypad, usePhysicalKeys } from './Keypad.tsx'
 import { Verdict } from './Verdict.tsx'
 import { WordStand } from './WordStand.tsx'
+
+/** 자판이 필요한 기기인가. 마우스가 있으면 물리 키보드도 있는 것으로 본다 */
+const touch = !matchMedia('(hover: hover) and (pointer: fine)').matches
+/** 한자 위 읽기 자리에 들어가는 길이 */
+const MAX = 8
 
 interface Props {
   card: KanjiCard
@@ -28,6 +35,7 @@ interface Props {
 
 export function Question({ card, word, feedback, before, form = null, note, onAnswer, onNext }: Props) {
   const votes = useVotes()
+  const device = useSettings().keyboard === 'system' && touch
   const [shownAt] = useState(() => performance.now())
   const [typed, setTyped] = useState('')
   const [hint, setHint] = useState<string | null>(null)
@@ -46,6 +54,15 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
       setHint('아직 가나가 되지 않은 글자가 있어요.')
       return
     }
+    // 한글이나 한자를 오답으로 남기면 오답 유형과 복습 일정이 틀어진다
+    if (/\p{sc=Hangul}/u.test(answer)) {
+      setHint('한글이 섞였어요. 영문 키보드로 바꿔서 로마자로 입력해 주세요.')
+      return
+    }
+    if (/[^ぁ-ゖー]/.test(answer)) {
+      setHint('읽는 법을 히라가나로 입력해 주세요.')
+      return
+    }
     // 사전의 꼴로 답했을 수도 있으므로 먼저 그대로 본다
     const whole = gradeOf(word, card.words, answer)
     const grade = whole === 'wrong' ? gradeOf(word, card.words, withoutForm(answer, form)) : whole
@@ -59,7 +76,7 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
   const onKey = (ch: string) => {
     if (result) return
     setHint(null)
-    setTyped((t) => (t.length < 8 ? typeRomaji(t, ch) : t))
+    setTyped((t) => (t.length < MAX ? typeRomaji(t, ch) : t))
   }
   const onBack = () => !result && setTyped((t) => t.slice(0, -1))
   usePhysicalKeys({ onKey, onBack, onEnter: result ? onNext : submit })
@@ -117,7 +134,18 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
           </button>
         ) : (
           <>
-            <Keypad onKey={onKey} onBack={onBack} />
+            {device ? (
+              <KanaInput
+                value={typed}
+                onChange={(v) => {
+                  setHint(null)
+                  setTyped(v.slice(0, MAX))
+                }}
+                onEnter={submit}
+              />
+            ) : (
+              <Keypad text={typed} onKey={onKey} onBack={onBack} />
+            )}
             <div className="answers">
               <button type="button" className="plain" onClick={() => settle('', false)}>
                 모르겠어요
