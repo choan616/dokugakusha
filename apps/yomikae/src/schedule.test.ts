@@ -9,7 +9,7 @@ import { mergeLog, newEventId, type ReviewEvent } from './events.ts'
 import { classify } from './mistakes.ts'
 import { LEVELS, levelOf } from './quiz.ts'
 import { buildReport, wrongWords } from './report.ts'
-import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay } from './schedule.ts'
+import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay, withMeetings } from './schedule.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const splits = dict.cards.filter((c) => c.splits)
@@ -69,6 +69,18 @@ test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 내고, �
       for (const w of words) assert.ok(levelOf(w) <= start + 1, `${start} ${w.headword}`)
     }
   }
+})
+
+test('처음 보는 말은 먼저 보이고, 다른 한자를 사이에 두고 묻는다', () => {
+  const show = (steps: ReturnType<typeof withMeetings>) => steps.map((s) => (s.kind === 'meet' ? '+' : '') + s.word.headword)
+  const [さがる, おりる] = [find('下がる', 'さがる'), find('下りる', 'おりる')]
+  const [あく, むなしい] = [find('空く', 'あく'), find('空しい', 'むなしい')]
+  const words = [さがる, おりる, あく, むなしい]
+  assert.deepEqual(show(withMeetings(words, () => false)), ['下がる', '下りる', '空く', '空しい'])
+  assert.deepEqual(show(withMeetings(words, () => true)), ['+下がる', '+下りる', '+空く', '+空しい', '下がる', '下りる', '空く', '空しい'])
+  // 한 말만 새것이면 그것만 보이고, 이미 아는 한자의 문제가 사이에 들어간다
+  assert.deepEqual(show(withMeetings(words, (w) => w === おりる)), ['+下りる', '空く', '空しい', '下がる', '下りる'])
+  assert.deepEqual(show(withMeetings([さがる], () => true)), ['+下がる', '下がる'])
 })
 
 test('틀린 말은 다음 연습에 반드시 나온다', () => {
