@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { saveAnswer, useDiagnosis, useLog, useLogSaved } from '../logStore.ts'
 import { firstShaky } from '../quiz.ts'
+import { REPORT_HREF } from '../route.ts'
 import { countDue, endOfDay, makeSession, replay } from '../schedule.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
@@ -83,7 +84,10 @@ function Upcoming({ dict }: { dict: Dict }) {
   }, [dict, log, now])
   return (
     <p className="quiet">
-      오늘 더 볼 말 {today}개, 내일 {tomorrow}개.
+      오늘 더 볼 말 {today}개, 내일 {tomorrow}개.{' '}
+      <a href={REPORT_HREF} className="inline-link">
+        리포트
+      </a>
     </p>
   )
 }

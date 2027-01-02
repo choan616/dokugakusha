@@ -1,6 +1,7 @@
 // 읽기 문제 한 장 — 한자와 꼬리와 뜻을 보고 한자의 읽기를 친다. 친 글자는 한자 오른쪽 읽기 자리에 바로 선다
 import { useState } from 'react'
 import type { KanjiCard, Word } from '../dict/types.ts'
+import { MISTAKE, classify } from '../mistakes.ts'
 import { gradeOf } from '../quiz.ts'
 import { koOf } from '../review.ts'
 import { finishRomaji, typeRomaji } from '../romaji.ts'
@@ -87,6 +88,7 @@ export function Question({ card, word, feedback, before, note, onAnswer, onNext 
 
       {result && (
         <div className="after" aria-live="polite">
+          {!result.ok && result.answer !== '' && <p className="quiet">{MISTAKE[classify(card, word, result.answer)].why}</p>}
           <ul className="pair" lang="ja">
             {[before, word].map(
               (w) =>

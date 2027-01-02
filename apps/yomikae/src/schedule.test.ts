@@ -1,4 +1,4 @@
-// 복습 일정과 연습 출제를 실제 사전으로 확인하는 테스트
+// 복습 일정과 연습 출제, 오답 분석, 리포트를 실제 사전으로 확인하는 테스트
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -6,13 +6,16 @@ import { join } from 'node:path'
 import type { Dict, Word } from './dict/types.ts'
 import { answerEvent } from './events.fixture.ts'
 import { mergeLog, newEventId, type ReviewEvent } from './events.ts'
+import { classify } from './mistakes.ts'
 import { levelOf } from './quiz.ts'
+import { buildReport } from './report.ts'
 import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeSession, replay } from './schedule.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const splits = dict.cards.filter((c) => c.splits)
 const all = splits.flatMap((c) => c.words)
 const cardOf = (w: Word) => dict.cards.find((c) => c.kanji === w.headword[0])!
+const find = (headword: string, reading: string) => all.find((w) => w.headword === headword && w.reading === reading)!
 
 const DAY = 86_400_000
 const T0 = new Date(2027, 0, 4, 9).getTime()
@@ -96,4 +99,42 @@ test('날마다 두 번 연습하면 모든 말을 만나고 복습이 끝없이
 test('시작 단계가 있으면 그보다 쉬운 말은 짝으로만 나온다', () => {
   const words = makeSession(dict, new Map(), 3, T0, seeded(5))
   for (let p = 0; p < words.length; p += 2) assert.ok(words.slice(p, p + 2).some((w) => levelOf(cardOf(w), w) >= 3))
+})
+
+test('오답의 까닭을 답에서 가려낸다', () => {
+  const why = (headword: string, reading: string, answer: string) => {
+    const w = find(headword, reading)
+    return classify(cardOf(w), w, answer)
+  }
+  assert.equal(why('焦る', 'あせる', ''), 'blank')
+  assert.equal(why('焦る', 'あせる', 'こ'), 'neighbor')
+  assert.equal(why('焦る', 'あせる', 'こげる'), 'neighbor')
+  assert.equal(why('焦る', 'あせる', 'しょう'), 'onyomi')
+  assert.equal(why('焦る', 'あせる', 'しょうる'), 'onyomi')
+  assert.equal(why('焦る', 'あせる', 'あ'), 'other')
+  assert.equal(why('焦る', 'あせる', 'あぜ'), 'sound')
+  assert.equal(why('焦る', 'あせる', 'ねむ'), 'other')
+})
+
+test('리포트는 맞힌 말과 오답을 세고, 한 번 더 푼 답은 세지 않는다', () => {
+  const [a, b] = splits[0].words
+  const log = [
+    answerEvent(a.key, true, T0 - DAY),
+    answerEvent(a.key, false, T0, { answer: b.stem }),
+    answerEvent(b.key, false, T0 + 1),
+    answerEvent(b.key, true, T0 + 2, { source: 'retry' }),
+    answerEvent('없는 말', true, T0 + 3),
+  ]
+  const r = buildReport(dict, log, replay(log), T0 + 10)
+  assert.equal(r.everRight, 1)
+  assert.equal(r.total, all.length)
+  assert.equal(r.levels.reduce((n, l) => n + l.seen, 0), 3)
+  assert.deepEqual(r.mistakes.map((m) => m.count).sort(), [1, 1])
+  assert.equal(r.weak.length, 2)
+  assert.equal(r.map[0].seen, 2)
+  assert.equal(r.map[0].known, 0)
+  assert.equal(r.days.length, 35)
+  const today = r.days.find((d) => d.date.getDate() === 4 && d.date.getMonth() === 0)!
+  assert.equal(today.count, 4)
+  assert.equal(r.days.at(-1)!.count, null)
 })

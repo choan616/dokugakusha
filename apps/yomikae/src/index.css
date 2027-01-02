@@ -499,6 +499,11 @@ small {
   color: inherit;
   opacity: 0.8;
 }
+.inline-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
 /* ── 읽기 문제. 자판까지 한 화면에 들어오도록 글자를 화면 높이에 맞춘다 */
 .practice {
@@ -680,4 +685,68 @@ small {
 }
 .update .text-button {
   color: inherit;
+}
+
+/* ── 리포트 */
+.report {
+  gap: 34px;
+}
+.report section > h2 {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+}
+.report .lead {
+  margin-bottom: 14px;
+}
+.mistakes {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mistakes li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+}
+.mistakes .why,
+.mistakes .meter {
+  grid-column: 1 / -1;
+}
+.mistakes s {
+  color: var(--ink-2);
+}
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  font-size: 0.85rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.week span {
+  padding: 7px 0;
+  color: var(--ink-2);
+}
+.week .did {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) var(--heat), transparent);
+}
+.week .now {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.week .head {
+  padding: 0;
+}
+.map {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  font-size: 1.75rem;
+  line-height: 44px;
+  text-align: center;
+}
+.map a {
+  color: color-mix(in srgb, var(--ink) var(--heat), var(--ground));
 }

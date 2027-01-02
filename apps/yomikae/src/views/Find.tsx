@@ -4,7 +4,7 @@ import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { useNotes } from '../notesStore.ts'
-import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, cardHref, reviewHref } from '../route.ts'
+import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, cardHref, reviewHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
@@ -72,8 +72,8 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
           </a>
         )}
         <nav className="links">
-          <a href={diagnosed ? DIAGNOSE_HREF : PRACTICE_HREF} className="text-button strong">
-            {diagnosed ? '수준 진단' : '읽기 연습'}
+          <a href={diagnosed ? REPORT_HREF : PRACTICE_HREF} className="text-button strong">
+            {diagnosed ? '리포트' : '읽기 연습'}
           </a>
           <a href={NOTES_HREF} className="text-button strong">
             내 노트{noteCount > 0 && ` ${noteCount}`}

@@ -9,6 +9,7 @@ import { Diagnose } from './views/Diagnose.tsx'
 import { Find } from './views/Find.tsx'
 import { NotesView } from './views/Notes.tsx'
 import { Practice } from './views/Practice.tsx'
+import { Report } from './views/Report.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
@@ -72,6 +73,7 @@ function Screen() {
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
   if (route.view === 'notes') return <NotesView dict={dict} />
   if (route.view === 'practice') return <Practice dict={dict} />
+  if (route.view === 'report') return <Report dict={dict} />
   if (route.view === 'diagnose') return <Diagnose dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />
 }
