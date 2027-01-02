@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { backupFilename, fromBackup, toBackup } from '../backup.ts'
 import type { Dict } from '../dict/types.ts'
+import { canVibrate } from '../keyFeedback.ts'
 import { useLog } from '../logStore.ts'
 import { absorb, collect } from '../records.ts'
 import { isReviewable, voteOf } from '../review.ts'
@@ -53,6 +54,23 @@ export function SettingsView({ dict }: { dict: Dict }) {
           <RangeRow label="문제 수" value={s.kanji} {...RANGE.kanji} show={(v) => `${v * 2}개`} onCommit={(v) => setSetting('kanji', v)} />
           <SwitchRow label="다시보기에서 읽기 가리기" on={s.cover} onToggle={(v) => setSetting('cover', v)} />
         </div>
+      </section>
+
+      <section>
+        <h2>입력</h2>
+        <div className="box">
+          <PickRow label="키보드" value={s.keyboard} options={[['app', '앱 자판'], ['system', '기기 키보드']] as const} onPick={(v) => setSetting('keyboard', v)} />
+          <PickRow label="자판 배열" value={s.layout} options={[['qwerty', 'QWERTY 26키'], ['compact', '간결 22키']] as const} onPick={(v) => setSetting('layout', v)} />
+          <PickRow
+            label="자판 입력 피드백"
+            value={s.feedback}
+            options={[['off', '없음'], ['sound', '소리'], ['haptic', '진동', !canVibrate]] as const}
+            onPick={(v) => setSetting('feedback', v)}
+          />
+        </div>
+        <p className="row-note">
+          받아쓰기·음성 입력은 기기 키보드로 해요. 배열과 피드백은 앱 자판에만 적용돼요. {canVibrate ? '무음이면 소리는 안 나요.' : '이 기기는 진동을 못 써요.'}
+        </p>
       </section>
 
       {canSpeak && (

@@ -37,6 +37,7 @@
   --ng-bg: rgba(195, 58, 28, 0.1);
   --ok-bg: rgba(0, 0, 0, 0.035);
   --key: #fff;
+  --key-pop: #fff;
   --key-wide: #ddd8d0;
   --pad: #efece6;
   --tint: 14%;
@@ -73,6 +74,7 @@
     --ng-bg: rgba(232, 86, 60, 0.13);
     --ok-bg: rgba(255, 255, 255, 0.05);
     --key: color-mix(in oklab, var(--ground), var(--ink) 24%);
+    --key-pop: color-mix(in oklab, var(--ground), var(--ink) 32%);
     --key-wide: color-mix(in oklab, var(--ground), var(--ink) 15%);
     --pad: color-mix(in oklab, var(--ground), var(--ink) 7%);
     --tint: 24%;
@@ -96,6 +98,7 @@
   --ng-bg: rgba(232, 86, 60, 0.13);
   --ok-bg: rgba(255, 255, 255, 0.05);
   --key: color-mix(in oklab, var(--ground), var(--ink) 24%);
+  --key-pop: color-mix(in oklab, var(--ground), var(--ink) 32%);
   --key-wide: color-mix(in oklab, var(--ground), var(--ink) 15%);
   --pad: color-mix(in oklab, var(--ground), var(--ink) 7%);
   --tint: 24%;
@@ -1151,8 +1154,10 @@ summary.row::after {
   gap: 5px;
 }
 .keypad .keypad-row button {
-  flex: 0 1 calc((100% - 40px) / 9);
+  position: relative;
+  flex: 1 1 0;
   width: auto;
+  min-width: 0;
   min-height: min(50px, 7.4svh);
   padding: 0;
   font-size: 1.2rem;
@@ -1164,10 +1169,43 @@ summary.row::after {
   box-shadow: 0 1px 0 var(--btn-shade);
 }
 .keypad .keypad-row .wide {
-  flex-grow: 1;
-  max-width: 76px;
-  margin-left: 12px;
+  flex-grow: 1.5;
   background: var(--key-wide);
+}
+/* 가운데 줄 양끝의 반 칸과 마지막 줄 왼쪽의 빈자리. 모든 줄의 키 폭을 같게 한다 */
+.key-half {
+  flex: 0.5 1 0;
+}
+.key-shift {
+  flex: 1.5 1 0;
+}
+/* 누른 글자를 키 위로 키워 보인다. 손가락이 키를 덮어 무엇을 눌렀는지 보이지 않는다 */
+.key-pop {
+  position: absolute;
+  z-index: 3;
+  bottom: 0;
+  left: 50%;
+  translate: -50%;
+  width: 172%;
+  height: calc(100% + 38px);
+  padding-top: 4px;
+  font-size: 30px;
+  line-height: 1.1;
+  text-align: center;
+  background: var(--key-pop);
+  border-radius: 9px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  pointer-events: none;
+}
+/* 화면 끝의 키는 안쪽으로만 키운다 */
+button:first-child > .key-pop {
+  left: 0;
+  translate: none;
+}
+button:last-child > .key-pop {
+  left: auto;
+  right: 0;
+  translate: none;
 }
 .keypad .keypad-row button:active {
   background: var(--surface-2);
@@ -1179,6 +1217,14 @@ summary.row::after {
   .keypad {
     display: none;
   }
+}
+
+/* 기기 키보드로 칠 때. 키보드 위에 남은 높이에 문제와 입력칸을 함께 놓는다 */
+.page:has(.kana-input) {
+  min-height: var(--visible, 100dvh);
+}
+.kana-input {
+  margin-bottom: 10px;
 }
 
 /* ── 진단 결과 */

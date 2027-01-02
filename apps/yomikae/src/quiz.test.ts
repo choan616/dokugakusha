@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Dict, Word } from './dict/types.ts'
 import { LEVELS, PER_LEVEL, diagnosisWords, firstShaky, gradeOf, levelOf, verdict } from './quiz.ts'
-import { finishRomaji, typeRomaji } from './romaji.ts'
+import { canExtend, finishRomaji, typeRomaji, typeText } from './romaji.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
 const cardOf = (w: Word) => dict.cards.find((c) => c.kanji === w.headword[0])!
@@ -35,6 +35,24 @@ test('사전의 모든 읽기를 자판의 글자만으로 칠 수 있다', () =
     return two && kana.length > 1 ? two + one(kana.slice(2)) : typable.get(kana[0]) + one(kana.slice(1))
   }
   for (const w of dict.cards.flatMap((c) => c.words)) assert.equal(type(one(w.reading)), w.reading, w.headword)
+})
+
+test('기기 키보드로 들어온 글은 몇 번을 바꿔도 같고, 가타카나는 히라가나가 된다', () => {
+  for (const [text, kana] of [['konnk', 'こんk'], ['Kyou', 'きょう'], ['アセ', 'あせ'], ['あse', 'あせ'], ['아세', '아세']]) {
+    assert.equal(typeText(text), kana)
+    assert.equal(typeText(kana), kana)
+  }
+  // 한 글자씩 칠 때마다 입력칸의 글 전체가 다시 들어온다
+  assert.equal([...'konnnichiha'].reduce((t, c) => typeText(t + c), ''), 'こんにちは')
+})
+
+test('두 키 사이를 누르면 음절이 되는 쪽을 고를 수 있다', () => {
+  const ok = (text: string, chars: string) => [...chars].filter((c) => canExtend(text, c)).join('')
+  assert.equal(ok('ky', 'yu'), 'u')
+  assert.equal(ok('きゅ', 'uy'), 'uy')
+  assert.equal(ok('t', 'tr'), 't')
+  assert.equal(ok('n', 'bv'), 'b')
+  assert.equal(ok('', 'qwlk'), 'wk')
 })
 
 test('한자의 읽기만 써도, 꼬리까지 써도 맞고, 이웃 꼬리의 읽기는 틀리다', () => {
