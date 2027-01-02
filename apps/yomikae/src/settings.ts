@@ -5,6 +5,8 @@ export interface Settings {
   theme: 'system' | 'light' | 'dark'
   /** 글자 크기. 100 이 보통이다 */
   scale: number
+  /** 예문의 한자에 읽기를 다는가 */
+  ruby: boolean
   /** 연습 한 번에 고를 한자 수. 한자마다 두 문제다 */
   kanji: number
   /** 처음 보는 말을 문제보다 먼저 보이는가 */
@@ -22,7 +24,7 @@ export interface Settings {
   feedback: 'off' | 'sound' | 'haptic'
 }
 
-export const DEFAULTS: Settings = { theme: 'system', scale: 100, kanji: 5, meet: true, cover: true, voice: '', rate: 0.9, keyboard: 'app', layout: 'qwerty', feedback: 'off' }
+export const DEFAULTS: Settings = { theme: 'system', scale: 100, ruby: true, kanji: 5, meet: true, cover: true, voice: '', rate: 0.9, keyboard: 'app', layout: 'qwerty', feedback: 'off' }
 
 export const RANGE = {
   scale: { min: 90, max: 115, step: 5 },

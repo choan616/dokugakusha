@@ -55,7 +55,13 @@ test('소리가 같은 말의 보기는 소리가 같고 뜻이 겹치지 않는
 test('빈칸은 그 말의 한자가 한 번만 나오는 문장에만 만든다', () => {
   const w = { ...find('焦る', 'あせる'), example: { text: '焦って焦る', surface: '焦る', tatoeba: '1', kanaOnly: false } }
   assert.equal(blanked(w), null)
-  assert.deepEqual(blanked({ ...w, example: { ...w.example, text: 'もう焦るな。' } }), { before: 'もう', after: 'るな。' })
+  const example = { ...w.example, text: 'もう焦るな、彼。', ruby: undefined }
+  assert.deepEqual(blanked({ ...w, example }), { before: [{ text: 'もう' }], after: [{ text: 'るな、彼。' }] })
+  // 읽기를 단 예문은 비운 한자의 읽기만 사라진다
+  assert.deepEqual(blanked({ ...w, example: { ...example, ruby: 'もう焦[あせ]るな、彼[かれ]。' } }), {
+    before: [{ text: 'もう' }],
+    after: [{ text: 'るな、' }, { text: '彼', reading: 'かれ' }, { text: '。' }],
+  })
 })
 
 test('활용형으로 물을 때는 한자의 읽기, 활용형, 사전의 꼴을 모두 받는다', () => {

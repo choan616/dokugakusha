@@ -10,7 +10,7 @@ export function japaneseCharsOf(dict: Dict): Set<string> {
   const out = new Set<string>([...KANA, ...'〜、。「」『』…！？　'])
   for (const card of dict.cards) {
     for (const w of card.words) {
-      for (const ch of w.headword + w.reading + (w.example?.text ?? '')) out.add(ch)
+      for (const ch of w.headword + w.reading + (w.example?.text ?? '') + (w.example?.ruby ?? '').replace(/[[\]]/g, '')) out.add(ch)
     }
   }
   return out

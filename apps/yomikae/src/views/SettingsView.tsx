@@ -45,6 +45,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
             onPick={(v) => setSetting('theme', v)}
           />
           <RangeRow label="글자 크기" value={s.scale} {...RANGE.scale} show={(v) => `${v}%`} onCommit={(v) => setSetting('scale', v)} />
+          <SwitchRow label="예문에 읽기 달기" on={s.ruby} onToggle={(v) => setSetting('ruby', v)} />
         </div>
       </section>
 
@@ -111,7 +112,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
               단어와 영어 뜻은 JMdict({dict.source.replace('JMdict ', '')} 판), 상용한자 구분과 음독은 KANJIDIC2예요. Electronic Dictionary Research and
               Development Group의 자료이며 CC BY-SA 4.0으로 써요.
             </p>
-            <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요.</p>
+            <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요. 읽기와 한국어 해석은 이 앱에서 붙인 초안이에요.</p>
             <p>글꼴은 Noto Sans JP와 Pretendard를 줄인 것이에요(SIL Open Font License 1.1).</p>
           </MoreRow>
         </div>

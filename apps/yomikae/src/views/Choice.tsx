@@ -5,7 +5,7 @@ import type { KanjiCard, Word } from '../dict/types.ts'
 import { MISTAKE, mistakeOf } from '../mistakes.ts'
 import { koOf } from '../review.ts'
 import { useVotes } from '../votes.ts'
-import { ExampleLine } from './Example.tsx'
+import { ExampleLine, Ruby } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
 import { Verdict } from './Verdict.tsx'
 import { VoicePair, VoiceTag, mateOf } from './Voice.tsx'
@@ -91,9 +91,9 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
       {gap && (
         <p className="example" lang="ja">
           <span>
-            {gap.before}
+            <Ruby pieces={gap.before} />
             <span className="gap" role="img" aria-label="빈칸" />
-            {gap.after}
+            <Ruby pieces={gap.after} />
           </span>
         </p>
       )}

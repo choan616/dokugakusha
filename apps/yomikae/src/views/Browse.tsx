@@ -101,7 +101,7 @@ function Slide({ card, word, answers, ko }: { card: KanjiCard; word: Word; answe
           ))}
         </ul>
       )}
-      {word.example && (shown || !word.example.kanaOnly) && <ExampleLine example={word.example} />}
+      {word.example && (shown || !word.example.kanaOnly) && <ExampleLine example={word.example} hide={shown ? undefined : word.headword[0]} />}
     </li>
   )
 }

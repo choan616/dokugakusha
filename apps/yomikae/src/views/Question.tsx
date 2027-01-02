@@ -107,7 +107,7 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
         </div>
       </div>
 
-      {form && !result && word.example && <ExampleLine example={word.example} bare />}
+      {form && !result && word.example && <ExampleLine example={word.example} hide={card.kanji} bare />}
 
       {result && (
         <div className="after" aria-live="polite">

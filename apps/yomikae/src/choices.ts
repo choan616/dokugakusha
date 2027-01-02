@@ -1,4 +1,5 @@
 // 고르는 문제의 보기를 만든다 — 꼬리 고르기와 소리가 같은 말 가르기
+import { parseRuby, slicePieces, type Piece } from './ruby.ts'
 import type { Dict, KanjiCard, Word } from './dict/types.ts'
 import { shuffle } from './quiz.ts'
 import type { Entry, Pool } from './schedule.ts'
@@ -48,8 +49,10 @@ export const soundPool = (groups: ReadonlyMap<string, readonly Entry[]>, koOf: K
   [...groups.values()].flat().filter(({ word }) => koOf(word) !== null && soundOptions(groups, word, koOf, () => 0).length > 1)
 
 /** 예문에서 그 말의 한자를 비운다. 한자가 여러 번 나오거나 가나뿐이면 null */
-export function blanked(word: Word): { before: string; after: string } | null {
+export function blanked(word: Word): { before: Piece[]; after: Piece[] } | null {
   const e = word.example
   const parts = e && !e.kanaOnly ? e.text.split(word.headword[0]) : []
-  return parts.length === 2 ? { before: parts[0], after: parts[1] } : null
+  if (!e || parts.length !== 2) return null
+  const pieces = e.ruby ? parseRuby(e.ruby) : [{ text: e.text }]
+  return { before: slicePieces(pieces, 0, parts[0].length), after: slicePieces(pieces, parts[0].length + 1) }
 }
