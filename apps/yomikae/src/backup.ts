@@ -32,8 +32,9 @@ function readNote(x: unknown): Note | null {
 
 function readVote(x: unknown): Vote | null {
   if (!isRecord(x) || typeof x.draft !== 'string') return null
-  if (x.verdict === 'ok' || x.verdict === 'unsure') return { verdict: x.verdict, draft: x.draft }
-  return x.verdict === 'fix' && typeof x.fix === 'string' && x.fix !== '' ? { verdict: 'fix', draft: x.draft, fix: x.fix } : null
+  const at = Number.isFinite(x.at) ? { at: x.at as number } : {}
+  if (x.verdict === 'ok' || x.verdict === 'unsure') return { verdict: x.verdict, draft: x.draft, ...at }
+  return x.verdict === 'fix' && typeof x.fix === 'string' && x.fix !== '' ? { verdict: 'fix', draft: x.draft, fix: x.fix, ...at } : null
 }
 
 function readEvent(x: unknown): ReviewEvent | null {

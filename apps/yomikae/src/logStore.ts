@@ -37,7 +37,7 @@ document.addEventListener('visibilitychange', () => {
 
 const DEVICE_KEY = 'yomikae:deviceId'
 let device: string | null = null
-function deviceId(): string {
+export function deviceId(): string {
   try {
     device ??= localStorage.getItem(DEVICE_KEY) ?? crypto.randomUUID()
     localStorage.setItem(DEVICE_KEY, device)
@@ -68,6 +68,7 @@ export async function importEvents(events: Log): Promise<number> {
   return log.length - before
 }
 
+export const getLog = () => log
 export const useLog = () => useSyncExternalStore(subscribe, () => log)
 export const useLogSaved = () => useSyncExternalStore(subscribe, () => saved)
 
@@ -75,4 +76,5 @@ export const useLogSaved = () => useSyncExternalStore(subscribe, () => saved)
 const diagnosis = createStore<Diagnosis | null>('yomikae:diagnosis:v1', null)
 export const saveDiagnosis = (scores: readonly LevelScore[]) => diagnosis.update(() => ({ at: Date.now(), scores }))
 export const updateDiagnosis = diagnosis.update
+export const getDiagnosis = diagnosis.get
 export const useDiagnosis = diagnosis.use

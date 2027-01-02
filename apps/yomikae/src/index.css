@@ -29,13 +29,25 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme='light']) {
     --ground: #0f1916;
     --ink: #e2eae3;
     --ink-2: #9db0a5;
     --line: #33443c;
     --tail: #f386b6;
   }
+}
+/* 설정에서 고른 모양. 위의 어두운 색과 같은 값이다 */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ground: #0f1916;
+  --ink: #e2eae3;
+  --ink-2: #9db0a5;
+  --line: #33443c;
+  --tail: #f386b6;
 }
 
 *,
@@ -64,7 +76,8 @@ a {
   text-decoration: none;
 }
 button,
-input {
+input,
+select {
   font: inherit;
   color: inherit;
   background: none;
@@ -698,9 +711,6 @@ small {
   border-color: var(--ink);
   font-weight: 600;
 }
-.backup {
-  margin-top: auto;
-}
 
 /* ── 새 판 알림 */
 .update {
@@ -801,4 +811,14 @@ small {
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+/* ── 설정 */
+.settings {
+  gap: 30px;
+}
+.settings h2 {
+  margin-bottom: 6px;
+}
+.settings .choice {
+  padding: 6px 0;
 }

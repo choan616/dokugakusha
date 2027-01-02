@@ -21,5 +21,6 @@ export const rename = (from: string, to: string) => {
   current.update((c) => (c === from ? to : c))
 }
 export const updateNotes = store.update
+export const getNotes = store.get
 export const useNotes = store.use
 export const useNotesSaved = store.useSaved
