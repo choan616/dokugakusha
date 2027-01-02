@@ -48,6 +48,8 @@ export interface Word {
   usuallyKana: boolean
   glossEn: string[]
   examples: Example[]
+  /** 같은 표기를 읽는 다른 방법 (行く 의 ゆく). 오답으로 세지 않으려고 둔다 */
+  also?: string[]
 }
 
 /** 한자 한 글자로 시작하고 나머지가 히라가나인 표기 */
@@ -67,6 +69,10 @@ export function wordClassOf(pos: Iterable<string>): WordClass | null {
   if (all.includes('adj-na')) return 'adj-na'
   return null
 }
+
+/** 음독 표기를 히라가나로 바꾼다. 앞뒤에 붙는 표시(-)는 뗀다 */
+export const toHiragana = (s: string) =>
+  s.replace(/[-.]/g, '').replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
 
 /** 읽기에서 꼬리를 떼어 한자가 맡는 부분을 낸다. 꼬리가 안 맞거나 남는 것이 없으면 null */
 export function stemOf(headword: string, reading: string): string | null {
@@ -193,6 +199,22 @@ export function groupByKanji(words: readonly Word[]): Map<string, Word[]> {
     const list = out.get(w.kanji)
     if (list) list.push(w)
     else out.set(w.kanji, [w])
+  }
+  return out
+}
+
+/** 표기마다, 드물거나 옛것이 아닌 읽기를 모두 모은다 */
+export function readingsBySpelling(words: readonly JmWord[]): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>()
+  for (const w of words) {
+    for (const k of w.kanji) {
+      if (!SINGLE.test(k.text) || k.tags.some((t) => BAD_KANJI_TAGS.has(t) || t === 'io')) continue
+      for (const r of w.kana) {
+        if (!appliesTo(r.appliesToKanji, k.text) || r.tags.some((t) => BAD_KANA_TAGS.has(t)) || !/^[ぁ-んー]+$/.test(r.text)) continue
+        const set = out.get(k.text) ?? new Set()
+        out.set(k.text, set.add(r.text))
+      }
+    }
   }
   return out
 }

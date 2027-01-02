@@ -4,6 +4,7 @@ import { backupFilename, fromBackup, toBackup } from '../backup.ts'
 import type { Dict } from '../dict/types.ts'
 import { listNotes, mergeNotes } from '../notes.ts'
 import { updateNotes, useNotes, useNotesSaved } from '../notesStore.ts'
+import { importEvents, updateDiagnosis, useDiagnosis, useLog } from '../logStore.ts'
 import { cardHref } from '../route.ts'
 import { saveFile } from '../saveFile.ts'
 import { setVotes, useVotes } from '../votes.ts'
@@ -11,6 +12,8 @@ import { setVotes, useVotes } from '../votes.ts'
 export function NotesView({ dict }: { dict: Dict }) {
   const notes = useNotes()
   const votes = useVotes()
+  const log = useLog()
+  const diagnosis = useDiagnosis()
   const saved = useNotesSaved()
   const [note, setNote] = useState<string | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -20,7 +23,7 @@ export function NotesView({ dict }: { dict: Dict }) {
 
   const exportAll = async () => {
     const name = backupFilename(new Date())
-    if (await saveFile(name, toBackup({ notes, votes }), 'application/json')) setNote(`${name} 로 내보냈다.`)
+    if (await saveFile(name, toBackup({ notes, votes, events: log, diagnosis }), 'application/json')) setNote(`${name} 로 내보냈다.`)
   }
 
   const importFile = async (file: File) => {
@@ -30,10 +33,12 @@ export function NotesView({ dict }: { dict: Dict }) {
       return
     }
     updateNotes((mine) => mergeNotes(mine, b.notes))
+    const added = await importEvents(b.events)
+    updateDiagnosis((mine) => ((mine?.at ?? 0) >= (b.diagnosis?.at ?? 0) ? mine : b.diagnosis))
     // 판정에는 때가 없다. 이 기기에서 이미 남긴 판정을 지키고 없는 것만 채운다
     const missing = Object.entries(b.votes).filter(([k]) => !votes[k])
     setVotes(Object.fromEntries(missing))
-    setNote(`노트 ${Object.keys(b.notes).length}개와 새 판정 ${missing.length}개를 합쳤다.`)
+    setNote(`노트 ${Object.keys(b.notes).length}개, 새 판정 ${missing.length}개, 새 답 기록 ${added}개를 합쳤다.`)
   }
 
   return (
@@ -79,7 +84,7 @@ export function NotesView({ dict }: { dict: Dict }) {
 
       <section className="backup">
         <div className="export">
-          {(total > 0 || Object.keys(votes).length > 0) && (
+          {[notes, votes, log].some((x) => Object.keys(x).length > 0) && (
             <button type="button" className="text-button strong" onClick={() => void exportAll()}>
               파일로 내보내기
             </button>
@@ -99,7 +104,7 @@ export function NotesView({ dict }: { dict: Dict }) {
             }}
           />
         </div>
-        <p className="quiet">노트와 뜻 판정은 이 기기에만 있다. 파일에는 둘 다 담기고, 불러오면 지금 것과 합친다.</p>
+        <p className="quiet">노트와 뜻 판정, 답 기록은 이 기기에만 있다. 파일에는 모두 담기고, 불러오면 지금 것과 합친다.</p>
         <p className="quiet" aria-live="polite">
           {note}
         </p>

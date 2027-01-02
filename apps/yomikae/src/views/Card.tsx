@@ -8,6 +8,7 @@ import { cardHref, replaceHash } from '../route.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
+import { WordStand } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const votes = useVotes()
@@ -100,17 +101,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           aria-label={`${word.headword}, ${isOpen ? `읽기 ${word.reading}` : '읽기 보기'}`}
           onClick={toggle}
         >
-          <span className="v" lang="ja" aria-hidden="true">
-            <span className="word-kanji">
-              {card.kanji}
-              <span key={word.key} className="ruby">
-                <span className={word.stem.length > 4 ? 'ruby-text long' : 'ruby-text'}>{word.stem}</span>
-              </span>
-            </span>
-            <span key={word.headword} className="word-tail">
-              {word.tail}
-            </span>
-          </span>
+          <WordStand word={word} ruby={word.stem} />
         </button>
       </div>
       <p className="hint quiet" aria-live="polite">

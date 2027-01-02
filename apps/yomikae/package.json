@@ -16,8 +16,10 @@
     "build:icon": "node tools/build-icon.ts"
   },
   "dependencies": {
+    "dexie": "^4.2.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "ts-fsrs": "^5.4.1"
   },
   "devDependencies": {
     "@types/node": "^24.13.3",

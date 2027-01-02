@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { backupFilename, fromBackup, toBackup } from './backup.ts'
+import { answerEvent } from './events.fixture.ts'
 import { MEMO_MAX, listNotes, mergeNotes, setMemo, toggleNote, type Notes } from './notes.ts'
 import type { Votes } from './review.ts'
 
@@ -37,7 +38,9 @@ test('두 기기의 노트를 합치면 한자마다 나중에 바꾼 쪽이 남
 test('백업을 그대로 되읽는다', () => {
   const notes = setMemo(added('焦'), '焦', '줄\n바꿈 "따옴표"', 3)
   const votes: Votes = { '1:焦る': { verdict: 'fix', draft: '초안', fix: '바른 뜻' }, '2:滑る': { verdict: 'ok', draft: '초안' } }
-  assert.deepEqual(fromBackup(toBackup({ notes, votes })), { notes, votes })
+  const events = [answerEvent('1:焦る', false, 9, { answer: 'こげ', source: 'diagnosis' })]
+  const diagnosis = { at: 9, scores: [{ level: 1 as const, seen: 3, correct: 0 }] }
+  assert.deepEqual(fromBackup(toBackup({ notes, votes, events, diagnosis })), { notes, votes, events, diagnosis })
   assert.equal(backupFilename(new Date(2027, 0, 2)), 'yomikae-2027-01-02.json')
 })
 
@@ -49,5 +52,5 @@ test('다른 파일은 거절하고, 망가진 항목만 건너뛴다', () => {
     notes: { 焦: { on: true, memo: '', addedAt: 1, updatedAt: 1 }, 滑: { on: 'yes' }, __proto__x: { on: true, memo: '', addedAt: 1, updatedAt: 1 } },
     votes: { '1:焦る': { verdict: 'fix', draft: '초안' } },
   })
-  assert.deepEqual(fromBackup(mixed), { notes: { 焦: { on: true, memo: '', addedAt: 1, updatedAt: 1 } }, votes: {} })
+  assert.deepEqual(fromBackup(mixed), { notes: { 焦: { on: true, memo: '', addedAt: 1, updatedAt: 1 } }, votes: {}, events: [], diagnosis: null })
 })

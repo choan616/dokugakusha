@@ -2,10 +2,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { applyUpdate, useUpdateReady } from './appUpdate.ts'
 import type { Dict } from './dict/types.ts'
+import { loadLog } from './logStore.ts'
 import { useRoute } from './route.ts'
 import { CardView } from './views/Card.tsx'
+import { Diagnose } from './views/Diagnose.tsx'
 import { Find } from './views/Find.tsx'
 import { NotesView } from './views/Notes.tsx'
+import { Practice } from './views/Practice.tsx'
+import { Report } from './views/Report.tsx'
 import { Review } from './views/Review.tsx'
 
 export function App() {
@@ -33,9 +37,12 @@ function Screen() {
   const route = useRoute()
 
   const load = useCallback(() => {
-    fetch(`${import.meta.env.BASE_URL}dict/words.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<Dict>) : Promise.reject(new Error(String(r.status)))))
-      .then(setDict)
+    const words = fetch(`${import.meta.env.BASE_URL}dict/words.json`).then((r) =>
+      r.ok ? (r.json() as Promise<Dict>) : Promise.reject(new Error(String(r.status))),
+    )
+    // 기록이 오기 전에 연습을 짜면 이미 푼 말이 새 말로 나온다
+    Promise.all([words, loadLog()])
+      .then(([d]) => setDict(d))
       .catch(() => setFailed(true))
   }, [])
   useEffect(load, [load])
@@ -65,5 +72,8 @@ function Screen() {
   if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
   if (route.view === 'notes') return <NotesView dict={dict} />
+  if (route.view === 'practice') return <Practice dict={dict} />
+  if (route.view === 'report') return <Report dict={dict} />
+  if (route.view === 'diagnose') return <Diagnose dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />
 }

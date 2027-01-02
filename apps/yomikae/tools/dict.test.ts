@@ -6,17 +6,17 @@ import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import type { Dict } from '../src/dict/types.ts'
 import { japaneseCharsOf } from './lib/chars.ts'
-import { buildDict, type Meaning } from './lib/dict.ts'
+import { buildDict, type KanjiInfo, type Meaning } from './lib/dict.ts'
 import type { Word } from './lib/extract.ts'
 
 const ROOT = join(import.meta.dirname, '..')
 const read = <T>(...p: string[]) => JSON.parse(readFileSync(join(ROOT, ...p), 'utf8')) as T
 const built = read<Dict>('public', 'dict', 'words.json')
-const words = read<{ words: Word[] }>('data', 'words.json').words
+const { words, kanji } = read<{ words: Word[]; kanji: Record<string, KanjiInfo> }>('data', 'words.json')
 const meanings = read<Record<string, Meaning>>('data', 'meanings.json')
 
 test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르면 npm run build:dict)', () => {
-  assert.deepEqual(built.cards, buildDict(words, meanings, '').cards)
+  assert.deepEqual(built.cards, buildDict(words, meanings, kanji, '').cards)
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {

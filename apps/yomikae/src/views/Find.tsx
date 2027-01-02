@@ -2,8 +2,10 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
+import { useDiagnosis, useLog } from '../logStore.ts'
 import { useNotes } from '../notesStore.ts'
-import { NOTES_HREF, cardHref, reviewHref } from '../route.ts'
+import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, cardHref, reviewHref } from '../route.ts'
+import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
@@ -15,6 +17,10 @@ const installed =
 export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQuery: (q: string) => void }) {
   const votes = useVotes()
   const noteCount = Object.keys(useNotes()).length
+  const diagnosed = useDiagnosis() !== null
+  const log = useLog()
+  const [now] = useState(() => Date.now())
+  const due = useMemo(() => countDue(dict, replay(log), endOfDay(now)), [dict, log, now])
   const q = useDeferredValue(query)
   const found = useMemo(() => search(dict, q, (w) => koOf(w, votes)), [dict, q, votes])
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
@@ -59,7 +65,16 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
       )}
 
       <footer className="foot">
+        {q.trim() === '' && (
+          <a href={diagnosed ? PRACTICE_HREF : DIAGNOSE_HREF} className="main-action">
+            {diagnosed ? '읽기 연습' : '수준 진단 시작'}
+            {diagnosed && due > 0 && <small>복습할 말 {due}</small>}
+          </a>
+        )}
         <nav className="links">
+          <a href={diagnosed ? REPORT_HREF : PRACTICE_HREF} className="text-button strong">
+            {diagnosed ? '리포트' : '읽기 연습'}
+          </a>
           <a href={NOTES_HREF} className="text-button strong">
             내 노트{noteCount > 0 && ` ${noteCount}`}
           </a>
