@@ -75,19 +75,19 @@ function Session({ dict, kind, onAgain }: { dict: Dict; kind: 'tail' | 'sound'; 
         <>
           <h1>{TITLE[kind]}</h1>
           <div className="summary">
-            <p className="lead">{missed.length === 0 ? `${first.length}개를 모두 한 번에 맞혔다.` : `${first.length}개 중 ${first.length - missed.length}개를 한 번에 맞혔다.`}</p>
+            <p className="lead">{missed.length === 0 ? `${first.length}개를 모두 한 번에 맞혔어요.` : `${first.length}개 중 ${first.length - missed.length}개를 한 번에 맞혔어요.`}</p>
             <div className="meter" aria-hidden="true">
               <span style={{ width: `${(100 * (first.length - missed.length)) / first.length}%` }} />
             </div>
           </div>
-          <MissedList title="틀린 말. 다음에 먼저 나온다" missed={missed.map((m) => ({ word: m.item.word, answer: m.answer }))} />
-          {!saved && <p role="alert">이 브라우저가 저장을 막아 기록이 남지 않는다.</p>}
+          <MissedList title="틀린 말이에요. 다음에 먼저 나와요" missed={missed.map((m) => ({ word: m.item.word, answer: m.answer }))} />
+          {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 기록이 남지 않아요.</p>}
           <p className="quiet">
-            틀린 까닭은{' '}
+            왜 틀렸는지는{' '}
             <a href={REPORT_HREF} className="inline-link">
               리포트
             </a>
-            에 모인다.
+            에 모여요.
           </p>
           <div className="next">
             <button type="button" onClick={onAgain}>

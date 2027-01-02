@@ -39,7 +39,7 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
         <>
           <div className="summary">
             <p className="lead">
-              {words.length}개 중 {known}개를 읽는다.
+              {words.length}개 중 {known}개를 읽을 수 있어요.
             </p>
             <div className="meter" aria-hidden="true">
               <span style={{ width: `${(100 * known) / words.length}%` }} />
@@ -72,9 +72,9 @@ export function NotesView({ dict, list }: { dict: Dict; list: string | null }) {
           )}
         </>
       ) : (
-        <p>{list === null ? '한자 카드에서 「담기」를 누르면 여기에 모인다. 담은 말은 연습에 먼저 나온다.' : '이 책에 담은 말이 없다.'}</p>
+        <p>{list === null ? '아직 담은 말이 없어요. 한자 카드에서 「담기」를 누르면 여기 쌓이고, 연습에 먼저 나와요.' : '이 책에는 아직 담은 말이 없어요.'}</p>
       )}
-      {!saved && <p role="alert">이 브라우저가 저장을 막아 단어장이 남지 않는다.</p>}
+      {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 단어장이 남지 않아요.</p>}
 
       <section className="same">
         <ul>

@@ -46,13 +46,13 @@ export function Judge({ word, ask = false }: { word: Word; ask?: boolean }) {
     <div className={ask ? 'judge row' : 'judge'} role="group" aria-label={`${word.headword} ${word.reading} 뜻 판정`}>
       {ask && <span>뜻 검수</span>}
       <button type="button" aria-pressed={vote?.verdict === 'ok'} onClick={() => toggle('ok')}>
-        맞음
+        맞아요
       </button>
       <button type="button" aria-pressed={vote?.verdict === 'unsure'} onClick={() => toggle('unsure')}>
-        애매
+        애매해요
       </button>
       <button type="button" aria-pressed={vote?.verdict === 'fix'} onClick={() => setDraft(koOf(word, votes) ?? '')}>
-        {vote?.verdict === 'fix' ? '고침' : '고치기'}
+        {vote?.verdict === 'fix' ? '고쳤어요' : '고치기'}
       </button>
       {vote?.verdict === 'fix' && (
         <button type="button" onClick={() => setVotes({ [word.key]: null })}>

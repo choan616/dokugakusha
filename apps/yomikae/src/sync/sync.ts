@@ -40,7 +40,7 @@ export async function syncNow(drive: DriveClient, deviceId: string, local: Local
   for (const f of files) {
     const b = fromBackup(await drive.read(f.id))
     if (b) received += (await local.absorb(b)).events
-    else if (f === mine) throw new Error('Drive의 백업을 읽을 수 없어 덮어쓰지 않았다. 앱을 새 판으로 바꾸고 다시 시도한다.')
+    else if (f === mine) throw new Error('Drive의 백업을 읽을 수 없어 덮어쓰지 않았어요. 앱을 새 버전으로 바꾸고 다시 시도해 주세요.')
   }
   const all = local.collect()
   await drive.write(fileOf(deviceId), toBackup(all), mine?.id)

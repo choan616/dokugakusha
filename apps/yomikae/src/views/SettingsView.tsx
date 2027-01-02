@@ -56,7 +56,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
           <h2>소리</h2>
           <RangeRow label="빠르기" value={s.rate} {...RANGE.rate} show={(v) => `${v.toFixed(2)}배`} onCommit={(v) => setSetting('rate', v)} />
           <Voice value={s.voice} />
-          <Row label="들어 보기" value={<span lang="ja">あせる</span>} onClick={() => speak('あせる')} />
+          <Row label="들어보기" value={<span lang="ja">あせる</span>} onClick={() => speak('あせる')} />
         </section>
       )}
 
@@ -74,17 +74,17 @@ export function SettingsView({ dict }: { dict: Dict }) {
         <h2>앱 정보</h2>
         {!installed && (
           <MoreRow label="홈 화면에 설치">
-            <p>아이폰은 사파리의 공유 단추에서, 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」를 누른다. 설치한 앱은 연결이 없어도 열린다.</p>
-            <p>아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 위의 백업으로 옮긴다.</p>
+            <p>아이폰은 사파리의 공유 단추에서, 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」를 눌러 주세요. 설치한 앱은 인터넷이 없어도 열려요.</p>
+            <p>아이폰은 설치한 앱과 사파리의 저장소가 달라요. 여기서 남긴 기록은 위의 백업으로 옮겨 주세요.</p>
           </MoreRow>
         )}
         <MoreRow label="데이터 출처">
           <p>
-            단어와 영어 뜻은 JMdict({dict.source.replace('JMdict ', '')} 판), 상용한자 구분과 음독은 KANJIDIC2다. Electronic Dictionary Research and
-            Development Group의 자료이며 CC BY-SA 4.0으로 쓴다.
+            단어와 영어 뜻은 JMdict({dict.source.replace('JMdict ', '')} 판), 상용한자 구분과 음독은 KANJIDIC2예요. Electronic Dictionary Research and
+            Development Group의 자료이며 CC BY-SA 4.0으로 써요.
           </p>
-          <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 쓴다. 문장 번호는 한자 카드의 예문 아래에 있다.</p>
-          <p>글꼴은 Noto Serif JP다(SIL Open Font License 1.1).</p>
+          <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요.</p>
+          <p>글꼴은 Noto Serif JP예요(SIL Open Font License 1.1).</p>
         </MoreRow>
       </section>
       <TabBar at="settings" />
@@ -96,7 +96,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
 function Voice({ value }: { value: string }) {
   const count = useSyncExternalStore(onVoices, () => listVoices().length)
   if (count < 2) return null
-  const options = [['', '알아서 고름'], ...listVoices().map((v) => [v.id, v.label])] as [string, string][]
+  const options = [['', '자동'], ...listVoices().map((v) => [v.id, v.label])] as [string, string][]
   return <PickRow label="음성" value={options.some(([id]) => id === value) ? value : ''} options={options} onPick={(v) => setSetting('voice', v)} />
 }
 
@@ -116,24 +116,24 @@ function BackupSection() {
 
   const exportAll = async () => {
     const name = backupFilename(new Date())
-    if (await saveFile(name, toBackup(collect()), 'application/json')) setNote(`${name} 로 내보냈다.`)
+    if (await saveFile(name, toBackup(collect()), 'application/json')) setNote(`${name} 로 내보냈어요.`)
   }
   const importFile = async (file: File) => {
     const b = fromBackup(await file.text())
-    if (!b) return setNote('yomikae에서 내보낸 파일이 아니다.')
+    if (!b) return setNote('yomikae에서 내보낸 파일이 아니에요.')
     const n = await absorb(b)
-    setNote(`새로 합친 것은 단어장 ${n.notes}개, 판정 ${n.votes}개, 답 기록 ${n.events}개다.`)
+    setNote(`단어장 ${n.notes}개, 판정 ${n.votes}개, 답 기록 ${n.events}개를 새로 합쳤어요.`)
   }
 
   // 백업한 뒤에 푼 것이 있을 때만 알린다
-  const behind = last !== null && since > 0 ? `백업한 뒤에 푼 답 ${since}개가 아직 담기지 않았다.` : null
+  const behind = last !== null && since > 0 ? `백업한 뒤에 푼 답 ${since}개는 아직 안 올렸어요.` : null
   return (
     <section>
       <h2>백업</h2>
       {driveReady && (
         <Row
-          label="Google Drive와 맞추기"
-          value={sync.running ? '맞추는 중' : last === null ? '한 적 없음' : WHEN.format(last)}
+          label="Google Drive 동기화"
+          value={sync.running ? '동기화 중…' : last === null ? '아직 안 했어요' : WHEN.format(last)}
           disabled={sync.running}
           onClick={() => void backUp()}
         />
@@ -152,7 +152,7 @@ function BackupSection() {
         }}
       />
       <p className="row-note" role={sync.failed ? 'alert' : undefined} aria-live="polite">
-        {note ?? sync.message ?? behind ?? '기록은 이 기기에만 있다. 불러오면 지금 것과 합친다.'}
+        {note ?? sync.message ?? behind ?? '기록은 이 기기에만 있어요. 불러오면 지금 것과 합쳐요.'}
       </p>
     </section>
   )

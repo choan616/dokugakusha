@@ -59,7 +59,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
         {kind === 'tail' && meaning}
         {done || kind === 'tail' ? (
           <div className="pick">
-            <div className="word" role="img" aria-label={done ? `${word.headword}, 읽기 ${word.reading}` : `${card.kanji}, 꼬리를 고른다`}>
+            <div className="word" role="img" aria-label={done ? `${word.headword}, 읽기 ${word.reading}` : `${card.kanji}, 꼬리를 골라 주세요`}>
               <WordStand word={done ? word : { ...word, headword: card.kanji, tail: '' }} ruby={done ? word.stem : ''} />
             </div>
             {!done && (
@@ -81,7 +81,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
         {done && (
           <div className="outcome">
             <p className="verdict">
-              {ok ? '맞음' : picked === '' ? '모르겠다' : '틀림'}
+              {ok ? '정답' : picked === '' ? '넘김' : '오답'}
               {!ok && picked !== '' && <s lang="ja">{picked}</s>}
             </p>
             <SpeakButton reading={word.reading} />
@@ -141,7 +141,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
               </div>
             )}
             <button type="button" className="text-button" onClick={() => pick('')}>
-              모르겠다
+              모르겠어요
             </button>
           </>
         )}

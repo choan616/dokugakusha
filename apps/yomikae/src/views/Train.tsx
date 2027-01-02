@@ -21,7 +21,7 @@ export function Train({ dict }: { dict: Dict }) {
 
   const diagnose = (
     <Row href={DIAGNOSE_HREF} title="수준 진단" specimen="段">
-      {!diagnosis ? '어느 단계의 읽기부터 흔들리는지 찾는다' : shaky ? `지난번에는 「${LEVEL_NAME[shaky]}」부터 흔들렸다` : '지난번에는 네 단계가 모두 안정되어 있었다'}
+      {!diagnosis ? '어느 단계의 읽기부터 흔들리는지 찾아요' : shaky ? `지난번에는 「${LEVEL_NAME[shaky]}」부터 흔들렸어요` : '지난번에는 네 단계가 모두 안정이었어요'}
     </Row>
   )
   return (
@@ -39,7 +39,7 @@ export function Train({ dict }: { dict: Dict }) {
             </span>
           }
         >
-          {due > 0 ? `오늘 복습할 말 ${due}개` : '꼬리를 보고 한자의 읽기를 친다'}
+          {due > 0 ? `오늘 복습할 말 ${due}개` : '꼬리를 보고 한자의 읽기를 써요'}
         </Row>
         <Row
           href={TAIL_HREF}
@@ -50,7 +50,7 @@ export function Train({ dict }: { dict: Dict }) {
             </span>
           }
         >
-          뜻에 맞는 꼬리를 고른다
+          뜻에 맞는 꼬리를 골라요
         </Row>
         <Row
           href={SOUND_HREF}
@@ -63,7 +63,7 @@ export function Train({ dict }: { dict: Dict }) {
             </span>
           }
         >
-          같은 소리에 맞는 한자를 고른다
+          같은 소리에 맞는 한자를 골라요
         </Row>
         {missed > 0 && (
           <Row

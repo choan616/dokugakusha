@@ -38,7 +38,7 @@ export function Report({ dict }: { dict: Dict }) {
         <h1>리포트</h1>
         <div className="summary">
           <p className="lead">
-            {r.total}개 중 {r.everRight}개를 읽어 냈다.
+            {r.total}개 중 {r.everRight}개를 읽어 냈어요.
           </p>
           <div className="meter" aria-hidden="true">
             <span style={{ width: `${(100 * r.everRight) / r.total}%` }} />
@@ -52,13 +52,13 @@ export function Report({ dict }: { dict: Dict }) {
       <section>
         <h2>단계</h2>
         <p className="lead">
-          {shaky ? `「${LEVEL_NAME[shaky.level]}」에서 흔들린다.` : judged ? '지금까지 푼 단계는 안정되어 있다.' : '아직 판정할 만큼 풀지 않았다.'}
+          {shaky ? `「${LEVEL_NAME[shaky.level]}」에서 흔들려요.` : judged ? '지금까지 푼 단계는 안정이에요.' : '아직 수준을 말할 만큼 안 풀었어요.'}
         </p>
         <ul className="levels">
           {r.levels.map((l) => (
             <li key={l.level}>
               <span>{LEVEL_NAME[l.level]}</span>
-              <span className="quiet">{l.seen === 0 ? '풀지 않음' : `최근 ${l.seen}개 중 ${l.correct}개`}</span>
+              <span className="quiet">{l.seen === 0 ? '안 풀었어요' : `최근 ${l.seen}개 중 ${l.correct}개`}</span>
               <span className="meter" aria-hidden="true">
                 <span style={{ width: l.seen > 0 ? `${(100 * l.correct) / l.seen}%` : 0 }} />
               </span>
@@ -69,7 +69,7 @@ export function Report({ dict }: { dict: Dict }) {
 
       {r.mistakes.length > 0 && (
         <section>
-          <h2>왜 틀리는가</h2>
+          <h2>왜 틀렸을까요</h2>
           <ul className="mistakes">
             {r.mistakes.map((m) => (
               <li key={m.type}>
@@ -139,7 +139,7 @@ export function Report({ dict }: { dict: Dict }) {
 
       <section>
         <h2>읽기 지도</h2>
-        <p className="quiet">꼬리에 따라 읽기가 갈리는 한자다. 읽을 수 있는 꼬리가 늘수록 진해진다.</p>
+        <p className="quiet">꼬리에 따라 읽기가 갈리는 한자예요. 읽을 수 있는 꼬리가 늘수록 진해져요.</p>
         <div className="map" lang="ja">
           {r.map.map(({ card, known }) => (
             <a

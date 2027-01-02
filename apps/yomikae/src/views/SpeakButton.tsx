@@ -4,6 +4,6 @@ import { canSpeak, speak } from '../speech.ts'
 export const SpeakButton = ({ reading }: { reading: string }) =>
   canSpeak ? (
     <button type="button" className="text-button strong" onClick={() => speak(reading)}>
-      듣기
+      소리 듣기
     </button>
   ) : null

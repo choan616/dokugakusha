@@ -51,11 +51,11 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
           ))}
           {found.missing.length > 0 && (
             <p className="quiet">
-              <span lang="ja">{found.missing.join('・')}</span> 카드는 없다. 이 사전에는 한자 하나에 가나 꼬리가 붙는 말만 있다.
+              <span lang="ja">{found.missing.join('・')}</span> 카드는 없어요. 이 사전에는 한자 하나에 가나 꼬리가 붙는 말만 있어요.
             </p>
           )}
           {found.hits.length === 0 && found.missing.length === 0 && (
-            <p className="quiet">찾은 말이 없다. 책에서 본 말이면 한자 한 글자만 넣어도 된다.</p>
+            <p className="quiet">찾은 말이 없어요. 책에서 본 말이면 한자 한 글자만 넣어도 돼요.</p>
           )}
         </section>
       )}
