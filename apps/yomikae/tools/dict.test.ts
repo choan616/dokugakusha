@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { create, type Font } from 'fontkit'
 import type { Dict } from '../src/dict/types.ts'
-import { japaneseCharsOf } from './lib/chars.ts'
+import { japaneseCharsOf, koreanCharsOf } from './lib/chars.ts'
+import { screenTexts } from './lib/screen-text.ts'
 import { buildDict, type KanjiInfo, type Meaning } from './lib/dict.ts'
 import type { Word } from './lib/extract.ts'
 
@@ -20,9 +21,17 @@ test('public/dict 는 지금의 단어·뜻 파일로 만든 것이다 (다르�
 })
 
 test('폰트에 사전의 일본어 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
-  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomikae-mincho.woff2'))) as Font
+  const font = create(readFileSync(join(ROOT, 'public', 'fonts', 'yomikae-gothic.woff2'))) as Font
   const missing = [...japaneseCharsOf(built)].filter((c) => !font.hasGlyphForCodePoint(c.codePointAt(0)!))
   assert.deepEqual(missing, [])
+})
+
+test('한글 폰트에 화면과 뜻의 글자가 모두 있다 (빠지면 npm run build:fonts)', () => {
+  const chars = koreanCharsOf(...screenTexts(ROOT))
+  for (const name of ['yomikae-ko-regular.woff2', 'yomikae-ko-bold.woff2']) {
+    const font = create(readFileSync(join(ROOT, 'public', 'fonts', name))) as Font
+    assert.deepEqual([...chars].filter((c) => !font.hasGlyphForCodePoint(c.codePointAt(0)!)), [], name)
+  }
 })
 
 test('읽기가 갈리는 한자의 단어에는 모두 한국어 뜻이 있다', () => {

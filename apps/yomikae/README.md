@@ -26,7 +26,8 @@
 
 - `jmdict-examples-eng-*.json.tgz` — 단어, 영어 뜻, 예문. 압축을 푼다
 - `kanjidic2-en-*.json.tgz` — 상용한자 여부. 압축을 푼다
-- `fonts/NotoSerifJP-Medium.ttf` — Google Fonts 의 Noto Serif JP 굵기 500. 글자가 늘어 폰트를 다시 만들 때만 필요하다
+- `fonts/NotoSansJP-Bold.otf` — notofonts/noto-cjk 의 `Sans/SubsetOTF/JP`
+- `fonts/Pretendard-Regular.woff2`, `Pretendard-Bold.woff2` — orioncactus/pretendard 의 `web/static/woff2`. 폰트 셋은 글자가 늘어 다시 만들 때만 필요하다
 
 앞의 둘은 jmdict-simplified 저장소(scriptin/jmdict-simplified)의 릴리스에 있다. 지금 `data/words.json` 은
 릴리스 `3.6.2+20261221203755` 로 만들었다.
@@ -41,7 +42,7 @@ npm test -w apps/yomikae
 npm run build -w apps/yomikae
 npm run build:words -w apps/yomikae      # data/raw → data/words.json
 npm run build:dict -w apps/yomikae       # words.json + meanings.json → public/dict/words.json
-npm run build:fonts -w apps/yomikae      # 사전의 글자만 담은 폰트
+npm run build:fonts -w apps/yomikae      # 화면에 나오는 글자만 담은 폰트
 npm run build:icon -w apps/yomikae       # public/icons/icon.svg. PNG 는 이것을 브라우저로 그려 만든다
 ```
 
@@ -64,4 +65,4 @@ npm run build:dict -w apps/yomikae
 - 단어·영어 뜻은 JMdict, 한자 정보는 KANJIDIC2 (EDRDG, CC BY-SA 4.0)
 - 예문은 Tatoeba (CC BY). 문장 번호를 `tatoeba` 필드에 남긴다
 - 한국어 뜻은 이 저장소에서 쓴다 (`data/meanings.json`)
-- 폰트는 Noto Serif JP 서브셋 (SIL OFL 1.1, `public/fonts/LICENSES.txt`)
+- 폰트는 Noto Sans JP 와 Pretendard 서브셋 (SIL OFL 1.1, `public/fonts/LICENSES.txt`)

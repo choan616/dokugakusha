@@ -1,26 +1,40 @@
-/* 앱 전체 모양 — 젖은 이끼빛 바탕에 먹, 색은 꼬리에만 쓴다. 상자로 감싸지 않고 글자 크기와 여백으로 가른다 */
+/* 앱 전체 모양 — 흰 바탕에 굵은 먹 글자, 색은 꼬리에만 쓴다. 상자로 감싸지 않고 글자 크기와 여백으로 가른다 */
 
+/* 글꼴은 요메나이와 같다. 일본어는 굵은 것 하나만 쓴다 */
 @font-face {
-  font-family: 'Yomikae Mincho';
-  src: url('/fonts/yomikae-mincho.woff2') format('woff2');
-  font-weight: 500;
+  font-family: 'Yomikae Gothic';
+  src: url('/fonts/yomikae-gothic.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Yomikae KO';
+  src: url('/fonts/yomikae-ko-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Yomikae KO';
+  src: url('/fonts/yomikae-ko-bold.woff2') format('woff2');
+  font-weight: 700;
   font-display: swap;
 }
 
 :root {
   color-scheme: light dark;
-  --ground: #dde4dc;
-  --ink: #14201b;
-  --ink-2: #47564f;
-  --line: #b3c0b5;
+  --ground: #ffffff;
+  --ink: #141417;
+  --ink-2: #5b5b63;
+  --line: #d6d6db;
   /* 꼬리. 앱에서 유일한 색이라 꼬리가 아닌 것에는 쓰지 않는다 */
-  --tail: #a3195b;
-  /* 자판. 바탕보다 밝게 띄워 글자판으로 읽힌다 */
-  --key: #edf1eb;
+  --tail: #b0135f;
+  /* 자판. 바탕과 다른 밝기로 띄워 글자판으로 읽힌다 */
+  --key: #f1f1f4;
   --slow: 620ms cubic-bezier(0.22, 0.8, 0.3, 1);
-  --ja: 'Yomikae Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', serif;
+  --ja: 'Yomikae Gothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'YuGothic', sans-serif;
+  --ko: 'Yomikae KO', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 
-  font-family: system-ui, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-family: var(--ko);
   font-size: 17px;
   line-height: 1.6;
   background: var(--ground);
@@ -32,12 +46,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --ground: #0f1916;
-    --ink: #e2eae3;
-    --ink-2: #9db0a5;
-    --line: #33443c;
+    --ground: #111114;
+    --ink: #ededf0;
+    --ink-2: #a3a3ab;
+    --line: #343439;
     --tail: #f386b6;
-    --key: #1d2b26;
+    --key: #222227;
   }
 }
 /* 설정에서 고른 모양. 위의 어두운 색과 같은 값이다 */
@@ -46,12 +60,12 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ground: #0f1916;
-  --ink: #e2eae3;
-  --ink-2: #9db0a5;
-  --line: #33443c;
+  --ground: #111114;
+  --ink: #ededf0;
+  --ink-2: #a3a3ab;
+  --line: #343439;
   --tail: #f386b6;
-  --key: #1d2b26;
+  --key: #222227;
 }
 
 *,
@@ -105,7 +119,7 @@ button {
 }
 :lang(ja) {
   font-family: var(--ja);
-  font-weight: 500;
+  font-weight: 700;
 }
 small {
   font-size: 0.8rem;
@@ -349,7 +363,7 @@ summary.row::after {
 .find-input {
   width: 100%;
   height: 60px;
-  font-family: system-ui, var(--ja), 'Apple SD Gothic Neo', sans-serif;
+  font-family: 'Yomikae KO', var(--ja);
   font-size: 1.5rem;
   border-bottom: 2px solid var(--ink);
   outline: none;
