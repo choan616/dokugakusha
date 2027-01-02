@@ -88,7 +88,7 @@ export function buildReport(dict: Dict, pool: Pool, log: Log, states: States, no
   const readings = answers.filter((a) => a.e.cardType === 'reading')
 
   const levels = LEVELS.map((level) => {
-    const recent = readings.filter((a) => levelOf(a.card, a.word) === level).slice(-WINDOW)
+    const recent = readings.filter((a) => levelOf(a.word) === level).slice(-WINDOW)
     return { level, seen: recent.length, correct: recent.filter((a) => a.e.correct).length }
   })
 

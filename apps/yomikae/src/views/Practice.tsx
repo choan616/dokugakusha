@@ -29,7 +29,7 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
   const [first] = useState<Word[]>(() => {
     const states = replay(log)
     const size = getSettings().kanji
-    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 4) : 1, Date.now(), Math.random, size)
+    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 5) : 1, Date.now(), Math.random, size)
     const book = of.kind === 'list' ? new Set(savedWords(notes, dict.cards, of.name ?? undefined).map((x) => x.word.key)) : null
     return makeDrill(
       pool.filter(({ word }) => (book ? book.has(word.key) : states.get(word.key)?.missed)),

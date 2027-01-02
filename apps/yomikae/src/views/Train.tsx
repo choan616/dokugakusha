@@ -21,7 +21,7 @@ export function Train({ dict }: { dict: Dict }) {
 
   const diagnose = (
     <Row href={DIAGNOSE_HREF} title="수준 진단" specimen="段">
-      {!diagnosis ? '어느 단계의 읽기부터 흔들리는지 찾아요' : shaky ? `지난번에는 「${LEVEL_NAME[shaky]}」부터 흔들렸어요` : '지난번에는 네 단계가 모두 안정이었어요'}
+      {!diagnosis ? '어느 코스부터 읽기가 흔들리는지 찾아요' : shaky ? `지난번에는 「${LEVEL_NAME[shaky]}」부터 흔들렸어요` : '지난번에는 다섯 코스가 모두 안정이었어요'}
     </Row>
   )
   return (

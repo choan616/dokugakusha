@@ -7,7 +7,7 @@ import type { Dict, Word } from './dict/types.ts'
 import { answerEvent } from './events.fixture.ts'
 import { mergeLog, newEventId, type ReviewEvent } from './events.ts'
 import { classify } from './mistakes.ts'
-import { levelOf } from './quiz.ts'
+import { LEVELS, levelOf } from './quiz.ts'
 import { buildReport, wrongWords } from './report.ts'
 import { KANJI_PER_SESSION, countDue, endOfDay, isDue, makeDrill, makePool, makeSession, replay } from './schedule.ts'
 
@@ -57,13 +57,16 @@ test('맞힐수록 간격이 늘고, 틀리면 바로 다시 볼 말이 된다',
   assert.deepEqual(replay([...log, answerEvent(k, true, at + 1, { source: 'retry' })]).get(k), before)
 })
 
-test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 낸다', () => {
-  for (let i = 1; i <= 50; i++) {
-    const words = makeSession(pool, new Map(), 1, T0, seeded(i))
-    assert.equal(words.length, KANJI_PER_SESSION * 2)
-    for (let p = 0; p < words.length; p += 2) {
-      assert.equal(words[p].headword[0], words[p + 1].headword[0])
-      assert.notEqual(words[p].stem, words[p + 1].stem)
+test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 내고, 짝은 한 코스 위까지만 붙인다', () => {
+  for (const start of LEVELS) {
+    for (let i = 1; i <= 30; i++) {
+      const words = makeSession(pool, new Map(), start, T0, seeded(i))
+      assert.equal(words.length, KANJI_PER_SESSION * 2)
+      for (let p = 0; p < words.length; p += 2) {
+        assert.equal(words[p].headword[0], words[p + 1].headword[0])
+        assert.notEqual(words[p].stem, words[p + 1].stem)
+      }
+      for (const w of words) assert.ok(levelOf(w) <= start + 1, `${start} ${w.headword}`)
     }
   }
 })
@@ -79,7 +82,8 @@ test('복습이 밀려 있어도 새 한자를 하나는 낸다', () => {
   const states = replay(late)
   for (let i = 1; i <= 20; i++) {
     const words = makeSession(pool, states, 1, T0, seeded(i))
-    assert.equal(new Set(words.filter((w) => !states.has(w.key)).map((w) => w.headword[0])).size, 1)
+    const fresh = new Set(words.filter((w) => !states.has(w.key)).map((w) => w.headword[0])).size
+    assert.ok(fresh >= 1 && fresh <= 2, `${fresh}`)
   }
 })
 
@@ -99,7 +103,7 @@ test('날마다 두 번 연습하면 모든 말을 만나고 복습이 끝없이
 
 test('시작 단계가 있으면 그보다 쉬운 말은 짝으로만 나온다', () => {
   const words = makeSession(pool, new Map(), 3, T0, seeded(5))
-  for (let p = 0; p < words.length; p += 2) assert.ok(words.slice(p, p + 2).some((w) => levelOf(cardOf(w), w) >= 3))
+  for (let p = 0; p < words.length; p += 2) assert.ok(words.slice(p, p + 2).some((w) => levelOf(w) >= 3))
 })
 
 test('오답의 까닭을 답에서 가려낸다', () => {
@@ -142,7 +146,7 @@ test('리포트는 맞힌 말과 오답을 세고, 한 번 더 푼 답은 세지
 
 test('단어장의 새 말은 연습에 먼저 나오고, 읽기가 갈리지 않는 한자의 말도 들어온다', () => {
   const plain = dict.cards.find((c) => !c.splits)!.words[0]
-  const hard = all.find((w) => levelOf(cardOf(w), w) === 4)!
+  const hard = all.find((w) => levelOf(w) === 5)!
   const withSaved = makePool(dict, new Set([plain.key, hard.key]))
   for (let i = 1; i <= 20; i++) {
     const words = makeSession(withSaved, new Map(), 1, T0, seeded(i))

@@ -73,7 +73,7 @@ const dueAt = (x: Item) => (x.state!.missed ? 0 : x.state!.card.due.getTime())
 /** 틀린 말과 기한이 된 말, 아직 안 푼 말, 기한이 안 된 말로 가른다 */
 function sortOut(pool: Pool, states: States, now: number, random: () => number) {
   const until = endOfDay(now)
-  const items: Item[] = shuffle(pool, random).map((x) => ({ ...x, level: levelOf(x.card, x.word), state: states.get(x.word.key) }))
+  const items: Item[] = shuffle(pool, random).map((x) => ({ ...x, level: levelOf(x.word), state: states.get(x.word.key) }))
   return {
     due: items.filter((x) => isDue(x.state, until)).sort((a, b) => dueAt(a) - dueAt(b)),
     unseen: items.filter((x) => !x.state),
@@ -81,30 +81,43 @@ function sortOut(pool: Pool, states: States, now: number, random: () => number) 
   }
 }
 
+/** 짝은 한 코스 위까지만 붙인다. 集まる 를 풀다가 갑자기 集る 가 나오지 않게 한다 */
+const PARTNER_STEP = 1
+
 /**
- * 한자를 `size` 개 고르고, 한자마다 읽기가 다른 두 말을 이어 낸다.
- * 순서는 틀린 말, 기한이 된 말, 새 말(단어장의 말, 진단에서 막힌 단계부터), 아직 기한이 안 된 말이다.
+ * `size` 의 두 배만큼 문제를 고른다. 한자마다 읽기가 다른 두 말을 이어 내고, 알맞은 짝이 없으면 하나만 낸다.
+ * 순서는 틀린 말, 기한이 된 말, 새 말(단어장의 말, 진단에서 막힌 코스부터), 아직 기한이 안 된 말이다.
  */
 export function makeSession(pool: Pool, states: States, start: Level, now: number, random: () => number, size = KANJI_PER_SESSION): Word[] {
   const { due, unseen, ahead } = sortOut(pool, states, now, random)
   const fresh = unseen.filter((x) => x.saved || x.level >= start).sort((a, b) => Number(b.saved) - Number(a.saved) || a.level - b.level)
   const easy = unseen.filter((x) => !x.saved && x.level < start)
 
-  const picked = new Map<string, Item>()
+  const partners = [...due, ...fresh, ...easy, ...ahead]
+  const partnerOf = new Map(
+    partners.map((x) => [
+      x,
+      partners.find((p) => p.card === x.card && p.word.stem !== x.word.stem && (p.state || p.saved || p.level <= Math.max(x.level, start) + PARTNER_STEP)),
+    ]),
+  )
+  // 코스가 같으면 짝이 있는 말을 먼저 낸다
+  fresh.sort((a, b) => Number(b.saved) - Number(a.saved) || a.level - b.level || Number(!partnerOf.get(a)) - Number(!partnerOf.get(b)))
+
+  const picked = new Map<string, Word[]>()
+  let count = 0
   const take = (list: readonly Item[], upTo: number) => {
     for (const x of list) {
-      if (picked.size >= upTo) return
-      if (!picked.has(x.card.kanji)) picked.set(x.card.kanji, x)
+      if (count >= upTo) return
+      if (picked.has(x.card.kanji)) continue
+      const other = partnerOf.get(x)
+      const words = other && upTo - count > 1 ? shuffle([x.word, other.word], random) : [x.word]
+      picked.set(x.card.kanji, words)
+      count += words.length
     }
   }
-  take(due, size - NEW_KANJI)
-  for (const list of [fresh, due, ahead, easy]) take(list, size)
-
-  const partners = [...due, ...fresh, ...easy, ...ahead]
-  return shuffle([...picked.values()], random).flatMap((x) => {
-    const other = partners.find((p) => p.card === x.card && p.word.stem !== x.word.stem)
-    return shuffle(other ? [x.word, other.word] : [x.word], random)
-  })
+  take(due, (size - NEW_KANJI) * 2)
+  for (const list of [fresh, due, ahead, easy]) take(list, size * 2)
+  return shuffle([...picked.values()], random).flat()
 }
 
 /** 정해 둔 말만으로 짜는 연습. 같은 한자의 말은 이어 낸다 */

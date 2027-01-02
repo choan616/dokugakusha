@@ -50,7 +50,7 @@ function orderByStem(words: readonly Word[]): Word[] {
   return heads.flatMap((h) => byStem.filter((w) => w.headword === h))
 }
 
-export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, info: Record<string, KanjiInfo>, source: string): Dict {
+export function buildDict(words: readonly Word[], meanings: Record<string, Meaning>, levels: Record<string, number>, info: Record<string, KanjiInfo>, source: string): Dict {
   const cards: KanjiCard[] = []
   for (const [kanji, group] of groupByKanji(words)) {
     cards.push({
@@ -72,6 +72,7 @@ export function buildDict(words: readonly Word[], meanings: Record<string, Meani
           en: w.glossEn.slice(0, MAX_EN),
           example: pickExample(w),
           common: w.common,
+          ...(levels[w.key] && { level: levels[w.key] }),
           ...(w.also && { also: w.also }),
           ...(voiceOf(w) && { voice: voiceOf(w)! }),
           ...(w.wrongTails.length > 0 && { wrongTails: w.wrongTails }),
