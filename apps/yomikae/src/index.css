@@ -512,42 +512,55 @@ summary.row::after {
   margin-bottom: auto;
 }
 .today-card {
+  /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
+  --k: min(31vw, 20svh, 156px);
+  --row: min(6px, 0.8svh);
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: var(--k) minmax(0, 1fr);
   align-items: center;
-  gap: 18px;
+  gap: var(--row) 18px;
 }
 .today-kanji {
-  /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
-  font-size: min(31vw, 20svh, 156px);
+  font-size: var(--k);
   line-height: 1;
 }
 .today-tails {
   display: flex;
   flex-direction: column;
-  gap: min(14px, 1.8svh);
+  row-gap: var(--row);
   font-size: min(1.85rem, 4.5svh);
-  line-height: 1.15;
+  line-height: 1.1;
 }
 .today-tails small {
   display: block;
-  line-height: 1.4;
+  line-height: 1.25;
 }
-.today.many .today-kanji {
-  font-size: min(27vw, 17svh, 140px);
+/* 나머지 꼬리는 한자 아래까지 두 줄로 나눠 쓴다. 오른쪽 줄은 먼저 나온 꼬리와 왼쪽 끝이 맞는다 */
+.today-rest {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  column-gap: 18px;
 }
-.today.many .today-tails {
-  flex-flow: row wrap;
-  gap: 8px 18px;
-  font-size: min(1.4rem, 3.4svh);
+.today-rest .in-turn {
+  animation-delay: calc(var(--i) * 70ms);
+}
+/* 네 글자 꼬리는 한자보다 조금 넓다. 꺾지 않고 사이 빈칸을 쓴다 */
+.today-tails .tail-ink {
+  white-space: nowrap;
+}
+/* 가운데에 두면 펼칠 때 한자가 위로 튄다. 접혔을 때의 가운데쯤에 윗자리를 못 박아 아래로만 늘어나게 한다 */
+.today.has-more {
+  margin-top: max(0px, calc(22svh - 82px));
+  padding-bottom: 6px;
+}
+.today .text-button {
+  justify-content: center;
 }
 @media (max-height: 600px) {
   .today {
     gap: 6px;
     padding: 10px 14px 14px;
-  }
-  .today-tails {
-    gap: 4px;
   }
   .today-tails small {
     overflow: hidden;
