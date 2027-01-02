@@ -1,12 +1,12 @@
 // 첫 화면 — 검색창 하나와 오늘의 한자 하나
-import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { Dict, KanjiCard, Word } from '../dict/types.ts'
 import { koOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { DIAGNOSE_HREF, PRACTICE_HREF, cardHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
-import { kanjiOfDay } from '../today.ts'
+import { kanjiOfDay, splitTails } from '../today.ts'
 import { useVotes } from '../votes.ts'
 import { rise } from './rise.ts'
 import { TabBar } from './TabBar.tsx'
@@ -73,38 +73,44 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
 
 function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | null }) {
   const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, new Date()))
-  const tails = card.words.filter((w, i, all) => all.findIndex((x) => x.headword === w.headword) === i)
-  // 生 처럼 꼬리가 많으면 뜻을 빼고 꼬리만 모은다
-  const many = tails.length > 4
+  const { first, rest } = useMemo(() => splitTails(card.words), [card])
+  const [open, setOpen] = useState(false)
+  const shown = open ? [...first, ...rest] : first
   const box = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
-    // 많으면 간격을 줄여 오래 기다리지 않게 한다
-    if (box.current) rise(box.current, many ? 2600 / tails.length : 850)
-  }, [many, tails.length])
+    if (box.current) rise(box.current, 850)
+  }, [card])
+  const tail = (w: Word, i: number, late = false) => (
+    <span key={w.key} className={late ? 'in-turn' : undefined} style={late ? ({ '--i': i } as CSSProperties) : undefined}>
+      <span lang="ja" className="tail-ink">
+        {w.tail}
+      </span>
+      <small>{koText(w)?.split(',')[0]}</small>
+    </span>
+  )
   return (
-    <section className={many ? 'today many' : 'today'} aria-labelledby="today-title">
+    <section className={rest.length > 0 ? 'today has-more' : 'today'} aria-labelledby="today-title">
       <h1 id="today-title" className="quiet">
         오늘의 한자
       </h1>
       <a
-        href={cardHref(tails[0].headword)}
+        href={cardHref(first[0].headword)}
         className="today-card"
-        aria-label={`${card.kanji}, ${tails.map((w) => w.headword).join(', ')}`}
+        aria-label={`${card.kanji}, ${shown.map((w) => w.headword).join(', ')}`}
       >
         <span className="today-kanji" lang="ja">
           {card.kanji}
         </span>
         <span className="today-tails" ref={box}>
-          {tails.map((w) => (
-            <span key={w.key}>
-              <span lang="ja" className="tail-ink">
-                {w.tail}
-              </span>
-              {!many && <small>{koText(w)?.split(',')[0]}</small>}
-            </span>
-          ))}
+          {first.map((w, i) => tail(w, i))}
         </span>
+        {open && <span className="today-tails today-rest">{rest.map((w, i) => tail(w, i, true))}</span>}
       </a>
+      {rest.length > 0 && (
+        <button type="button" className="text-button" aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? '접기' : `더 보기 (${rest.length}개 남음)`}
+        </button>
+      )}
     </section>
   )
 }
