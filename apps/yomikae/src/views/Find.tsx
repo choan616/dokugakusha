@@ -6,9 +6,9 @@ import { useDiagnosis, useLog } from '../logStore.ts'
 import { DIAGNOSE_HREF, PRACTICE_HREF, cardHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
-import { kanjiOfDay, splitTails } from '../today.ts'
+import { kanjiOfDay, tailPages } from '../today.ts'
 import { useVotes } from '../votes.ts'
-import { rise } from './rise.ts'
+import { calm, rise } from './rise.ts'
 import { TabBar } from './TabBar.tsx'
 import { usePool } from './usePool.ts'
 
@@ -71,48 +71,59 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
   )
 }
 
+/** 한자는 제자리에 두고 꼬리만 옆으로 넘긴다. 넘김은 손가락을 따라오도록 브라우저의 스크롤에 맡긴다 */
 function Today({ dict, koText }: { dict: Dict; koText: (w: Word) => string | null }) {
   const [card] = useState<KanjiCard>(() => kanjiOfDay(dict.cards, new Date()))
-  const { first, more } = useMemo(() => splitTails(card.words), [card])
-  const [opened, setOpened] = useState(0)
-  const shown = more.slice(0, opened)
-  const left = more.slice(opened).flat().length
-  const box = useRef<HTMLSpanElement>(null)
+  const pages = useMemo(() => tailPages(card.words), [card])
+  const [at, setAt] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  const firstPage = useRef<HTMLSpanElement>(null)
   useLayoutEffect(() => {
-    if (box.current) rise(box.current, 850)
+    if (firstPage.current) rise(firstPage.current, 850)
   }, [card])
-  const tail = (w: Word, i: number, late = false) => (
-    <span key={w.key} className={late ? 'in-turn' : undefined} style={late ? ({ '--i': i } as CSSProperties) : undefined}>
-      <span lang="ja" className="tail-ink">
-        {w.tail}
-      </span>
-      <small>{koText(w)?.split(',')[0]}</small>
-    </span>
-  )
+  const width = () => firstPage.current!.parentElement!.offsetWidth
+  const turnTo = (i: number) => track.current?.scrollTo({ left: i * width(), behavior: calm() ? 'auto' : 'smooth' })
   return (
-    <section className={more.length > 0 ? 'today has-more' : 'today'} aria-labelledby="today-title">
+    <section className="today" aria-labelledby="today-title">
       <h1 id="today-title" className="quiet">
         오늘의 한자
       </h1>
-      <a
-        href={cardHref(first[0].headword)}
-        className="today-card"
-        aria-label={`${card.kanji}, ${[...first, ...shown.flat()].map((w) => w.headword).join(', ')}`}
-      >
-        <span className="today-kanji" lang="ja">
-          {card.kanji}
-        </span>
-        <span className="today-tails" ref={box}>
-          {first.map((w, i) => tail(w, i))}
-        </span>
-        {opened > 0 && (
-          <span className="today-tails today-rest">{shown.map((step) => step.map((w, i) => tail(w, i, true)))}</span>
-        )}
-      </a>
-      {more.length > 0 && (
-        <button type="button" className="text-button" aria-expanded={opened > 0} onClick={() => setOpened(left > 0 ? opened + 1 : 0)}>
-          {left > 0 ? `더 보기 (${left}개 남음)` : '접기'}
-        </button>
+      <div className="today-card">
+        <div className="today-track" ref={track} onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / width()))}>
+          <div className="today-row">
+            {/* 같은 곳으로 가는 링크가 옆 장에 있어 읽어 주는 기기에는 숨긴다 */}
+            <a href={cardHref(pages[at][0].headword)} className="today-kanji" lang="ja" aria-hidden="true" tabIndex={-1}>
+              {card.kanji}
+            </a>
+            {pages.map((page, p) => (
+              <a
+                key={p}
+                href={cardHref(page[0].headword)}
+                className="today-page"
+                aria-label={`${card.kanji}, ${page.map((w) => w.headword).join(', ')}`}
+                onFocus={() => turnTo(p)}
+              >
+                <span className="today-tails" ref={p === 0 ? firstPage : undefined}>
+                  {page.map((w, i) => (
+                    <span key={w.key} style={{ '--i': i } as CSSProperties}>
+                      <span lang="ja" className="tail-ink">
+                        {w.tail}
+                      </span>
+                      <small>{koText(w)?.split(',')[0]}</small>
+                    </span>
+                  ))}
+                </span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+      {pages.length > 1 && (
+        <div className="dots" role="group" aria-label="꼬리 넘기기">
+          {pages.map((_, p) => (
+            <button key={p} type="button" aria-label={`${pages.length}장 중 ${p + 1}장`} aria-current={p === at || undefined} onClick={() => turnTo(p)} />
+          ))}
+        </div>
       )}
     </section>
   )

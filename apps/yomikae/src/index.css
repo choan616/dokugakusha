@@ -505,6 +505,9 @@ summary.row::after {
   background: var(--face);
 }
 .today h1 {
+  /* 한자의 바탕이 트랙의 위 여백까지 올라와 제목과 겹친다 */
+  position: relative;
+  z-index: 2;
   font-weight: 400;
   color: color-mix(in oklab, var(--tail) 55%, var(--ink));
 }
@@ -515,14 +518,50 @@ summary.row::after {
   /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
   --k: min(31vw, 20svh, 156px);
   --row: min(6px, 0.8svh);
-  display: grid;
-  grid-template-columns: var(--k) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--row) 18px;
+  --stem: calc(var(--k) + 18px);
+  container-type: inline-size;
 }
+/* 오른쪽은 카드 끝까지 써서 꼬리가 여백에서 잘리지 않게 한다. 위아래 여백은 꼬리가 솟아오를 자리다 */
+.today-track {
+  margin: -18px -16px -18px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: var(--stem);
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.today-track::-webkit-scrollbar {
+  display: none;
+}
+.today-row {
+  display: flex;
+  width: max-content;
+}
+/* 한자는 트랙 안에서 왼쪽에 붙어 있다. 트랙 안이라 한자 위에서 밀어도 넘어가고, 넘어가는 꼬리는 한자 뒤로 들어가며 옅어진다 */
 .today-kanji {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  align-items: center;
+  width: var(--stem);
+  /* 글꼴의 위아래 여백이 트랙을 세로로 늘리지 않게 잘라 낸다 */
+  overflow: clip;
   font-size: var(--k);
   line-height: 1;
+  background: linear-gradient(to left, transparent, var(--face) 18px);
+}
+.today-page {
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-height: calc(var(--k) + 36px);
+  width: calc(100cqi + 16px - var(--stem));
+  padding: 18px 16px 18px 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 .today-tails {
   display: flex;
@@ -535,32 +574,54 @@ summary.row::after {
   display: block;
   line-height: 1.25;
 }
-/* 나머지 꼬리는 한자 아래까지 두 줄로 나눠 쓴다. 오른쪽 줄은 먼저 나온 꼬리와 왼쪽 끝이 맞는다 */
-.today-rest {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: subgrid;
-  column-gap: 18px;
+/* 넘기면 꼬리가 하나씩 뒤따라 들어온다. 스크롤에 물려 있어 손가락을 멈추면 함께 멈춘다 */
+@supports (animation-timeline: view(inline)) {
+  .today-page:not(:first-child) .today-tails > span {
+    animation: follow linear both;
+    animation-timeline: view(inline);
+    animation-range: cover 0% contain 0%;
+  }
 }
-.today-rest .in-turn {
-  animation-delay: calc(var(--i) * 160ms);
+@keyframes follow {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--i) * 40px));
+  }
 }
 /* 네 글자 꼬리는 한자보다 조금 넓다. 꺾지 않고 사이 빈칸을 쓴다 */
 .today-tails .tail-ink {
   white-space: nowrap;
 }
-/* 가운데에 두면 펼칠 때 한자가 위로 튄다. 접혔을 때의 가운데쯤에 윗자리를 못 박아 아래로만 늘어나게 한다 */
-.today.has-more {
-  margin-top: max(0px, calc(22svh - 82px));
-  padding-bottom: 6px;
-}
-.today .text-button {
+/* 몇 번째 장인지 알리는 점. 요메나이의 점 줄과 같은 크기이고, 누르는 자리는 더 넓다 */
+.dots {
+  display: flex;
   justify-content: center;
+  margin: -4px 0 -18px;
+}
+.dots button {
+  display: grid;
+  place-items: center;
+  min-width: 28px;
+  min-height: 44px;
+}
+.dots button::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--face), var(--tail) 35%);
+  transition:
+    width 300ms,
+    background 300ms;
+}
+.dots [aria-current]::before {
+  width: 16px;
+  background: var(--tail);
 }
 @media (max-height: 600px) {
   .today {
     gap: 6px;
-    padding: 10px 14px 14px;
+    padding: 10px 16px 14px;
   }
   .today-tails small {
     overflow: hidden;
