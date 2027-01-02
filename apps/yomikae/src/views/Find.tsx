@@ -4,11 +4,13 @@ import type { Dict, KanjiCard } from '../dict/types.ts'
 import { isReviewable, koOf, voteOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { useNotes } from '../notesStore.ts'
+import { savedWords } from '../notes.ts'
 import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, cardHref, reviewHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
+import { usePool } from './usePool.ts'
 
 /** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
 const installed =
@@ -16,11 +18,13 @@ const installed =
 
 export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQuery: (q: string) => void }) {
   const votes = useVotes()
-  const noteCount = Object.keys(useNotes()).length
+  const notes = useNotes()
+  const noteCount = useMemo(() => savedWords(notes, dict.cards).length, [notes, dict])
+  const pool = usePool(dict)
   const diagnosed = useDiagnosis() !== null
   const log = useLog()
   const [now] = useState(() => Date.now())
-  const due = useMemo(() => countDue(dict, replay(log), endOfDay(now)), [dict, log, now])
+  const due = useMemo(() => countDue(pool, replay(log), endOfDay(now)), [pool, log, now])
   const q = useDeferredValue(query)
   const found = useMemo(() => search(dict, q, (w) => koOf(w, votes)), [dict, q, votes])
   const drafts = useMemo(() => dict.cards.flatMap((c) => c.words).filter(isReviewable), [dict])
@@ -76,7 +80,7 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
             {diagnosed ? '리포트' : '읽기 연습'}
           </a>
           <a href={NOTES_HREF} className="text-button strong">
-            내 노트{noteCount > 0 && ` ${noteCount}`}
+            단어장{noteCount > 0 && ` ${noteCount}`}
           </a>
           {drafts.length > 0 && (
             <a href={reviewHref()} className="text-button strong">
@@ -92,7 +96,7 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
               앱은 연결이 없어도 열린다.
             </p>
             <p>
-              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 노트와 판정은 「내 노트」에서 파일로 내보내 설치한
+              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 「단어장」에서 파일로 내보내 설치한
               앱에서 불러온다.
             </p>
           </details>

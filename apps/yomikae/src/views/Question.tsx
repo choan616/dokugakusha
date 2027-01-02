@@ -7,6 +7,7 @@ import { koOf } from '../review.ts'
 import { finishRomaji, typeRomaji } from '../romaji.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
+import { SpeakButton } from './SpeakButton.tsx'
 import { Keypad, usePhysicalKeys } from './Keypad.tsx'
 import { WordStand } from './WordStand.tsx'
 
@@ -75,6 +76,7 @@ export function Question({ card, word, feedback, before, note, onAnswer, onNext 
               )}
             </p>
           )}
+          {result && <SpeakButton reading={word.reading} />}
           {hint && (
             <p className="quiet" role="alert">
               {hint}

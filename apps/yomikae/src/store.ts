@@ -1,4 +1,4 @@
-// 이 기기에 값 하나를 저장하고 바뀌면 화면에 알리는 저장소 — 뜻 판정과 노트가 함께 쓴다
+// 이 기기에 값 하나를 저장하고 바뀌면 화면에 알리는 저장소 — 뜻 판정과 단어장이 함께 쓴다
 import { useSyncExternalStore } from 'react'
 
 export interface Store<T> {

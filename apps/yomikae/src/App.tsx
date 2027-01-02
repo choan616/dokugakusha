@@ -4,6 +4,7 @@ import { applyUpdate, useUpdateReady } from './appUpdate.ts'
 import type { Dict } from './dict/types.ts'
 import { loadLog } from './logStore.ts'
 import { useRoute } from './route.ts'
+import { Browse } from './views/Browse.tsx'
 import { CardView } from './views/Card.tsx'
 import { Diagnose } from './views/Diagnose.tsx'
 import { Find } from './views/Find.tsx'
@@ -71,8 +72,9 @@ function Screen() {
   if (!dict) return <main className="page" aria-busy="true" />
   if (route.view === 'card') return <CardView key={route.headword[0]} dict={dict} headword={route.headword} />
   if (route.view === 'review') return <Review key={route.kanji} dict={dict} kanji={route.kanji} />
-  if (route.view === 'notes') return <NotesView dict={dict} />
-  if (route.view === 'practice') return <Practice dict={dict} />
+  if (route.view === 'notes') return <NotesView dict={dict} list={route.list} />
+  if (route.view === 'practice') return <Practice key={JSON.stringify(route.of)} dict={dict} of={route.of} />
+  if (route.view === 'browse') return <Browse key={JSON.stringify(route.of)} dict={dict} of={route.of} />
   if (route.view === 'report') return <Report dict={dict} />
   if (route.view === 'diagnose') return <Diagnose dict={dict} />
   return <Find dict={dict} query={query} onQuery={setQuery} />

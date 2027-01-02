@@ -1,19 +1,22 @@
 // 한자 카드 — 한자는 그대로 서 있고 아래에서 고른 꼬리가 매달린다. 읽기는 눌러야 보인다
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
-import { MEMO_MAX } from '../notes.ts'
-import { toggle as toggleNote, useNotes, useNotesSaved, writeMemo } from '../notesStore.ts'
+import { MEMO_MAX, listNames, listOf, savedAs } from '../notes.ts'
+import { moveTo, setCurrentList, toggle as toggleNote, useCurrentList, useNotes, useNotesSaved, writeMemo } from '../notesStore.ts'
 import { koOf } from '../review.ts'
 import { cardHref, replaceHash } from '../route.ts'
 import { useVotes } from '../votes.ts'
+import { BookPicker } from './BookPicker.tsx'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
+import { SpeakButton } from './SpeakButton.tsx'
 import { WordStand } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const votes = useVotes()
   const notes = useNotes()
   const notesSaved = useNotesSaved()
+  const currentList = useCurrentList()
   const card = dict.cards.find((c) => c.kanji === headword[0])
   /** 읽기를 연 단어. 꼬리를 오가며 견주도록 카드를 떠날 때까지 열어 둔다 */
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set())
@@ -47,7 +50,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
   const group = tails.find((g) => g[0].headword === headword) ?? tails[0]
   const word = group.find((w) => w.key === picked) ?? group[0]
   const isOpen = open.has(word.key)
-  const noted = notes[card.kanji]?.on ?? false
+  const noted = savedAs(notes, word)
   const toggle = () =>
     setOpen((prev) => {
       const next = new Set(prev)
@@ -65,7 +68,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         <a href="#/" className="text-button">
           찾기
         </a>
-        <button type="button" className="text-button strong" onClick={() => toggleNote(card.kanji)}>
+        <button type="button" className="text-button strong" aria-pressed={noted !== null} onClick={() => toggleNote(noted ?? word.key, currentList)}>
           {noted ? '담음' : '담기'}
         </button>
       </nav>
@@ -104,9 +107,12 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           <WordStand word={word} ruby={word.stem} />
         </button>
       </div>
-      <p className="hint quiet" aria-live="polite">
-        {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올리고 한자를 누른다'}
-      </p>
+      <div className="bar">
+        <p className="hint quiet" aria-live="polite">
+          {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올리고 한자를 누른다'}
+        </p>
+        {isOpen && <SpeakButton reading={word.reading} />}
+      </div>
 
       {word.example &&
         (word.example.kanaOnly && !isOpen ? (
@@ -116,19 +122,28 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         ))}
 
       {noted && (
-        <label className="memo">
-          <span className="sr-only">{card.kanji} 메모</span>
+        <div className="memo">
           <input
-            value={notes[card.kanji].memo}
-            onChange={(e) => writeMemo(card.kanji, e.target.value)}
+            key={noted}
+            aria-label="메모"
+            value={notes[noted].memo}
+            onChange={(e) => writeMemo(noted, e.target.value)}
             maxLength={MEMO_MAX}
             placeholder="한 줄 메모"
             autoComplete="off"
             enterKeyHint="done"
             onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && e.currentTarget.blur()}
           />
-          {!notesSaved && <small role="alert">이 브라우저가 저장을 막아 노트가 남지 않는다.</small>}
-        </label>
+          <BookPicker
+            value={listOf(notes[noted])}
+            names={listNames(notes)}
+            onPick={(name) => {
+              moveTo(noted, name)
+              setCurrentList(name)
+            }}
+          />
+          {!notesSaved && <small role="alert">이 브라우저가 저장을 막아 단어장이 남지 않는다.</small>}
+        </div>
       )}
 
       {sameSound.length > 0 && (

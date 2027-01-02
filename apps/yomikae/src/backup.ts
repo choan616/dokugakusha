@@ -1,5 +1,5 @@
-// 노트와 뜻 판정과 답 기록을 담은 백업 파일의 모양과, 되읽을 때의 검사
-import { MEMO_MAX, type Note, type Notes } from './notes.ts'
+// 단어장과 뜻 판정과 답 기록을 담은 백업 파일의 모양과, 되읽을 때의 검사
+import { LIST_MAX, MEMO_MAX, type Note, type Notes } from './notes.ts'
 import { USER_ID, type Log, type ReviewEvent } from './events.ts'
 import { LEVELS, type Diagnosis } from './quiz.ts'
 import type { Vote, Votes } from './review.ts'
@@ -25,9 +25,9 @@ const isWordKey = (k: string) => /^\d+:/.test(k)
 
 function readNote(x: unknown): Note | null {
   if (!isRecord(x)) return null
-  const { on, memo, addedAt, updatedAt } = x
+  const { on, memo, addedAt, updatedAt, list } = x
   if (typeof on !== 'boolean' || typeof memo !== 'string' || !Number.isFinite(addedAt) || !Number.isFinite(updatedAt)) return null
-  return { on, memo: memo.slice(0, MEMO_MAX), addedAt: addedAt as number, updatedAt: updatedAt as number }
+  return { on, memo: memo.slice(0, MEMO_MAX), addedAt: addedAt as number, updatedAt: updatedAt as number, ...(typeof list === 'string' && list !== '' ? { list: list.slice(0, LIST_MAX) } : {}) }
 }
 
 function readVote(x: unknown): Vote | null {
@@ -76,7 +76,7 @@ export function fromBackup(text: string): Backup | null {
   }
   if (!isRecord(x) || x.app !== APP || x.version !== VERSION) return null
   return {
-    notes: readAll(x.notes, readNote, (k) => /^[\u3400-\u9fff]$/.test(k)),
+    notes: readAll(x.notes, readNote, (k) => isWordKey(k) || /^[\u3400-\u9fff]$/.test(k)),
     votes: readAll(x.votes, readVote, isWordKey),
     // 진단과 연습이 생기기 전의 파일에는 없다
     events: (Array.isArray(x.events) ? x.events : []).flatMap((v: unknown) => readEvent(v) ?? []),

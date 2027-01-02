@@ -630,7 +630,7 @@ small {
   }
 }
 
-/* ── 내 노트 */
+/* ── 단어장 */
 .links {
   display: flex;
   flex-wrap: wrap;
@@ -649,23 +649,54 @@ small {
 .memo input:focus-visible {
   border-bottom: 2px solid var(--ink);
 }
-.note-list a {
-  display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 12px;
+.memo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.name-input {
+  width: 100%;
+  height: 48px;
+  border-bottom: 1px solid var(--ink);
+  outline: none;
+}
+.book-picker {
+  display: flex;
   align-items: center;
-  padding: 10px 0;
+  gap: 10px;
+  min-height: 44px;
 }
-.note-kanji {
-  font-size: 3.6rem;
-  line-height: 1.05;
-}
-.note-tails {
-  display: block;
-  font-size: 1.15rem;
+.book-picker select {
+  max-width: 100%;
+  min-height: 44px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
 }
 .note-memo {
   display: block;
+  color: var(--ink-2);
+}
+.books {
+  display: flex;
+  gap: 0 20px;
+  overflow-x: auto;
+  margin: 0 -22px;
+  padding: 0 22px;
+  scrollbar-width: none;
+}
+.books button {
+  flex: none;
+  width: auto;
+  min-height: 44px;
+  color: var(--ink-2);
+  border-bottom: 2px solid transparent;
+}
+.books button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--ink);
+  font-weight: 600;
 }
 .backup {
   margin-top: auto;
@@ -749,4 +780,25 @@ small {
 }
 .map a {
   color: color-mix(in srgb, var(--ink) var(--heat), var(--ground));
+}
+
+/* ── 다시보기 */
+.browse .track {
+  flex: 1;
+  display: flex;
+  margin: 0 -22px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.browse .track > li {
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  padding: 0 22px;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }

@@ -3,23 +3,38 @@ import { useMemo, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { saveAnswer, useDiagnosis, useLog, useLogSaved } from '../logStore.ts'
 import { firstShaky } from '../quiz.ts'
-import { REPORT_HREF } from '../route.ts'
-import { countDue, endOfDay, makeSession, replay } from '../schedule.ts'
+import { savedWords } from '../notes.ts'
+import { useNotes } from '../notesStore.ts'
+import { REPORT_HREF, type PracticeOf } from '../route.ts'
+import { countDue, endOfDay, makeDrill, makeSession, replay } from '../schedule.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
+import { usePool } from './usePool.ts'
 
-export function Practice({ dict }: { dict: Dict }) {
+const TITLE = { all: '읽기 연습', again: '못 읽는 말 다시 풀기', list: '단어장 연습' }
+
+export function Practice({ dict, of }: { dict: Dict; of: PracticeOf }) {
   const [round, setRound] = useState(0)
-  return <Session key={round} dict={dict} onAgain={() => setRound(round + 1)} />
+  return <Session key={round} dict={dict} of={of} onAgain={() => setRound(round + 1)} />
 }
 
-function Session({ dict, onAgain }: { dict: Dict; onAgain: () => void }) {
+function Session({ dict, of, onAgain }: { dict: Dict; of: PracticeOf; onAgain: () => void }) {
+  const pool = usePool(dict)
+  const notes = useNotes()
   const log = useLog()
   const saved = useLogSaved()
   const diagnosis = useDiagnosis()
-  const [first] = useState<Word[]>(() =>
-    makeSession(dict, replay(log), diagnosis ? (firstShaky(diagnosis.scores) ?? 4) : 1, Date.now(), Math.random),
-  )
+  const [first] = useState<Word[]>(() => {
+    const states = replay(log)
+    if (of.kind === 'all') return makeSession(pool, states, diagnosis ? (firstShaky(diagnosis.scores) ?? 4) : 1, Date.now(), Math.random)
+    const book = of.kind === 'list' ? new Set(savedWords(notes, dict.cards, of.name ?? undefined).map((x) => x.word.key)) : null
+    return makeDrill(
+      pool.filter(({ word }) => (book ? book.has(word.key) : states.get(word.key)?.missed)),
+      states,
+      Date.now(),
+      Math.random,
+    )
+  })
   const [missed, setMissed] = useState<{ word: Word; answer: string }[]>([])
   const [at, setAt] = useState(0)
   const again = at >= first.length
@@ -38,7 +53,12 @@ function Session({ dict, onAgain }: { dict: Dict; onAgain: () => void }) {
           </span>
         )}
       </nav>
-      {word ? (
+      {first.length === 0 ? (
+        <>
+          <h1>{TITLE[of.kind]}</h1>
+          <p>{of.kind === 'again' ? '못 읽는 말이 남아 있지 않다.' : '이 책에 담은 말이 없다.'}</p>
+        </>
+      ) : word ? (
         <Question
           key={at}
           card={dict.cards.find((c) => c.kanji === word.headword[0])!}
@@ -54,7 +74,7 @@ function Session({ dict, onAgain }: { dict: Dict; onAgain: () => void }) {
         />
       ) : (
         <>
-          <h1>읽기 연습</h1>
+          <h1>{of.kind === 'list' && of.name ? of.name : TITLE[of.kind]}</h1>
           <p className="big-count">
             {first.length - missed.length}
             <small> / {first.length} 한 번에 맞힌 말</small>
@@ -76,12 +96,13 @@ function Session({ dict, onAgain }: { dict: Dict; onAgain: () => void }) {
 /** 남은 복습과 내일의 복습 */
 function Upcoming({ dict }: { dict: Dict }) {
   const log = useLog()
+  const pool = usePool(dict)
   const [now] = useState(() => Date.now())
   const [today, tomorrow] = useMemo(() => {
     const states = replay(log)
-    const until = countDue(dict, states, endOfDay(now))
-    return [until, countDue(dict, states, endOfDay(now, 1)) - until]
-  }, [dict, log, now])
+    const until = countDue(pool, states, endOfDay(now))
+    return [until, countDue(pool, states, endOfDay(now, 1)) - until]
+  }, [pool, log, now])
   return (
     <p className="quiet">
       오늘 더 볼 말 {today}개, 내일 {tomorrow}개.{' '}
