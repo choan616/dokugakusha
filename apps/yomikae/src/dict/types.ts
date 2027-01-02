@@ -33,6 +33,8 @@ export interface Word {
   also?: string[]
   /** 자동사 vi, 타동사 vt. 둘 다거나 동사가 아니면 없다 */
   voice?: 'vi' | 'vt'
+  /** 자동사와 타동사의 짝이 되는 말의 key (下がる·下げる) */
+  pair?: string
   /** 경계를 잘못 끊은 꼬리 */
   wrongTails?: string[]
 }

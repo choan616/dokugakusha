@@ -43,7 +43,7 @@ npm run dev -w apps/yomikae
 npm test -w apps/yomikae
 npm run build -w apps/yomikae
 npm run build:words -w apps/yomikae      # data/raw → data/words.json
-npm run build:dict -w apps/yomikae       # words.json + meanings.json → public/dict/words.json
+npm run build:dict -w apps/yomikae       # words.json + meanings.json + levels.json + pairs.json → public/dict/words.json
 npm run build:fonts -w apps/yomikae      # 화면에 나오는 글자만 담은 폰트
 npm run build:icon -w apps/yomikae       # favicon 과 public/icons/*.svg. PNG 는 이것을 브라우저로 그려 만든다
 ```
@@ -67,4 +67,5 @@ npm run build:dict -w apps/yomikae
 - 단어·영어 뜻은 JMdict, 한자 정보는 KANJIDIC2 (EDRDG, CC BY-SA 4.0)
 - 예문은 Tatoeba (CC BY). 문장 번호를 `tatoeba` 필드에 남긴다
 - 한국어 뜻은 이 저장소에서 쓴다 (`data/meanings.json`)
+- 자동사와 타동사의 짝은 손으로 고른다 (`data/pairs.json`)
 - 폰트는 Noto Sans JP 와 Pretendard 서브셋 (SIL OFL 1.1, `public/fonts/LICENSES.txt`)

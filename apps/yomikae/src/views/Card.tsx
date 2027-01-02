@@ -11,6 +11,7 @@ import { BookPicker } from './BookPicker.tsx'
 import { ExampleLine } from './Example.tsx'
 import { Judge } from './Judge.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
+import { VoicePair, VoiceTag } from './Voice.tsx'
 import { WordStand } from './WordStand.tsx'
 
 export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
@@ -94,11 +95,15 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               <div key={w.key} className={on ? 'sense on' : 'sense'}>
                 {group.length > 1 ? (
                   <button type="button" aria-pressed={on} onClick={() => setPicked(w.key)}>
-                    <small>읽기 {i + 1}</small>
+                    <small>
+                      읽기 {i + 1} <VoiceTag word={w} />
+                    </small>
                     {text}
                   </button>
                 ) : (
-                  <p>{text}</p>
+                  <p>
+                    {text} <VoiceTag word={w} />
+                  </p>
                 )}
               </div>
             )
@@ -112,6 +117,8 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
         </p>
         {isOpen && <SpeakButton reading={word.reading} />}
       </div>
+
+      <VoicePair card={card} word={word} link />
 
       {word.example &&
         (word.example.kanaOnly && !isOpen ? (
