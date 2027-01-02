@@ -33,6 +33,14 @@ export function pickExample(word: Word): Example | null {
   return e ? { text: e.text, surface: e.surface, tatoeba: e.tatoeba, kanaOnly: e.kanaOnly } : null
 }
 
+/**
+ * 대표 뜻만 보아서는 틀리는 것. 明ける 는 開ける 와 한 항목에 묶여 타동사로 나오고,
+ * 損じる 는 「상하게 하다」와 「상하다」가 반반이라 가르지 않는다
+ */
+const VOICE: Record<string, 'vi' | 'vt'> = { '1202450:明ける': 'vi' }
+const MIXED_VOICE = new Set(['損じる'])
+const voiceOf = (w: Word) => (MIXED_VOICE.has(w.headword) ? null : (VOICE[w.key] ?? w.voice ?? null))
+
 /** 같은 읽기끼리 이웃하게 놓는다. 묶음 사이와 안의 순서는 원래 순서를 따른다 */
 function orderByStem(words: readonly Word[]): Word[] {
   const stems = [...new Set(words.map((w) => w.stem))]
@@ -65,6 +73,8 @@ export function buildDict(words: readonly Word[], meanings: Record<string, Meani
           example: pickExample(w),
           common: w.common,
           ...(w.also && { also: w.also }),
+          ...(voiceOf(w) && { voice: voiceOf(w)! }),
+          ...(w.wrongTails.length > 0 && { wrongTails: w.wrongTails }),
         }
       }),
     })

@@ -1,7 +1,7 @@
 // 복습 일정 — 기록을 처음부터 다시 돌려 단어마다 다음에 볼 날을 계산하고, 오늘의 연습을 짠다
 import { createEmptyCard, fsrs, generatorParameters, type Card } from 'ts-fsrs'
 import type { Dict, KanjiCard, Word } from './dict/types.ts'
-import { firstTries, type Log } from './events.ts'
+import { firstTries, type CardType, type Log } from './events.ts'
 import { levelOf, shuffle, type Level } from './quiz.ts'
 
 /** fuzz 를 켜면 같은 기록이 다른 일정을 낸다. 짧은 간격의 학습 단계는 끄고 날 단위로만 본다 */
@@ -16,9 +16,10 @@ export interface WordState {
 }
 export type States = ReadonlyMap<string, WordState>
 
-export function replay(log: Log): States {
+/** 문제의 종류마다 일정이 따로다. 읽을 줄 안다고 꼬리를 바르게 적는 것은 아니다 */
+export function replay(log: Log, type: CardType = 'reading'): States {
   const out = new Map<string, WordState>()
-  for (const e of firstTries(log)) {
+  for (const e of firstTries(log, type)) {
     const prev = out.get(e.idiomId)
     const at = new Date(e.at)
     out.set(e.idiomId, {
@@ -30,6 +31,9 @@ export function replay(log: Log): States {
   }
   return out
 }
+
+/** 이만큼 거듭 맞힌 말은 활용형으로 묻는다 */
+export const isFamiliar = (s: WordState | undefined) => s !== undefined && !s.missed && s.card.reps >= 2
 
 /** `days` 일 뒤 자정까지 */
 export function endOfDay(now: number, days = 0): number {
@@ -106,7 +110,8 @@ export function makeSession(pool: Pool, states: States, start: Level, now: numbe
 /** 정해 둔 말만으로 짜는 연습. 같은 한자의 말은 이어 낸다 */
 export function makeDrill(pool: Pool, states: States, now: number, random: () => number, size = KANJI_PER_SESSION * 2): Word[] {
   const { due, unseen, ahead } = sortOut(pool, states, now, random)
-  const words = [...due, ...unseen, ...ahead].slice(0, size).map((x) => x.word)
+  const fresh = unseen.sort((a, b) => Number(b.saved) - Number(a.saved) || a.level - b.level)
+  const words = [...due, ...fresh, ...ahead].slice(0, size).map((x) => x.word)
   const groups = new Map<string, Word[]>()
   for (const w of words) groups.set(w.headword[0], [...(groups.get(w.headword[0]) ?? []), w])
   return [...groups.values()].flat()

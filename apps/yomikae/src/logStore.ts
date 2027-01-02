@@ -47,10 +47,10 @@ export function deviceId(): string {
   return device
 }
 
-export function saveAnswer(x: Pick<ReviewEvent, 'idiomId' | 'answer' | 'expected' | 'correct' | 'elapsedMs' | 'source'>) {
+export function saveAnswer(x: Pick<ReviewEvent, 'idiomId' | 'cardType' | 'answer' | 'expected' | 'correct' | 'elapsedMs' | 'source'>) {
   const at = Date.now()
   const event: ReviewEvent = {
-    ...x, id: newEventId(at), at, userId: USER_ID, deviceId: deviceId(), type: 'review', cardType: 'reading',
+    ...x, id: newEventId(at), at, userId: USER_ID, deviceId: deviceId(), type: 'review',
     mistakeType: null, deletedAt: null, grade: x.correct ? 3 : 1,
   }
   log = [...log, event]

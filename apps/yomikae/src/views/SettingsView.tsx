@@ -9,6 +9,10 @@ import { canSpeak, listVoices, onVoices, speak } from '../speech.ts'
 import { driveReady, prepareDrive } from '../sync/drive.ts'
 import { backUp, useLastBackup, useSync } from '../sync/run.ts'
 
+/** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
+const installed =
+  matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
+
 export function SettingsView({ source }: { source: string }) {
   const s = useSettings()
   const pick = <K extends keyof Settings>(key: K, label: string, options: readonly (readonly [Settings[K], string])[]) => (
@@ -47,6 +51,19 @@ export function SettingsView({ source }: { source: string }) {
       )}
 
       <BackupSection />
+
+      {!installed && (
+        <section>
+          <h2>홈 화면에 설치</h2>
+          <p className="quiet">
+            아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 누른다. 안드로이드는 크롬 메뉴의 「홈 화면에 추가」다. 설치한
+            앱은 연결이 없어도 열린다.
+          </p>
+          <p className="quiet">
+            아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 위의 백업으로 옮긴다.
+          </p>
+        </section>
+      )}
 
       <section>
         <h2>데이터 출처</h2>

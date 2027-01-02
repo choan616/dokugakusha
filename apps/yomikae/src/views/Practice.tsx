@@ -2,11 +2,11 @@
 import { useMemo, useState } from 'react'
 import type { Dict, Word } from '../dict/types.ts'
 import { saveAnswer, useDiagnosis, useLog, useLogSaved } from '../logStore.ts'
-import { firstShaky } from '../quiz.ts'
+import { firstShaky, formOf } from '../quiz.ts'
 import { savedWords } from '../notes.ts'
 import { useNotes } from '../notesStore.ts'
-import { REPORT_HREF, type PracticeOf } from '../route.ts'
-import { countDue, endOfDay, makeDrill, makeSession, replay } from '../schedule.ts'
+import { REPORT_HREF, type ReadingOf } from '../route.ts'
+import { countDue, endOfDay, makeDrill, isFamiliar, makeSession, replay } from '../schedule.ts'
 import { getSettings } from '../settings.ts'
 import { MissedList } from './Missed.tsx'
 import { Question } from './Question.tsx'
@@ -14,12 +14,12 @@ import { usePool } from './usePool.ts'
 
 const TITLE = { all: '읽기 연습', again: '못 읽는 말 다시 풀기', list: '단어장 연습' }
 
-export function Practice({ dict, of }: { dict: Dict; of: PracticeOf }) {
+export function Practice({ dict, of }: { dict: Dict; of: ReadingOf }) {
   const [round, setRound] = useState(0)
   return <Session key={round} dict={dict} of={of} onAgain={() => setRound(round + 1)} />
 }
 
-function Session({ dict, of, onAgain }: { dict: Dict; of: PracticeOf; onAgain: () => void }) {
+function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: () => void }) {
   const pool = usePool(dict)
   const notes = useNotes()
   const log = useLog()
@@ -37,6 +37,11 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: PracticeOf; onAgain: (
       Math.random,
       size * 2,
     )
+  })
+  /** 여러 번 맞힌 말. 이번에 푸는 동안 바뀌지 않게 시작할 때 정한다 */
+  const [familiar] = useState(() => {
+    const states = replay(log)
+    return new Set(first.filter((w) => isFamiliar(states.get(w.key))).map((w) => w.key))
   })
   const [missed, setMissed] = useState<{ word: Word; answer: string }[]>([])
   const [at, setAt] = useState(0)
@@ -68,9 +73,10 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: PracticeOf; onAgain: (
           word={word}
           feedback
           before={!again && queue[at - 1]?.headword[0] === word.headword[0] ? queue[at - 1] : undefined}
+          form={!again && familiar.has(word.key) ? formOf(word) : null}
           note={again ? '한 번 더' : undefined}
           onAnswer={(answer, correct, elapsedMs) => {
-            saveAnswer({ idiomId: word.key, answer, expected: word.reading, correct, elapsedMs, source: again ? 'retry' : 'practice' })
+            saveAnswer({ idiomId: word.key, cardType: 'reading', answer, expected: word.reading, correct, elapsedMs, source: again ? 'retry' : 'practice' })
             if (!correct && !again) setMissed([...missed, { word, answer }])
           }}
           onNext={() => setAt(at + 1)}

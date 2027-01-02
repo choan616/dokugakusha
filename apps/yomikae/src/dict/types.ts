@@ -29,6 +29,10 @@ export interface Word {
   common: boolean
   /** 같은 표기의 다른 읽기 */
   also?: string[]
+  /** 자동사 vi, 타동사 vt. 둘 다거나 동사가 아니면 없다 */
+  voice?: 'vi' | 'vt'
+  /** 경계를 잘못 끊은 꼬리 */
+  wrongTails?: string[]
 }
 
 export interface KanjiCard {

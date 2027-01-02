@@ -5,16 +5,12 @@ import { isReviewable, koOf, voteOf } from '../review.ts'
 import { useDiagnosis, useLog } from '../logStore.ts'
 import { useNotes } from '../notesStore.ts'
 import { savedWords } from '../notes.ts'
-import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, SETTINGS_HREF, cardHref, reviewHref } from '../route.ts'
+import { DIAGNOSE_HREF, NOTES_HREF, PRACTICE_HREF, REPORT_HREF, SETTINGS_HREF, SOUND_HREF, TAIL_HREF, cardHref, reviewHref } from '../route.ts'
 import { countDue, endOfDay, replay } from '../schedule.ts'
 import { search, type Hit } from '../search.ts'
 import { kanjiOfDay } from '../today.ts'
 import { useVotes } from '../votes.ts'
 import { usePool } from './usePool.ts'
-
-/** 홈 화면에 설치한 앱으로 열었는가. 사파리는 옛 방식으로만 알려 주는 판이 있다 */
-const installed =
-  matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
 export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQuery: (q: string) => void }) {
   const votes = useVotes()
@@ -75,6 +71,16 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
             {diagnosed && due > 0 && <small>복습할 말 {due}</small>}
           </a>
         )}
+        {q.trim() === '' && (
+          <nav className="links" aria-label="다른 연습">
+            <a href={TAIL_HREF} className="text-button strong">
+              꼬리 고르기
+            </a>
+            <a href={SOUND_HREF} className="text-button strong">
+              소리가 같은 말
+            </a>
+          </nav>
+        )}
         <nav className="links">
           <a href={diagnosed ? REPORT_HREF : PRACTICE_HREF} className="text-button strong">
             {diagnosed ? '리포트' : '읽기 연습'}
@@ -91,19 +97,6 @@ export function Find({ dict, query, onQuery }: { dict: Dict; query: string; onQu
             설정
           </a>
         </nav>
-        {!installed && (
-          <details>
-            <summary>홈 화면에 설치</summary>
-            <p>
-              아이폰은 사파리의 공유 단추에서 「홈 화면에 추가」를 누른다. 안드로이드는 크롬 메뉴의 「홈 화면에 추가」다. 설치한
-              앱은 연결이 없어도 열린다.
-            </p>
-            <p>
-              아이폰에서는 설치한 앱과 사파리의 저장소가 다르다. 여기서 남긴 기록은 「설정」에서 백업하고, 설치한 앱의
-              「설정」에서 같은 것으로 맞춘다.
-            </p>
-          </details>
-        )}
       </footer>
     </main>
   )

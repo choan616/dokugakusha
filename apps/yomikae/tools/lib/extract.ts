@@ -42,6 +42,8 @@ export interface Word {
   stem: string
   wordClass: WordClass
   pos: string[]
+  /** 자동사 vi, 타동사 vt. 대표 뜻이 둘 다거나 동사가 아니면 없다 */
+  voice?: 'vi' | 'vt'
   common: boolean
   joyo: boolean
   /** 보통 가나로 적는 말 */
@@ -50,6 +52,8 @@ export interface Word {
   examples: Example[]
   /** 같은 표기를 읽는 다른 방법 (行く 의 ゆく). 오답으로 세지 않으려고 둔다 */
   also?: string[]
+  /** 경계를 한 글자 잘못 끊은 꼬리 (焦る 의 せる). 꼬리 고르기의 보기로 쓴다. 실제로 쓰는 표기는 넣지 않는다 */
+  wrongTails: string[]
 }
 
 /** 한자 한 글자로 시작하고 나머지가 히라가나인 표기 */
@@ -117,6 +121,21 @@ function examplesOf(senses: JmWord['sense'], kanji: string): Example[] {
   return (withKanji.length > 0 ? withKanji : all).slice(0, MAX_EXAMPLES)
 }
 
+/** 대표 뜻으로 가른다. 드문 뜻까지 보면 開ける 도 자동사가 된다 (夜が開ける) */
+function voiceOf(senses: JmWord['sense']): 'vi' | 'vt' | null {
+  const pos = senses.find((s) => s.partOfSpeech.some((p) => p === 'vi' || p === 'vt'))?.partOfSpeech ?? []
+  return pos.includes('vi') === pos.includes('vt') ? null : pos.includes('vi') ? 'vi' : 'vt'
+}
+
+/** 꼬리를 한 글자 늘이거나 줄인 것 가운데 사전에 없는 표기만 낸다. 行なう 처럼 실제로 쓰는 것은 틀렸다고 할 수 없다 */
+export function wrongTailsOf(w: Pick<Word, 'kanji' | 'okurigana' | 'stem'>, spellings: ReadonlySet<string>): string[] {
+  const out: string[] = []
+  // ゃ·っ·ん 에서 끊은 꼬리는 글자만 보아도 틀린 줄 안다
+  if (w.stem.length > 1 && !/^[ゃゅょっんー]/.test(w.stem.at(-1)!)) out.push(w.stem.at(-1)! + w.okurigana)
+  if (w.okurigana.length > 1 && !/^[ゃゅょっん]/.test(w.okurigana[1])) out.push(w.okurigana.slice(1))
+  return out.filter((t) => !spellings.has(w.kanji + t))
+}
+
 /** JMdict 항목 하나를 단어로 바꾼다. 대상이 아니면 빈 배열 */
 export function toWords(word: JmWord, isJoyo: (kanji: string) => boolean): Word[] {
   const out: Word[] = []
@@ -131,6 +150,7 @@ export function toWords(word: JmWord, isJoyo: (kanji: string) => boolean): Word[
     const stem = stemOf(headword, kana.text)
     const misc = senses[0].misc
     if (!wordClass || !stem || pos.includes('exp') || misc.some((m) => BAD_MISC.has(m))) continue
+    const voice = voiceOf(senses)
     const usuallyKana = misc.includes('uk')
     const examples = examplesOf(senses, headword[0])
     // 흔한 말이거나 사전에 예문이 달린 말이어야 한다. 보통 가나로 적는 말은 흔한 말만 남긴다.
@@ -146,11 +166,13 @@ export function toWords(word: JmWord, isJoyo: (kanji: string) => boolean): Word[
       stem,
       wordClass,
       pos,
+      ...(voice && { voice }),
       common,
       joyo: isJoyo(headword[0]),
       usuallyKana,
       glossEn: [...new Set(senses.flatMap((s) => s.gloss.map((g) => g.text)))],
       examples,
+      wrongTails: [],
     })
   }
   return out
