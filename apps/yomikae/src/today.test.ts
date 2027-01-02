@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { KanjiCard, Word } from './dict/types.ts'
-import { kanjiOfDay, tailPages } from './today.ts'
+import { dayFrom, kanjiOfDay, tailPages } from './today.ts'
 
 const cards: KanjiCard[] = [...'焦滑怠担覆潜省'].map((kanji) => ({ kanji, splits: kanji !== '省', grade: 8, on: [], words: [] }))
 
@@ -13,6 +13,12 @@ test('같은 날이면 시각이 달라도 같은 한자다', () => {
 test('읽기가 갈리는 한자만, 한 바퀴 동안 겹치지 않게 낸다', () => {
   const week = Array.from({ length: 6 }, (_, i) => kanjiOfDay(cards, new Date(2027, 0, 1 + i)).kanji)
   assert.deepEqual([...week].sort(), [...'焦滑怠担覆潜'].sort())
+})
+
+test('주소의 날짜로 그날을 고르고, 날짜가 아니면 오늘로 둔다', () => {
+  const today = new Date(2027, 0, 2, 19, 30)
+  assert.equal(dayFrom('?day=2027-01-10', today).getTime(), new Date(2027, 0, 10).getTime())
+  for (const q of ['', '?m=45', '?day=', '?day=내일', '?day=2027-02-30', '?day=2027-13-01']) assert.equal(dayFrom(q, today), today, q)
 })
 
 const words = (...levels: number[]) => levels.map((level, i) => ({ key: `${i}`, headword: `生${i}`, level }) as Word)
