@@ -25,7 +25,7 @@ export interface ExampleNote {
 const MAX_EN = 4
 
 /** 쓰지 않을 문장. 차별하는 말이 들어 있거나(盲ヘビ) 배우는 사람이 보기에 괴로운 것이다. Tatoeba 번호 */
-const UNFIT_EXAMPLES = new Set(['80160', '74243'])
+const UNFIT_EXAMPLES = new Set(['80160', '74243', '189387', '126801', '75755', '162717'])
 
 /**
  * 읽기가 다른 말의 예문이 잘못 붙은 것. `{단어 key}|{Tatoeba 번호}`

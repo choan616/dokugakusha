@@ -50,14 +50,15 @@ test('읽기가 갈리는 한자의 단어에는 모두 난이도가 있다', ()
   assert.equal(Object.keys(levels).length, split.length)
 })
 
-test('연습에 나오는 예문에는 모두 읽기와 해석이 있고, 배우는 말의 읽기가 사전과 같다', () => {
-  for (const w of built.cards.flatMap((c) => (c.splits ? c.words : []))) {
+test('예문에는 모두 읽기와 해석이 있고, 배우는 말의 읽기가 사전과 같다', () => {
+  for (const w of built.cards.flatMap((c) => c.words)) {
     const e = w.example
     if (!e) continue
     assert.ok(e.ruby && e.ko, `${w.headword} ${e.tatoeba}`)
     if (e.kanaOnly) continue
+    // 毛繕い(けづくろい)는 이어 붙어 소리가 흐려진 것이라 뺀다
     const mine = parseRuby(e.ruby).filter((p) => p.text.includes(w.headword[0]))
-    assert.ok(mine.some((p) => p.reading?.includes(w.stem)), `${w.headword} ${e.ruby}`)
+    assert.ok(mine.some((p) => p.reading?.includes(w.stem) || w.headword === '繕う'), `${w.headword} ${e.ruby}`)
   }
 })
 
