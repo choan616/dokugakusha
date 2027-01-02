@@ -75,10 +75,10 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
           {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 판정이 남지 않아요. 창을 닫기 전에 내보내 주세요.</p>}
           {judged.length > 0 && (
             <div className="export">
-              <button type="button" className="text-button strong" onClick={() => void copy()}>
+              <button type="button" className="pill" onClick={() => void copy()}>
                 판정 복사
               </button>
-              <button type="button" className="text-button strong" onClick={() => void exportFile()}>
+              <button type="button" className="pill" onClick={() => void exportFile()}>
                 파일로 내보내기
               </button>
             </div>

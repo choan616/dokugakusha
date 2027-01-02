@@ -10,7 +10,7 @@ export function MissedList({ title, missed }: { title: string; missed: readonly 
   return (
     <section className="same">
       <h2>{title}</h2>
-      <ul>
+      <ul className="box">
         {missed.map(({ word: w, answer }) => (
           <li key={w.key}>
             <a href={cardHref(w.headword)}>

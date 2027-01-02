@@ -36,27 +36,33 @@ export function SettingsView({ dict }: { dict: Dict }) {
         <h2 className="unlock" {...unlock}>
           화면
         </h2>
-        <PickRow
-          label="밝기"
-          value={s.theme}
-          options={[['system', '기기에 맞춤'], ['light', '밝게'], ['dark', '어둡게']] as const}
-          onPick={(v) => setSetting('theme', v)}
-        />
-        <RangeRow label="글자 크기" value={s.scale} {...RANGE.scale} show={(v) => `${v}%`} onCommit={(v) => setSetting('scale', v)} />
+        <div className="box">
+          <PickRow
+            label="밝기"
+            value={s.theme}
+            options={[['system', '기기에 맞춤'], ['light', '밝게'], ['dark', '어둡게']] as const}
+            onPick={(v) => setSetting('theme', v)}
+          />
+          <RangeRow label="글자 크기" value={s.scale} {...RANGE.scale} show={(v) => `${v}%`} onCommit={(v) => setSetting('scale', v)} />
+        </div>
       </section>
 
       <section>
         <h2>연습</h2>
-        <RangeRow label="문제 수" value={s.kanji} {...RANGE.kanji} show={(v) => `${v * 2}개`} onCommit={(v) => setSetting('kanji', v)} />
-        <SwitchRow label="다시보기에서 읽기 가리기" on={s.cover} onToggle={(v) => setSetting('cover', v)} />
+        <div className="box">
+          <RangeRow label="문제 수" value={s.kanji} {...RANGE.kanji} show={(v) => `${v * 2}개`} onCommit={(v) => setSetting('kanji', v)} />
+          <SwitchRow label="다시보기에서 읽기 가리기" on={s.cover} onToggle={(v) => setSetting('cover', v)} />
+        </div>
       </section>
 
       {canSpeak && (
         <section>
           <h2>소리</h2>
-          <RangeRow label="빠르기" value={s.rate} {...RANGE.rate} show={(v) => `${v.toFixed(2)}배`} onCommit={(v) => setSetting('rate', v)} />
-          <Voice value={s.voice} />
-          <Row label="들어보기" value={<span lang="ja">あせる</span>} onClick={() => speak('あせる')} />
+          <div className="box">
+            <RangeRow label="빠르기" value={s.rate} {...RANGE.rate} show={(v) => `${v.toFixed(2)}배`} onCommit={(v) => setSetting('rate', v)} />
+            <Voice value={s.voice} />
+            <Row label="들어보기" value={<span lang="ja">あせる</span>} onClick={() => speak('あせる')} />
+          </div>
         </section>
       )}
 
@@ -65,27 +71,31 @@ export function SettingsView({ dict }: { dict: Dict }) {
       {reviewing && (
         <section>
           <h2>검수</h2>
-          <Row label="뜻 검수" value={`${drafts.length}개 중 ${judged}개`} href={reviewHref()} />
-          <SwitchRow label="검수 모드" on onToggle={setReviewMode} />
+          <div className="box">
+            <Row label="뜻 검수" value={`${drafts.length}개 중 ${judged}개`} href={reviewHref()} />
+            <SwitchRow label="검수 모드" on onToggle={setReviewMode} />
+          </div>
         </section>
       )}
 
       <section>
         <h2>앱 정보</h2>
-        {!installed && (
-          <MoreRow label="홈 화면에 설치">
-            <p>아이폰은 사파리의 공유 단추에서, 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」를 눌러 주세요. 설치한 앱은 인터넷이 없어도 열려요.</p>
-            <p>아이폰은 설치한 앱과 사파리의 저장소가 달라요. 여기서 남긴 기록은 위의 백업으로 옮겨 주세요.</p>
+        <div className="box">
+          {!installed && (
+            <MoreRow label="홈 화면에 설치">
+              <p>아이폰은 사파리의 공유 단추에서, 안드로이드는 크롬 메뉴에서 「홈 화면에 추가」를 눌러 주세요. 설치한 앱은 인터넷이 없어도 열려요.</p>
+              <p>아이폰은 설치한 앱과 사파리의 저장소가 달라요. 여기서 남긴 기록은 위의 백업으로 옮겨 주세요.</p>
+            </MoreRow>
+          )}
+          <MoreRow label="데이터 출처">
+            <p>
+              단어와 영어 뜻은 JMdict({dict.source.replace('JMdict ', '')} 판), 상용한자 구분과 음독은 KANJIDIC2예요. Electronic Dictionary Research and
+              Development Group의 자료이며 CC BY-SA 4.0으로 써요.
+            </p>
+            <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요.</p>
+            <p>글꼴은 Noto Sans JP와 Pretendard를 줄인 것이에요(SIL Open Font License 1.1).</p>
           </MoreRow>
-        )}
-        <MoreRow label="데이터 출처">
-          <p>
-            단어와 영어 뜻은 JMdict({dict.source.replace('JMdict ', '')} 판), 상용한자 구분과 음독은 KANJIDIC2예요. Electronic Dictionary Research and
-            Development Group의 자료이며 CC BY-SA 4.0으로 써요.
-          </p>
-          <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요.</p>
-          <p>글꼴은 Noto Sans JP와 Pretendard를 줄인 것이에요(SIL Open Font License 1.1).</p>
-        </MoreRow>
+        </div>
       </section>
       <TabBar at="settings" />
     </main>
@@ -130,16 +140,18 @@ function BackupSection() {
   return (
     <section>
       <h2>백업</h2>
-      {driveReady && (
-        <Row
-          label="Google Drive 동기화"
-          value={sync.running ? '동기화 중…' : last === null ? '아직 안 했어요' : WHEN.format(last)}
-          disabled={sync.running}
-          onClick={() => void backUp()}
-        />
-      )}
-      <Row label="파일로 내보내기" onClick={() => void exportAll()} />
-      <Row label="파일 불러오기" onClick={() => fileInput.current?.click()} />
+      <div className="box">
+        {driveReady && (
+          <Row
+            label="Google Drive 동기화"
+            value={sync.running ? '동기화 중…' : last === null ? '아직 안 했어요' : WHEN.format(last)}
+            disabled={sync.running}
+            onClick={() => void backUp()}
+          />
+        )}
+        <Row label="파일로 내보내기" onClick={() => void exportAll()} />
+        <Row label="파일 불러오기" onClick={() => fileInput.current?.click()} />
+      </div>
       <input
         ref={fileInput}
         type="file"

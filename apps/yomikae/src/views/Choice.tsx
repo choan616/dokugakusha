@@ -7,6 +7,7 @@ import { koOf } from '../review.ts'
 import { useVotes } from '../votes.ts'
 import { ExampleLine } from './Example.tsx'
 import { SpeakButton } from './SpeakButton.tsx'
+import { Verdict } from './Verdict.tsx'
 import { WordStand } from './WordStand.tsx'
 
 interface Props {
@@ -56,6 +57,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
   return (
     <>
       <div className={`stage quiz choice-stage${done ? ' done' : ''}`}>
+        {done && <Verdict ok={ok} answer={picked} />}
         {kind === 'tail' && meaning}
         {done || kind === 'tail' ? (
           <div className="pick">
@@ -78,15 +80,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
           </p>
         )}
         {kind === 'sound' && meaning}
-        {done && (
-          <div className="outcome">
-            <p className="verdict">
-              {ok ? '정답' : picked === '' ? '넘김' : '오답'}
-              {!ok && picked !== '' && <s lang="ja">{picked}</s>}
-            </p>
-            <SpeakButton reading={word.reading} />
-          </div>
-        )}
+        {done && <SpeakButton reading={word.reading} />}
       </div>
 
       {gap && (
@@ -140,7 +134,7 @@ export function Choice({ kind, card, word, options, others, note, onAnswer, onNe
                 ))}
               </div>
             )}
-            <button type="button" className="text-button" onClick={() => pick('')}>
+            <button type="button" className="text-button quiet" onClick={() => pick('')}>
               모르겠어요
             </button>
           </>

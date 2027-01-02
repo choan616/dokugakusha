@@ -1,4 +1,5 @@
-/* 앱 전체 모양 — 흰 바탕에 굵은 먹 글자, 색은 꼬리에만 쓴다. 상자로 감싸지 않고 글자 크기와 여백으로 가른다 */
+/* 앱 전체 모양 — 요메나이의 톤앤매너를 따른다. 값과 부품의 모양은 `apps/yomenai/src/index.css`, `app/screens.css`, `study/study.css` 에서
+   옮겼고 강조색만 다르다. 한쪽을 고치면 다른 쪽도 함께 고친다 (2027-01-02 사용자 결정) */
 
 /* 글꼴은 요메나이와 같다. 일본어는 굵은 것 하나만 쓴다 */
 @font-face {
@@ -22,21 +23,35 @@
 
 :root {
   color-scheme: light dark;
-  --ground: #ffffff;
-  --ink: #141417;
-  --ink-2: #5b5b63;
-  --line: #d6d6db;
-  /* 꼬리. 앱에서 유일한 색이라 꼬리가 아닌 것에는 쓰지 않는다 */
-  --tail: #b0135f;
-  /* 자판. 바탕과 다른 밝기로 띄워 글자판으로 읽힌다 */
-  --key: #f1f1f4;
+  --ground: #f7f5f1;
+  --surface: #fff;
+  --surface-2: #efece6;
+  --ink: #1a1714;
+  --ink-2: #605a53;
+  --line: #ddd8d0;
+  --btn-shade: #d8d2c9;
+  /* 꼬리와 주 단추, 지금 있는 자리. 요메나이의 쪽빛 자리에 서는 색이다 */
+  --tail: #8f3560;
+  /* 오답. 요메나이와 같다. 「붉으면 오답」이라 다른 데에는 쓰지 않는다 */
+  --ng: #c33a1c;
+  --ng-bg: rgba(195, 58, 28, 0.1);
+  --ok-bg: rgba(0, 0, 0, 0.035);
+  --key: #fff;
+  --key-wide: #ddd8d0;
+  --pad: #efece6;
+  --tint: 14%;
+  --tail-edge: color-mix(in oklab, var(--tail) 84%, black);
+  --tail-shade: color-mix(in oklab, var(--tail) 68%, black);
+  --face: color-mix(in oklab, var(--tail) var(--tint), var(--ground));
+  --radius: 14px;
   --slow: 620ms cubic-bezier(0.22, 0.8, 0.3, 1);
   --ja: 'Yomikae Gothic', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', 'YuGothic', sans-serif;
   --ko: 'Yomikae KO', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 
   font-family: var(--ko);
   font-size: 17px;
-  line-height: 1.6;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
   background: var(--ground);
   color: var(--ink);
   word-break: keep-all;
@@ -46,12 +61,21 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --ground: #111114;
-    --ink: #ededf0;
-    --ink-2: #a3a3ab;
-    --line: #343439;
-    --tail: #f386b6;
-    --key: #222227;
+    --ground: #141210;
+    --surface: #1d1a17;
+    --surface-2: #262220;
+    --ink: #eeeae6;
+    --ink-2: #a8a29b;
+    --line: #35302c;
+    --btn-shade: #2b2724;
+    --tail: #d291af;
+    --ng: #e8563c;
+    --ng-bg: rgba(232, 86, 60, 0.13);
+    --ok-bg: rgba(255, 255, 255, 0.05);
+    --key: color-mix(in oklab, var(--ground), var(--ink) 24%);
+    --key-wide: color-mix(in oklab, var(--ground), var(--ink) 15%);
+    --pad: color-mix(in oklab, var(--ground), var(--ink) 7%);
+    --tint: 24%;
   }
 }
 /* 설정에서 고른 모양. 위의 어두운 색과 같은 값이다 */
@@ -60,12 +84,21 @@
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ground: #111114;
-  --ink: #ededf0;
-  --ink-2: #a3a3ab;
-  --line: #343439;
-  --tail: #f386b6;
-  --key: #222227;
+  --ground: #141210;
+  --surface: #1d1a17;
+  --surface-2: #262220;
+  --ink: #eeeae6;
+  --ink-2: #a8a29b;
+  --line: #35302c;
+  --btn-shade: #2b2724;
+  --tail: #d291af;
+  --ng: #e8563c;
+  --ng-bg: rgba(232, 86, 60, 0.13);
+  --ok-bg: rgba(255, 255, 255, 0.05);
+  --key: color-mix(in oklab, var(--ground), var(--ink) 24%);
+  --key-wide: color-mix(in oklab, var(--ground), var(--ink) 15%);
+  --pad: color-mix(in oklab, var(--ground), var(--ink) 7%);
+  --tint: 24%;
 }
 
 *,
@@ -85,8 +118,8 @@ ul {
   list-style: none;
 }
 h1 {
-  font-size: 1.7rem;
-  line-height: 1.3;
+  font-size: 1.35rem;
+  line-height: 1.4;
   font-weight: 700;
 }
 h2 {
@@ -120,6 +153,9 @@ button {
 :lang(ja) {
   font-family: var(--ja);
   font-weight: 700;
+  /* 일본어는 어절이 없어 어디서든 끊긴다. 마침표만 다음 줄로 넘어가지 않게 한다 */
+  word-break: normal;
+  line-break: strict;
 }
 small {
   font-size: 0.8rem;
@@ -133,7 +169,7 @@ small {
 .quiet,
 .en {
   color: var(--ink-2);
-  font-size: 0.9rem;
+  font-size: 0.85rem;
 }
 .sr-only {
   position: absolute;
@@ -148,10 +184,74 @@ small {
   max-width: 560px;
   min-height: 100dvh;
   margin: 0 auto;
-  padding: calc(env(safe-area-inset-top) + 12px) 22px calc(env(safe-area-inset-bottom) + 24px);
+  padding: env(safe-area-inset-top) 16px calc(env(safe-area-inset-bottom) + 24px);
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+/* 화면 이름과 나가는 길이 놓이는 윗줄 */
+.tabbed > h1,
+nav.bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: calc(env(safe-area-inset-top) * -1) -16px 0;
+  padding: env(safe-area-inset-top) 16px 0;
+  min-height: calc(env(safe-area-inset-top) + 53px);
+  background: var(--ground);
+  border-bottom: 1px solid var(--line);
+}
+.tabbed > h1 {
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+}
+/* 둥근 흰 면. 안의 항목은 머리카락 선으로 가른다 */
+.box {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: clip;
+}
+.box > * + * {
+  border-top: 1px solid var(--line);
+}
+.icon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* 가벼운 동작. 눌리는 넓이는 44px 로 넓힌다 */
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+.pill::after {
+  content: '';
+  position: absolute;
+  inset: -7px 0;
+}
+.pill .icon {
+  width: 18px;
+  height: 18px;
+  margin-left: -3px;
+}
+.pill[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--tail-edge);
+  background: color-mix(in oklab, var(--tail) 14%, transparent);
+}
+.pill:disabled {
+  opacity: 0.4;
 }
 .notice {
   justify-content: center;
@@ -162,13 +262,6 @@ small {
   align-items: center;
   min-height: 44px;
   color: var(--ink-2);
-}
-.text-button.strong {
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 6px;
 }
 .text-button:disabled {
   opacity: 0.45;
@@ -188,8 +281,9 @@ small {
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  min-height: 54px;
-  border-top: 1px solid var(--line);
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 0.95rem;
 }
 .row:disabled {
   opacity: 0.45;
@@ -200,9 +294,9 @@ small {
   text-align: right;
 }
 .row-note {
-  border-top: 1px solid var(--line);
-  padding-top: 12px;
-  font-size: 0.9rem;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  line-height: 1.6;
   color: var(--ink-2);
 }
 /* 꺾쇠. 이동하는 줄은 오른쪽, 펼치거나 고르는 줄은 아래를 본다 */
@@ -232,7 +326,7 @@ details[open] > summary.row::after {
 .pick-row select {
   flex: 1;
   min-width: 0;
-  min-height: 53px;
+  min-height: 52px;
   appearance: none;
   color: var(--ink-2);
   text-align: right;
@@ -250,7 +344,7 @@ summary::-webkit-details-marker {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 18px;
+  padding: 0 14px 16px;
 }
 /* 펼치는 움직임. 모르는 브라우저에서는 바로 열린다 */
 details::details-content {
@@ -320,7 +414,7 @@ summary.row::after {
   font-variant-numeric: tabular-nums;
 }
 .range-row input {
-  --thumb: 24px;
+  --thumb: 22px;
   flex: 0 1 min(42%, 220px);
   min-width: 90px;
   height: 44px;
@@ -333,15 +427,18 @@ summary.row::after {
 }
 .range-row input::-webkit-slider-runnable-track {
   height: 4px;
+  border-radius: 2px;
   background: linear-gradient(var(--ink), var(--ink)) 0 / calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--at)) 100% no-repeat var(--line);
 }
 .range-row input::-webkit-slider-thumb {
   appearance: none;
   width: var(--thumb);
   height: var(--thumb);
-  margin-top: -10px;
+  margin-top: -9px;
   border-radius: 50%;
+  border: 3px solid var(--surface);
   background: var(--ink);
+  box-shadow: 0 0 0 1px var(--line);
 }
 .range-row input::-moz-range-track {
   height: 4px;
@@ -362,11 +459,13 @@ summary.row::after {
 /* ── 찾기 */
 .find-input {
   width: 100%;
-  height: 60px;
+  height: 50px;
+  padding: 0 14px;
   font-family: 'Yomikae KO', var(--ja);
-  font-size: 1.5rem;
-  border-bottom: 2px solid var(--ink);
-  outline: none;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   appearance: none;
 }
 .find-input::placeholder {
@@ -375,24 +474,39 @@ summary.row::after {
 }
 .find-input::-webkit-search-cancel-button {
   appearance: none;
-  width: 18px;
-  height: 18px;
-  background: var(--ink);
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3 3l12 12M15 3L3 15' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E") center / contain no-repeat;
+  width: 20px;
+  height: 20px;
+  background: var(--ink-2);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath fill-rule='evenodd' d='M10 0a10 10 0 1 0 0 20a10 10 0 0 0 0-20zM6 7.2L7.2 6L10 8.8L12.8 6L14 7.2L11.2 10L14 12.8L12.8 14L10 11.2L7.2 14L6 12.8L8.8 10z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .find-input:focus-visible {
-  border-bottom-width: 4px;
+  outline-offset: -2px;
+}
+.find {
+  padding-top: calc(env(safe-area-inset-top) + 14px);
+  gap: 14px;
+}
+.find > section:not(.today) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 /* 일본어는 가로로 쓰고 왼쪽에서 시작한다. 한국어 뜻은 그 아래나 오른쪽에 붙는다 */
 .today {
-  flex: 1;
+  margin-top: auto;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 14px;
+  gap: 12px;
+  padding: 14px 16px 22px;
+  border-radius: var(--radius);
+  background: var(--face);
 }
 .today h1 {
   font-weight: 400;
+  color: color-mix(in oklab, var(--tail) 55%, var(--ink));
+}
+.find .main-action {
+  margin-bottom: auto;
 }
 .today-card {
   display: grid;
@@ -402,9 +516,8 @@ summary.row::after {
 }
 .today-kanji {
   /* 아이폰 사파리는 주소창과 도구 막대를 빼면 높이가 550~740px 다. 높이에도 맞춰야 아래 줄이 밀려 나가지 않는다 */
-  font-size: min(46vw, 30svh, 230px);
+  font-size: min(42vw, 27svh, 210px);
   line-height: 1;
-  margin-left: -0.04em;
 }
 .today-tails {
   display: flex;
@@ -418,7 +531,7 @@ summary.row::after {
   line-height: 1.4;
 }
 .today.many .today-kanji {
-  font-size: min(38vw, 24svh, 200px);
+  font-size: min(36vw, 22svh, 190px);
 }
 .today.many .today-tails {
   flex-flow: row wrap;
@@ -426,6 +539,10 @@ summary.row::after {
   font-size: min(1.8rem, 4.4svh);
 }
 @media (max-height: 600px) {
+  .today {
+    gap: 6px;
+    padding: 10px 14px 14px;
+  }
   .today-tails {
     gap: 4px;
   }
@@ -454,8 +571,8 @@ summary.row::after {
 .tabbar {
   position: sticky;
   bottom: 0;
-  margin: auto -22px 0;
-  padding: 0 10px env(safe-area-inset-bottom);
+  margin: auto -16px 0;
+  padding: 0 0 env(safe-area-inset-bottom);
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   background: var(--ground);
@@ -463,38 +580,36 @@ summary.row::after {
 }
 .tabbar a {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 54px;
-  margin-top: -1px;
-  font-size: 0.9rem;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 4px;
+  font-size: 0.7rem;
   color: var(--ink-2);
-  border-top: 3px solid transparent;
 }
 .tabbar a[aria-current] {
-  color: var(--ink);
+  color: var(--tail);
   font-weight: 700;
-  border-color: var(--ink);
+  box-shadow: inset 0 2px 0 var(--tail);
 }
 
 /* ── 연습 고르기 */
-.trains li {
-  border-top: 1px solid var(--line);
-}
 .trains a {
   display: grid;
-  grid-template-columns: 88px 1fr;
+  grid-template-columns: 80px 1fr;
   align-items: center;
-  gap: 16px;
-  min-height: 100px;
-  padding: 12px 0;
+  gap: 14px;
+  min-height: 88px;
+  padding: 10px 14px;
 }
 .trains b {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.05rem;
 }
 .specimen {
-  font-size: 2.9rem;
+  font-size: 2.6rem;
   line-height: 1;
   white-space: nowrap;
 }
@@ -526,18 +641,20 @@ summary.row::after {
   margin-left: 4px;
 }
 
-.hit + .hit {
-  border-top: 1px solid var(--line);
-}
 .hit {
   display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 0 12px;
-  padding: 10px 0;
+  grid-template-columns: 62px 1fr;
+  align-items: start;
+  gap: 0 10px;
+  padding: 6px 14px;
+}
+.hit > * + * {
+  border-top: 0;
 }
 .hit h2 {
-  font-size: 3.2rem;
+  font-size: 2.9rem;
   line-height: 1.05;
+  padding-top: 4px;
 }
 .hit a,
 .same li a {
@@ -545,10 +662,11 @@ summary.row::after {
   grid-template-columns: 6.3em 1fr;
   gap: 12px;
   align-items: baseline;
-  min-height: 54px;
-  padding: 11px 0;
+  min-height: 52px;
+  padding: 10px 14px;
 }
 .hit a {
+  padding: 9px 0;
   grid-template-columns: 5.1em 1fr;
 }
 .same.counted li a {
@@ -556,38 +674,34 @@ summary.row::after {
 }
 .hit-word {
   white-space: nowrap;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   line-height: 1.4;
 }
 /* ── 한자 카드 */
 .card {
   padding-bottom: 0;
-  gap: 12px;
+  gap: 16px;
 }
 .stage {
   container-type: inline-size;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
+  text-align: center;
 }
 .senses {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 10px;
-  font-size: 1.35rem;
-  line-height: 1.45;
+  width: 100%;
+  font-size: 1.2rem;
+  line-height: 1.5;
 }
 /* 꼬리를 바꿔 뜻의 줄 수가 달라져도 아래 예문이 들썩이지 않게 두 줄을 비워 둔다 */
 .card .senses {
-  min-height: 2.9em;
-}
-.outcome {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0 20px;
-  min-height: 44px;
+  min-height: 3em;
 }
 .senses .quiet,
 .senses small {
@@ -596,8 +710,10 @@ summary.row::after {
 .sense button {
   display: flex;
   flex-direction: column;
+  align-items: center;
   min-height: 44px;
   width: 100%;
+  text-align: center;
   opacity: 0.7;
   transition: opacity var(--slow);
 }
@@ -605,11 +721,10 @@ summary.row::after {
   opacity: 1;
 }
 .word {
-  --k: 136px;
+  --k: 124px;
   display: block;
   /* 위는 읽기 자리다. 비워 두어 읽기를 열어도 한자가 움직이지 않는다 */
   padding-top: calc(var(--k) * 0.34);
-  align-self: flex-start;
 }
 .stand {
   display: block;
@@ -623,7 +738,9 @@ summary.row::after {
 }
 .word-tail {
   display: inline-block;
+  min-width: calc(var(--n) * 1em);
   margin-left: 0.04em;
+  text-align: left;
   /* 네 글자까지 한 줄에 들어간다 */
   font-size: min(calc(var(--k) * 0.76), calc((100cqw - var(--k) - 8px) / var(--n)));
   color: var(--tail);
@@ -634,6 +751,10 @@ summary.row::after {
     opacity: 0;
     transform: translateX(14px);
   }
+}
+.word-tail:empty {
+  min-width: 0;
+  margin: 0;
 }
 .ruby {
   position: absolute;
@@ -678,6 +799,16 @@ summary.row::after {
 .hint {
   min-height: 2.2em;
 }
+.card > .quiet {
+  text-align: center;
+}
+.reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-height: 72px;
+}
 .reading {
   font-size: 1.25rem;
   color: var(--ink);
@@ -685,9 +816,12 @@ summary.row::after {
 .example {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 2px;
-  font-size: 1.2rem;
-  line-height: 1.75;
+  font-size: 1.05rem;
+  line-height: 1.7;
+  text-align: center;
+  text-wrap: balance;
 }
 .example em {
   font-style: normal;
@@ -695,20 +829,27 @@ summary.row::after {
 }
 .same h2 {
   margin-bottom: 10px;
-}
-.same li {
-  border-top: 1px solid var(--line);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
 }
 .tails {
   position: sticky;
   bottom: 0;
-  margin: auto -22px 0;
-  padding: 0 22px env(safe-area-inset-bottom);
+  margin: auto -16px 0;
+  padding: 0 16px env(safe-area-inset-bottom);
   display: flex;
   overflow-x: auto;
   scrollbar-width: none;
   background: var(--ground);
   border-top: 1px solid var(--line);
+}
+.tails button:first-child {
+  margin-left: auto;
+}
+.tails button:last-child {
+  margin-right: auto;
 }
 .tails button {
   flex: none;
@@ -719,8 +860,7 @@ summary.row::after {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  border-top: 3px solid transparent;
-  margin-top: -1px;
+  border-top: 2px solid transparent;
   opacity: 0.7;
   transition: opacity var(--slow);
 }
@@ -744,37 +884,51 @@ summary.row::after {
 .export {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 16px;
+  gap: 8px;
+  margin-top: 8px;
 }
 .judge.row > span {
   flex: 1;
 }
 .judge button {
-  min-height: 44px;
-  min-width: 36px;
+  min-height: 40px;
+  padding: 0 12px;
+  font-size: 0.85rem;
   color: var(--ink-2);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
 }
 .judge button[aria-pressed='true'] {
   color: var(--ink);
   font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  border-color: var(--ink);
 }
 .judge-form {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 18px;
+  gap: 10px;
+  padding: 10px 0;
+}
+.box > .judge-form {
+  padding: 10px 14px 14px;
+}
+.box > .judge {
+  gap: 6px;
+  padding-right: 8px;
 }
 .judge-form input {
   flex: 1 1 100%;
   height: 48px;
-  border-bottom: 2px solid var(--ink);
-  outline: none;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .review-kanji {
-  font-size: 5.4rem;
-  line-height: 1;
+  font-size: 4.8rem;
+  line-height: 1.1;
+  text-align: center;
 }
 .review-list li {
   padding: 16px 0 10px;
@@ -794,53 +948,66 @@ summary.row::after {
   font-weight: 600;
 }
 .review-list .example {
-  font-size: 1.05rem;
+  align-items: flex-start;
+  text-align: left;
 }
 .next {
   position: sticky;
   bottom: 0;
-  margin: auto -22px 0;
-  padding: 12px 22px calc(env(safe-area-inset-bottom) + 12px);
+  margin: auto -16px 0;
+  padding: 12px 16px calc(env(safe-area-inset-bottom) + 15px);
   background: var(--ground);
-}
-.next button {
-  width: 100%;
-  min-height: 56px;
-  text-align: center;
-  font-weight: 600;
-  background: var(--ink);
-  color: var(--ground);
-}
-.next .plain,
-.main-action.plain {
-  background: none;
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1px var(--ink-2);
 }
 .answers {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 8px;
+  grid-template-columns: 1fr 1.4fr;
+  gap: 10px;
 }
+/* 두께가 있는 단추. 누르면 그만큼 내려앉는다 */
 .next a,
-.main-action {
+.next button,
+.main-action,
+.options button,
+.tail-options button {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   width: 100%;
-  min-height: 56px;
+  min-height: 52px;
+  padding: 0 18px;
   font-size: 1rem;
-  font-weight: 600;
-  background: var(--ink);
+  font-weight: 700;
   color: var(--ground);
+  background: var(--tail);
+  border: 2px solid var(--tail-edge);
+  border-radius: var(--radius);
+  box-shadow: 0 3px 0 var(--shade, var(--tail-shade));
+  transition:
+    box-shadow 90ms ease-out,
+    transform 90ms ease-out;
 }
-.main-action {
-  gap: 12px;
+.next .plain,
+.main-action.plain,
+.options button,
+.tail-options button {
+  --shade: var(--btn-shade);
+  color: var(--ink);
+  font-weight: 400;
+  background: var(--surface);
+  border-color: var(--line);
+}
+.next a:active,
+.next button:active,
+.main-action:active,
+.tail-options button:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--shade, var(--tail-shade));
 }
 .actions {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 .summary {
   display: flex;
@@ -862,8 +1029,40 @@ summary.row::after {
   gap: 12px;
   padding-bottom: 0;
 }
+/* 답하기 전에는 요메나이처럼 글자가 남는 자리의 가운데에 선다 */
+.practice .quiz:not(.done) {
+  flex: 1;
+  justify-content: safe center;
+}
+.session {
+  gap: 12px;
+}
+.session .meter {
+  flex: 1;
+}
+.session .meter span {
+  background: var(--tail);
+}
+.session > .quiet {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -12px;
+}
+.close::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  background: var(--ink-2);
+  clip-path: polygon(0 12%, 12% 0, 50% 38%, 88% 0, 100% 12%, 62% 50%, 100% 88%, 88% 100%, 50% 62%, 12% 100%, 0 88%, 38% 50%);
+}
 .quiz .word {
-  --k: min(122px, 17svh);
+  --k: min(118px, 17svh);
 }
 /* 친 글자 뒤에서 깜박이는 자리표 */
 .practice .quiz:not(.done, .choice-stage) .ruby-text::after {
@@ -882,12 +1081,23 @@ summary.row::after {
   }
 }
 .verdict {
+  align-self: stretch;
+  margin: -12px -16px 0;
+  padding: 11px 16px;
+  text-align: left;
+  font-size: 0.9rem;
   font-weight: 700;
+  border-bottom: 1px solid var(--line);
+  background: var(--ok-bg);
+  color: var(--ink-2);
+}
+.verdict.is-ng {
+  color: var(--ng);
+  background: var(--ng-bg);
+  border-color: var(--ng);
 }
 .verdict s {
   margin-left: 0.7em;
-  font-weight: 400;
-  color: var(--ink-2);
 }
 .same s {
   margin-left: 0.6em;
@@ -897,17 +1107,26 @@ summary.row::after {
 .after {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 14px;
+  text-align: center;
 }
 .pair li {
   display: grid;
-  grid-template-columns: 6.2em 1fr;
+  grid-template-columns: 5.4em auto;
   gap: 12px;
   align-items: baseline;
-  font-size: 1.25rem;
+  font-size: 1.15rem;
+  text-align: left;
+}
+.pair.with-ko {
+  width: 100%;
+}
+.pair.with-ko li {
+  grid-template-columns: 5.4em 1fr;
 }
 .pair.tail li {
-  grid-template-columns: 4.6em 4.6em 1fr;
+  grid-template-columns: 4.6em 4.8em 1fr;
 }
 .pair.with-ko small {
   overflow: hidden;
@@ -917,8 +1136,11 @@ summary.row::after {
 .keypad {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin: 0 -16px 8px;
+  gap: 8px;
+  margin: -12px -16px 12px;
+  padding: 8px 4px;
+  background: var(--pad);
+  border-top: 1px solid var(--line);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -931,20 +1153,26 @@ summary.row::after {
 .keypad .keypad-row button {
   flex: 0 1 calc((100% - 40px) / 9);
   width: auto;
-  min-height: 46px;
-  font-size: 1.15rem;
+  min-height: min(50px, 7.4svh);
+  padding: 0;
+  font-size: 1.2rem;
   font-weight: 400;
   background: var(--key);
   color: var(--ink);
+  border: 0;
+  border-radius: 9px;
+  box-shadow: 0 1px 0 var(--btn-shade);
 }
 .keypad .keypad-row .wide {
   flex-grow: 1;
   max-width: 76px;
   margin-left: 12px;
+  background: var(--key-wide);
 }
 .keypad .keypad-row button:active {
-  background: var(--ink);
-  color: var(--ground);
+  background: var(--surface-2);
+  transform: none;
+  box-shadow: none;
 }
 /* 물리 키보드가 있는 기기에서는 자판이 자리만 차지한다 */
 @media (hover: hover) and (pointer: fine) {
@@ -955,8 +1183,8 @@ summary.row::after {
 
 /* ── 진단 결과 */
 .lead {
-  font-size: 1.35rem;
-  line-height: 1.45;
+  font-size: 1rem;
+  line-height: 1.7;
 }
 .levels {
   display: flex;
@@ -970,13 +1198,16 @@ summary.row::after {
 }
 .meter {
   grid-column: 1 / -1;
-  height: 4px;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
   background: var(--line);
 }
 .meter span {
   display: block;
   height: 100%;
-  background: var(--ink);
+  border-radius: 3px;
+  background: var(--ink-2);
   transition: width var(--slow);
 }
 
@@ -989,6 +1220,10 @@ summary.row::after {
   }
 }
 
+.mistakes .meter span {
+  background: var(--ng);
+}
+
 /* ── 단어장 */
 .links {
   display: flex;
@@ -997,8 +1232,9 @@ summary.row::after {
 }
 .memo input {
   width: 100%;
-  height: 54px;
-  border-top: 1px solid var(--line);
+  height: 52px;
+  padding: 0 14px;
+  font-size: 1rem;
   outline: none;
 }
 .memo input::placeholder {
@@ -1006,17 +1242,21 @@ summary.row::after {
   opacity: 1;
 }
 .memo input:focus-visible {
-  border-bottom: 2px solid var(--ink);
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: var(--radius);
 }
-/* 검수 모드에서는 판정, 메모, 책이 한 목록으로 이어진다 */
-.judge.row + .memo {
-  margin-top: -12px;
+.memo small {
+  display: block;
+  padding: 10px 14px;
 }
 .name-input {
   width: 100%;
-  height: 48px;
-  border-bottom: 1px solid var(--ink);
-  outline: none;
+  height: 50px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 .note-memo {
   display: block;
@@ -1024,23 +1264,24 @@ summary.row::after {
 }
 .books {
   display: flex;
-  gap: 0 20px;
+  gap: 8px;
   overflow-x: auto;
-  margin: 0 -22px;
-  padding: 0 22px;
+  margin: 0 -16px;
+  padding: 4px 16px;
   scrollbar-width: none;
 }
 .books button {
   flex: none;
-  width: auto;
-  min-height: 44px;
-  color: var(--ink-2);
-  border-bottom: 2px solid transparent;
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
 }
 .books button[aria-pressed='true'] {
-  color: var(--ink);
   border-color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 /* ── 새 판 알림 */
@@ -1051,33 +1292,33 @@ summary.row::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: env(safe-area-inset-top) 22px 0;
-  background: var(--ink);
-  color: var(--ground);
-}
-.update .text-button {
-  color: inherit;
+  padding: calc(env(safe-area-inset-top) + 8px) 16px 8px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
 }
 
 /* ── 리포트 */
 .report {
-  gap: 44px;
-}
-.report section > h1 {
-  margin-bottom: 20px;
+  gap: 28px;
 }
 .report section > h2 {
   margin-bottom: 12px;
-  font-size: 1.2rem;
+  padding-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+  border-bottom: 1px solid var(--line);
 }
-.mistakes li {
-  border-top: 1px solid var(--line);
+.report .box + .box {
+  margin-top: 10px;
 }
 .mistakes a {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 4px 12px;
-  padding: 13px 0 14px;
+  padding: 12px 14px 13px;
 }
 .mistakes .why,
 .mistakes .meter {
@@ -1112,7 +1353,8 @@ summary.row::after {
 }
 .week .did {
   color: var(--ink);
-  background: color-mix(in srgb, var(--ink) var(--heat), transparent);
+  background: color-mix(in srgb, var(--tail) var(--heat), transparent);
+  border-radius: 8px;
 }
 .week .now {
   text-decoration: underline;
@@ -1136,7 +1378,7 @@ summary.row::after {
 .browse .track {
   flex: 1;
   display: flex;
-  margin: 0 -22px;
+  margin: 0 -16px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
@@ -1145,20 +1387,27 @@ summary.row::after {
 .browse .track > li {
   flex: 0 0 100%;
   box-sizing: border-box;
-  padding: 0 22px;
+  padding: 8px 16px 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+.browse .stage {
+  width: 100%;
 }
 /* ── 설정 */
 .settings {
-  gap: 34px;
+  gap: 24px;
 }
 .settings h2 {
-  margin-bottom: 8px;
-  font-size: 0.9rem;
+  margin-bottom: 10px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
   color: var(--ink-2);
 }
 
@@ -1171,55 +1420,54 @@ summary.row::after {
 
 /* ── 고르는 문제 */
 .options {
-  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 11px;
 }
-.next .options button {
-  width: 100%;
-  min-height: 58px;
-  text-align: left;
+.options button {
+  gap: 0;
+  min-height: 54px;
   font-family: var(--ja);
-  font-size: 1.7rem;
-  font-weight: 500;
-  box-shadow: none;
-  border-top: 1px solid var(--line);
-}
-.next .options button:active {
-  background: var(--key);
+  font-size: 1.5rem;
+  font-weight: 700;
 }
 .next > .text-button {
-  justify-content: center;
+  margin-top: 8px;
   min-height: 44px;
-  background: none;
   color: var(--ink-2);
   font-weight: 400;
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 /* 꼬리의 보기는 한자 바로 뒤에 붙는다 */
 .quiz.choice-stage .word {
-  --k: min(150px, 21svh);
+  --k: min(136px, 19svh);
 }
 .pick {
   display: flex;
-  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  width: 100%;
 }
 .tail-options {
   --gap: 200ms;
   flex: 1;
-  border-bottom: 1px solid var(--line);
+  max-width: 220px;
+  display: grid;
+  gap: 11px;
 }
 .tail-options button {
-  display: block;
-  width: 100%;
-  min-height: min(84px, 11.5svh);
-  padding-left: 8px;
-  font-size: min(2.6rem, calc((100cqw - min(150px, 21svh) - 32px) / var(--n)));
+  min-height: min(62px, 9svh);
+  color: var(--tail);
+  font-size: min(1.9rem, calc((100cqw - min(136px, 19svh) - 62px) / var(--n)));
+  font-weight: 700;
   line-height: 1;
-  border-top: 1px solid var(--line);
-}
-.tail-options button:active {
-  background: var(--key);
+  white-space: nowrap;
 }
 .sound-word {
-  font-size: 2.6rem;
+  font-size: 2.8rem;
+  font-weight: 700;
   line-height: 1.2;
 }
 .gap {
