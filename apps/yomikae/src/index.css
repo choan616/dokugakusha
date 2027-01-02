@@ -526,7 +526,7 @@ summary.row::after {
   display: flex;
   flex-direction: column;
   gap: min(14px, 1.8svh);
-  font-size: min(2.5rem, 6svh);
+  font-size: min(1.85rem, 4.5svh);
   line-height: 1.15;
 }
 .today-tails small {
@@ -539,7 +539,7 @@ summary.row::after {
 .today.many .today-tails {
   flex-flow: row wrap;
   gap: 8px 18px;
-  font-size: min(1.8rem, 4.4svh);
+  font-size: min(1.4rem, 3.4svh);
 }
 @media (max-height: 600px) {
   .today {
