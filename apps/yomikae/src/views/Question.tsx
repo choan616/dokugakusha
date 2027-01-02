@@ -17,18 +17,19 @@ interface Props {
   /** 바로 앞에 나온 같은 한자의 말. 답한 뒤 나란히 놓고 견준다 */
   before?: Word
   note?: string
-  onAnswer: (answer: string, ok: boolean) => void
+  onAnswer: (answer: string, ok: boolean, elapsedMs: number) => void
   onNext: () => void
 }
 
 export function Question({ card, word, feedback, before, note, onAnswer, onNext }: Props) {
   const votes = useVotes()
+  const [shownAt] = useState(() => performance.now())
   const [typed, setTyped] = useState('')
   const [hint, setHint] = useState<string | null>(null)
   const [result, setResult] = useState<{ answer: string; ok: boolean } | null>(null)
 
   const settle = (answer: string, ok: boolean) => {
-    onAnswer(answer, ok)
+    onAnswer(answer, ok, Math.round(performance.now() - shownAt))
     if (feedback) setResult({ answer, ok })
     else onNext()
   }

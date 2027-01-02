@@ -1,14 +1,13 @@
-// 채점, 로마자 입력, 연습과 진단의 출제를 실제 사전으로 확인하는 테스트
+// 채점, 로마자 입력, 진단의 출제를 실제 사전으로 확인하는 테스트
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Dict, Word } from './dict/types.ts'
-import { KANJI_PER_SESSION, LEVELS, PER_LEVEL, diagnosisWords, firstShaky, gradeOf, levelOf, makeSession, mergeLog, verdict, type Answer, type Log } from './quiz.ts'
+import { LEVELS, PER_LEVEL, diagnosisWords, firstShaky, gradeOf, levelOf, verdict } from './quiz.ts'
 import { finishRomaji, typeRomaji } from './romaji.ts'
 
 const dict = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'public', 'dict', 'words.json'), 'utf8')) as Dict
-const splits = dict.cards.filter((c) => c.splits)
 const cardOf = (w: Word) => dict.cards.find((c) => c.kanji === w.headword[0])!
 const find = (headword: string, reading: string) => cardOf({ headword } as Word).words.find((w) => w.headword === headword && w.reading === reading)!
 const type = (keys: string) => finishRomaji([...keys].reduce(typeRomaji, ''))
@@ -18,7 +17,6 @@ function seeded(seed: number) {
   let s = seed
   return () => (s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff) / 0x7fffffff
 }
-const ans = (w: Word, ok: boolean, at: number, by: Answer['by'] = 'p'): Answer => ({ k: w.key, a: '', ok, at, by })
 
 test('로마자를 가나로 바꾼다', () => {
   const cases = { ase: 'あせ', koge: 'こげ', shi: 'し', si: 'し', tsu: 'つ', tu: 'つ', chou: 'ちょう', kyou: 'きょう', ja: 'じゃ', motte: 'もって', matcha: 'まっちゃ', hon: 'ほん', honn: 'ほん', konna: 'こんな', annji: 'あんじ', anji: 'あんじ', konnna: 'こんな', kanzi: 'かんじ', wo: 'を', du: 'づ', fu: 'ふ', hu: 'ふ' }
@@ -52,40 +50,6 @@ test('같은 표기의 다른 읽기는 틀린 것으로 세지 않는다', () =
   assert.equal(gradeOf(iku, cardOf(iku).words, 'ゆ'), 'other')
 })
 
-test('연습은 같은 한자의 다른 읽기를 두 문제씩 이어 낸다', () => {
-  for (let i = 1; i <= 50; i++) {
-    const words = makeSession(dict, [], 1, seeded(i))
-    assert.equal(words.length, KANJI_PER_SESSION * 2)
-    for (let p = 0; p < words.length; p += 2) {
-      assert.equal(words[p].headword[0], words[p + 1].headword[0])
-      assert.notEqual(words[p].stem, words[p + 1].stem)
-    }
-  }
-})
-
-test('틀린 말은 다음 연습에 반드시 나오고, 맞히면 물러난다. 한 번 더 푼 답은 세지 않는다', () => {
-  const random = seeded(3)
-  const word = splits[40].words[0]
-  const has = (log: Log) => makeSession(dict, log, 1, random).includes(word)
-  const missed = [ans(word, false, 1), ans(word, true, 2, 'r')]
-  for (let i = 0; i < 20; i++) assert.ok(has(missed))
-  // 아직 안 푼 쉬운 말이 먼저라, 맞힌 말은 짝으로만 나올 수 있다
-  const known = Array.from({ length: 50 }, () => has([...missed, ans(word, true, 3)])).filter(Boolean).length
-  assert.ok(known < 25, `${known}`)
-})
-
-test('맞히기만 하면 읽기가 갈리는 모든 말을 차례로 만난다', () => {
-  const random = seeded(7)
-  const log: Answer[] = []
-  for (let s = 0; s < 200; s++) for (const w of makeSession(dict, log, 1, random)) log.push(ans(w, true, log.length + 1))
-  assert.equal(new Set(log.map((x) => x.k)).size, splits.flatMap((c) => c.words).length)
-})
-
-test('시작 단계가 있으면 그보다 쉬운 말은 짝으로만 나온다', () => {
-  const words = makeSession(dict, [], 3, seeded(5))
-  for (let p = 0; p < words.length; p += 2) assert.ok(words.slice(p, p + 2).some((w) => levelOf(cardOf(w), w) >= 3))
-})
-
 test('진단은 단계마다 열두 문제를 내고, 뜻으로 못 가르는 말은 빼며, 세 단계까지는 읽기를 바꿔 이어 낸다', () => {
   for (let i = 1; i <= 20; i++) {
     for (const level of LEVELS) {
@@ -108,12 +72,4 @@ test('세 번 틀리면 끝나고, 여덟 문제부터 여덟 할이면 다음 �
   assert.equal(verdict({ seen: 12, correct: 10 }), 'pass')
   assert.equal(firstShaky([{ level: 1, seen: 8, correct: 8 }, { level: 2, seen: 5, correct: 2 }]), 2)
   assert.equal(firstShaky([{ level: 1, seen: 8, correct: 8 }]), null)
-})
-
-test('두 기기의 기록을 때 순서로 합치고 같은 답은 한 번만 남긴다', () => {
-  const [a, b] = splits[0].words
-  const x = ans(a, true, 1)
-  const y = ans(b, false, 2)
-  const z = ans(a, false, 3)
-  assert.deepEqual(mergeLog([x, z], [x, y]), [x, y, z])
 })

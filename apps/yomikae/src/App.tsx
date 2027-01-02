@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { applyUpdate, useUpdateReady } from './appUpdate.ts'
 import type { Dict } from './dict/types.ts'
+import { loadLog } from './logStore.ts'
 import { useRoute } from './route.ts'
 import { CardView } from './views/Card.tsx'
 import { Diagnose } from './views/Diagnose.tsx'
@@ -35,9 +36,12 @@ function Screen() {
   const route = useRoute()
 
   const load = useCallback(() => {
-    fetch(`${import.meta.env.BASE_URL}dict/words.json`)
-      .then((r) => (r.ok ? (r.json() as Promise<Dict>) : Promise.reject(new Error(String(r.status)))))
-      .then(setDict)
+    const words = fetch(`${import.meta.env.BASE_URL}dict/words.json`).then((r) =>
+      r.ok ? (r.json() as Promise<Dict>) : Promise.reject(new Error(String(r.status))),
+    )
+    // 기록이 오기 전에 연습을 짜면 이미 푼 말이 새 말로 나온다
+    Promise.all([words, loadLog()])
+      .then(([d]) => setDict(d))
       .catch(() => setFailed(true))
   }, [])
   useEffect(load, [load])

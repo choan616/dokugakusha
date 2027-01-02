@@ -492,7 +492,12 @@ small {
   color: var(--ground);
 }
 .main-action {
+  gap: 12px;
   margin-bottom: 6px;
+}
+.main-action small {
+  color: inherit;
+  opacity: 0.8;
 }
 
 /* ── 읽기 문제. 자판까지 한 화면에 들어오도록 글자를 화면 높이에 맞춘다 */

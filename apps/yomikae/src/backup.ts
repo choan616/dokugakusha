@@ -1,7 +1,7 @@
 // 노트와 뜻 판정과 답 기록을 담은 백업 파일의 모양과, 되읽을 때의 검사
 import { MEMO_MAX, type Note, type Notes } from './notes.ts'
-import type { Diagnosis } from './logStore.ts'
-import { LEVELS, type Answer, type Log } from './quiz.ts'
+import { USER_ID, type Log, type ReviewEvent } from './events.ts'
+import { LEVELS, type Diagnosis } from './quiz.ts'
 import type { Vote, Votes } from './review.ts'
 
 const APP = 'yomikae'
@@ -10,7 +10,7 @@ const VERSION = 1
 export interface Backup {
   notes: Notes
   votes: Votes
-  log: Log
+  events: Log
   diagnosis: Diagnosis | null
 }
 
@@ -36,10 +36,16 @@ function readVote(x: unknown): Vote | null {
   return x.verdict === 'fix' && typeof x.fix === 'string' && x.fix !== '' ? { verdict: 'fix', draft: x.draft, fix: x.fix } : null
 }
 
-function readAnswer(x: unknown): Answer | null {
-  if (!isRecord(x) || typeof x.k !== 'string' || !isWordKey(x.k) || typeof x.a !== 'string') return null
-  if (typeof x.ok !== 'boolean' || !Number.isFinite(x.at) || (x.by !== 'd' && x.by !== 'p' && x.by !== 'r')) return null
-  return { k: x.k, a: x.a.slice(0, 20), ok: x.ok, at: x.at as number, by: x.by }
+function readEvent(x: unknown): ReviewEvent | null {
+  if (!isRecord(x) || typeof x.id !== 'string' || typeof x.deviceId !== 'string' || !Number.isFinite(x.at)) return null
+  if (typeof x.idiomId !== 'string' || !isWordKey(x.idiomId) || typeof x.answer !== 'string' || typeof x.expected !== 'string') return null
+  if (typeof x.correct !== 'boolean' || !Number.isFinite(x.elapsedMs)) return null
+  if (x.source !== 'diagnosis' && x.source !== 'practice' && x.source !== 'retry') return null
+  return {
+    id: x.id, userId: USER_ID, deviceId: x.deviceId, at: x.at as number, type: 'review', idiomId: x.idiomId, cardType: 'reading',
+    mistakeType: null, deletedAt: null, grade: x.correct ? 3 : 1, answer: x.answer.slice(0, 20), expected: x.expected.slice(0, 20),
+    correct: x.correct, elapsedMs: x.elapsedMs as number, source: x.source,
+  }
 }
 
 function readDiagnosis(x: unknown): Diagnosis | null {
@@ -73,7 +79,7 @@ export function fromBackup(text: string): Backup | null {
     notes: readAll(x.notes, readNote, (k) => /^[\u3400-\u9fff]$/.test(k)),
     votes: readAll(x.votes, readVote, isWordKey),
     // 진단과 연습이 생기기 전의 파일에는 없다
-    log: (Array.isArray(x.log) ? x.log : []).flatMap((v: unknown) => readAnswer(v) ?? []),
+    events: (Array.isArray(x.events) ? x.events : []).flatMap((v: unknown) => readEvent(v) ?? []),
     diagnosis: readDiagnosis(x.diagnosis),
   }
 }

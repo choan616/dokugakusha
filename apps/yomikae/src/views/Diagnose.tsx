@@ -15,8 +15,8 @@ export function Diagnose({ dict }: { dict: Dict }) {
   const now = scores.at(-1)!
   const word = words[now.level - 1][now.seen]
 
-  const onAnswer = (answer: string, ok: boolean) => {
-    saveAnswer({ k: word.key, a: answer, ok, by: 'd' })
+  const onAnswer = (answer: string, ok: boolean, elapsedMs: number) => {
+    saveAnswer({ idiomId: word.key, answer, expected: word.reading, correct: ok, elapsedMs, source: 'diagnosis' })
     if (!ok) setMissed([...missed, { word, answer }])
     const score = { ...now, seen: now.seen + 1, correct: now.correct + Number(ok) }
     const next = [...scores.slice(0, -1), score]
