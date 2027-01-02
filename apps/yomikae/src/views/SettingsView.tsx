@@ -84,7 +84,7 @@ export function SettingsView({ dict }: { dict: Dict }) {
             Development Group의 자료이며 CC BY-SA 4.0으로 써요.
           </p>
           <p>예문은 Tatoeba의 문장이며 CC BY 2.0으로 써요. 문장 번호는 한자 카드의 예문 아래에 있어요.</p>
-          <p>글꼴은 Noto Serif JP예요(SIL Open Font License 1.1).</p>
+          <p>글꼴은 Noto Sans JP와 Pretendard를 줄인 것이에요(SIL Open Font License 1.1).</p>
         </MoreRow>
       </section>
       <TabBar at="settings" />

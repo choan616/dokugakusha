@@ -43,7 +43,7 @@ export const useSettings = (): Settings => readSettings(store.use())
 
 /** index.css 의 :root 글자 크기 */
 const BASE_PX = 17
-const GROUND = { light: '#dde4dc', dark: '#0f1916' }
+const GROUND = { light: '#ffffff', dark: '#111114' }
 
 export function applyLook() {
   const { theme, scale } = getSettings()
