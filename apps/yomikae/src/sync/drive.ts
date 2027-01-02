@@ -44,7 +44,7 @@ export function prepareDrive(): Promise<void> {
     s.onerror = () => {
       loading = null
       s.remove()
-      reject(new Error('Google에 연결하지 못했다. 인터넷 연결을 확인한다.'))
+      reject(new Error('Google에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'))
     }
     document.head.append(s)
   })
@@ -57,7 +57,7 @@ export async function signIn(): Promise<void> {
   if (token && Date.now() < token.until) return
   await prepareDrive()
   await new Promise<void>((resolve, reject) => {
-    const refused = () => reject(new Error('Google 로그인이 끝나지 않았다.'))
+    const refused = () => reject(new Error('로그인이 취소되었거나 실패했어요.'))
     gis()!
       .accounts.oauth2.initTokenClient({
         client_id: CLIENT_ID,
@@ -76,7 +76,7 @@ export async function signIn(): Promise<void> {
 async function call(url: string, init: RequestInit = {}): Promise<Response> {
   const res = await fetch(url, { ...init, cache: 'no-store', headers: { ...init.headers, Authorization: `Bearer ${token?.value}` } })
   if (res.status === 401) token = null
-  if (!res.ok) throw new Error(`Google Drive가 응답하지 않았다 (${res.status}).`)
+  if (!res.ok) throw new Error(`Google Drive가 응답하지 않아요 (${res.status}).`)
   return res
 }
 const json = { 'Content-Type': 'application/json' }

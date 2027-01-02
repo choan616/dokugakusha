@@ -42,14 +42,14 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
     // 빈 답은 내지 않는다. 확인을 연달아 누르다 틀린 것으로 남는 일을 막는다
     if (answer === '') return
     if (/[a-z]/.test(answer)) {
-      setHint('아직 가나가 되지 않은 글자가 있다.')
+      setHint('아직 가나가 되지 않은 글자가 있어요.')
       return
     }
     // 사전의 꼴로 답했을 수도 있으므로 먼저 그대로 본다
     const whole = gradeOf(word, card.words, answer)
     const grade = whole === 'wrong' ? gradeOf(word, card.words, withoutForm(answer, form)) : whole
     if (grade === 'other') {
-      setHint(`「${answer}」로도 읽는다. 이 뜻에 쓰는 다른 읽기를 답한다.`)
+      setHint(`「${answer}」도 맞는 읽기예요. 이 뜻일 때의 다른 읽기를 써 보세요.`)
       setTyped('')
       return
     }
@@ -76,7 +76,7 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
           {result && (
             <div className="outcome">
               <p className="verdict">
-                {result.ok ? '맞음' : result.answer === '' ? '모르겠다' : '틀림'}
+                {result.ok ? '정답' : result.answer === '' ? '넘김' : '오답'}
                 {!result.ok && result.answer !== '' && <s lang="ja">{result.answer}</s>}
               </p>
               <SpeakButton reading={word.reading} />
@@ -126,7 +126,7 @@ export function Question({ card, word, feedback, before, form = null, note, onAn
             <Keypad onKey={onKey} onBack={onBack} />
             <div className="answers">
               <button type="button" className="plain" onClick={() => settle('', false)}>
-                모르겠다
+                모르겠어요
               </button>
               <button type="button" onClick={submit}>
                 확인

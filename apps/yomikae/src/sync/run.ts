@@ -37,8 +37,8 @@ export async function backUp() {
     const startedAt = Date.now()
     const { total, received } = await syncNow(googleDrive, deviceId(), { collect, absorb })
     last.update(() => startedAt)
-    set({ running: false, failed: false, message: `답 기록 ${total}개를 백업했다.${received > 0 ? ` 그중 ${received}개는 Drive에서 받았다.` : ''}` })
+    set({ running: false, failed: false, message: `답 기록 ${total}개를 백업했어요.${received > 0 ? ` 그중 ${received}개는 Drive에서 받았어요.` : ''}` })
   } catch (e) {
-    set({ running: false, failed: true, message: e instanceof TypeError ? '연결이 끊겨 백업하지 못했다.' : (e as Error).message })
+    set({ running: false, failed: true, message: e instanceof TypeError ? '연결이 끊겨 백업하지 못했어요.' : (e as Error).message })
   }
 }

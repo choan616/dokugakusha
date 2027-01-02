@@ -14,7 +14,7 @@ export function BookPicker({ value, names, onPick }: { value: string; names: rea
         {[...new Set([DEFAULT_LIST, value, ...names])].map((n) => (
           <option key={n}>{n}</option>
         ))}
-        <option value={NEW}>새 책 이름 적기</option>
+        <option value={NEW}>+ 새 책</option>
       </select>
     </label>
   )

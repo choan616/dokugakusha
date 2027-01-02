@@ -28,16 +28,16 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(toTsv(dict.cards, votes))
-      setNote(`판정 ${judged.length}개를 복사했다. Claude와의 대화에 붙여 넣으면 사전에 반영한다.`)
+      setNote(`판정 ${judged.length}개를 복사했어요. Claude와의 대화에 붙여 넣으면 사전에 반영돼요.`)
     } catch {
-      setNote('복사하지 못했다. 파일로 내보낸다.')
+      setNote('복사하지 못했어요. 파일로 내보내 주세요.')
     }
   }
 
   const exportFile = async () => {
     // BOM 은 엑셀이 한글을 바로 읽게 한다
     if (await saveFile(REVIEW_FILENAME, '\uFEFF' + toTsv(dict.cards, votes), 'text/tab-separated-values')) {
-      setNote(`판정 ${judged.length}개를 내보냈다.`)
+      setNote(`판정 ${judged.length}개를 내보냈어요.`)
     }
   }
 
@@ -50,29 +50,29 @@ function Overview({ dict, order }: { dict: Dict; order: KanjiCard[] }) {
       </nav>
       <h1>뜻 검수</h1>
       {all.length === 0 ? (
-        <p>검수할 초안이 없다.</p>
+        <p>검수할 초안이 없어요.</p>
       ) : (
         <>
           <div className="summary">
             <p className="lead">
-              {all.length}개 중 {judged.length}개를 보았다.
+              {all.length}개 중 {judged.length}개를 봤어요.
             </p>
             <div className="meter" aria-hidden="true">
               <span style={{ width: `${(100 * judged.length) / all.length}%` }} />
             </div>
           </div>
           <p className="quiet">
-            맞음 {count('ok')}, 애매 {count('unsure')}, 고침 {count('fix')}
+            맞아요 {count('ok')} · 애매해요 {count('unsure')} · 고침 {count('fix')}
           </p>
           {next ? (
             <a href={reviewHref(next.kanji)} className="main-action">
               {judged.length === 0 ? '검수 시작' : '이어서 보기'}
             </a>
           ) : (
-            <p>모두 보았다.</p>
+            <p>모두 봤어요.</p>
           )}
-          <p>헷갈릴 만한 뜻이 있는 한자부터 나온다. 고친 뜻은 이 기기의 카드에 바로 보이고, 내보낸 판정을 반영하면 사전이 바뀐다.</p>
-          {!saved && <p role="alert">이 브라우저가 저장을 막아 판정이 남지 않는다. 창을 닫기 전에 내보낸다.</p>}
+          <p>헷갈릴 만한 뜻이 있는 한자부터 나와요. 고친 뜻은 이 기기의 카드에 바로 보이고, 내보낸 판정을 반영하면 사전이 바뀌어요.</p>
+          {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 판정이 남지 않아요. 창을 닫기 전에 내보내 주세요.</p>}
           {judged.length > 0 && (
             <div className="export">
               <button type="button" className="text-button strong" onClick={() => void copy()}>
@@ -136,7 +136,7 @@ function OneKanji({ order, at }: { order: KanjiCard[]; at: number }) {
               {w.doubt && <small>헷갈릴 만한 뜻</small>}
             </h2>
             <p className="review-ko">{koOf(w, votes)}</p>
-            {voteOf(w, votes)?.fix && <p className="quiet">초안은 「{w.ko}」</p>}
+            {voteOf(w, votes)?.fix && <p className="quiet">초안은 「{w.ko}」였어요</p>}
             <p lang="en" className="en">
               {w.en.join(', ')}
             </p>
@@ -147,7 +147,7 @@ function OneKanji({ order, at }: { order: KanjiCard[]; at: number }) {
       </ul>
       <div className="next">
         <button type="button" onClick={goNext}>
-          {rest.length === 0 ? '다음 한자' : rest.length === words.length ? '모두 맞음, 다음' : `나머지 ${rest.length}개 맞음, 다음`}
+          {rest.length === 0 ? '다음 한자' : rest.length === words.length ? '모두 맞아요, 다음' : `나머지 ${rest.length}개도 맞아요, 다음`}
         </button>
       </div>
     </main>

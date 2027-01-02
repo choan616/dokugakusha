@@ -39,14 +39,14 @@ export function Diagnose({ dict }: { dict: Dict }) {
       {finished ? (
         <>
           <h1>수준 진단</h1>
-          <p className="lead">{shaky ? `「${LEVEL_NAME[shaky]}」부터 읽기가 흔들린다.` : '네 단계의 읽기가 모두 안정되어 있다.'}</p>
+          <p className="lead">{shaky ? `「${LEVEL_NAME[shaky]}」부터 읽기가 조금 흔들려요.` : '네 단계의 읽기가 모두 안정이에요.'}</p>
           <ul className="levels">
             {LEVELS.map((l) => {
               const s = scores.find((x) => x.level === l)
               return (
                 <li key={l}>
                   <span>{LEVEL_NAME[l]}</span>
-                  <span className="quiet">{s ? `${s.seen}개 중 ${s.correct}개` : '풀지 않음'}</span>
+                  <span className="quiet">{s ? `${s.seen}개 중 ${s.correct}개` : '안 풀었어요'}</span>
                   <span className="meter" aria-hidden="true">
                     <span style={{ width: s ? `${(100 * s.correct) / s.seen}%` : 0 }} />
                   </span>
@@ -54,7 +54,7 @@ export function Diagnose({ dict }: { dict: Dict }) {
               )
             })}
           </ul>
-          <MissedList title="틀린 말. 연습에 먼저 나온다" missed={missed} />
+          <MissedList title="틀린 말이에요. 연습에 먼저 나와요" missed={missed} />
           <div className="next">
             <a href={PRACTICE_HREF}>{shaky ? '여기부터 연습하기' : '연습하기'}</a>
           </div>

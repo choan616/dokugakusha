@@ -40,7 +40,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
     return (
       <main className="page notice">
         <p>
-          <span lang="ja">{headword[0]}</span> 카드는 없다.
+          <span lang="ja">{headword[0]}</span> 카드는 없어요.
         </p>
         <a href="#/" className="text-button strong">
           찾기로
@@ -71,7 +71,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
           찾기
         </a>
         <button type="button" className="text-button strong" aria-pressed={noted !== null} onClick={() => toggleNote(noted ?? word.key, currentList)}>
-          {noted ? '담음' : '담기'}
+          {noted ? '담았어요' : '담기'}
         </button>
       </nav>
 
@@ -103,19 +103,19 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               </div>
             )
           })}
-          {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없다.</p>}
+          {koOf(word, votes) === null && <p className="quiet">한국어 뜻은 아직 없어요.</p>}
         </div>
       </div>
       <div className="bar">
         <p className="hint quiet" aria-live="polite">
-          {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올리고 한자를 누른다'}
+          {isOpen ? <span lang="ja" className="reading">{word.stem}<span className="tail-ink">{word.tail}</span></span> : '읽기를 떠올린 뒤 한자를 눌러 보세요.'}
         </p>
         {isOpen && <SpeakButton reading={word.reading} />}
       </div>
 
       {word.example &&
         (word.example.kanaOnly && !isOpen ? (
-          <p className="quiet">예문에 읽기가 그대로 나온다. 읽기를 열면 보인다.</p>
+          <p className="quiet">예문에 읽기가 그대로 나와요. 읽기를 열면 보여 드려요.</p>
         ) : (
           <ExampleLine example={word.example} source />
         ))}
@@ -143,7 +143,7 @@ export function CardView({ dict, headword }: { dict: Dict; headword: string }) {
               setCurrentList(name)
             }}
           />
-          {!notesSaved && <small role="alert">이 브라우저가 저장을 막아 단어장이 남지 않는다.</small>}
+          {!notesSaved && <small role="alert">이 브라우저가 저장을 막고 있어 단어장이 남지 않아요.</small>}
         </div>
       )}
 

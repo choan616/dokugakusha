@@ -34,9 +34,9 @@ export function App() {
     if (!failed) return <main className="page" aria-busy="true" />
     return (
       <main className="page notice">
-        <p>이 브라우저에서 두 앱의 기록을 읽지 못했다. 사생활 보호 모드라면 끄고 다시 시도한다.</p>
+        <p>이 브라우저에서 두 앱의 기록을 불러오지 못했어요. 사생활 보호 모드라면 끄고 다시 시도해 주세요.</p>
         <button type="button" className="link" onClick={() => void load()}>
-          다시 읽기
+          다시 시도
         </button>
       </main>
     )

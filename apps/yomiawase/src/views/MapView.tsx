@@ -17,9 +17,9 @@ const FILTERS: { id: Filter; label: string; sample?: [Side, Side] }[] = [
 /** 오래 쉬었다 열면 한꺼번에 많아진다. 지도에는 모두 표시된다 */
 const SHOW_FRESH = 5
 const NOTHING: Record<Exclude<Filter, 'all'>, string> = {
-  half: '반쪽인 한자가 없다.',
-  whole: '아직 온전한 한자가 없다. 반쪽인 한자의 나머지 한쪽을 채우면 여기에 모인다.',
-  empty: '빈 한자가 없다.',
+  half: '반쪽인 한자가 없어요.',
+  whole: '아직 온전한 한자가 없어요. 반쪽인 한자의 나머지 한쪽을 채우면 여기 모여요.',
+  empty: '빈 한자가 없어요.',
 }
 
 /** 한쪽 기록이 통째로 없으면 무엇을 하면 되는지 알려 준다 */
@@ -29,10 +29,10 @@ function Start({ has }: { has: Snapshot['has'] }) {
     <section className="start">
       <p>
         {!has.yomenai && !has.yomikae
-          ? '아직 기록이 없어 지도가 비어 있다. 두 앱에서 수준 진단을 한 번씩 마치면 칠해지기 시작한다.'
+          ? '아직 기록이 없어 지도가 비어 있어요. 두 앱에서 진단을 한 번씩 마치면 칠해지기 시작해요.'
           : has.yomenai
-            ? 'yomikae 기록이 없어 오른쪽이 비어 있다. yomikae의 수준 진단을 마치면 칠해지기 시작한다.'
-            : '요메나이 기록이 없어 왼쪽이 비어 있다. 요메나이의 수준 진단을 마치면 칠해지기 시작한다.'}
+            ? 'yomikae 기록이 없어 오른쪽이 비어 있어요. yomikae의 수준 진단을 마치면 칠해지기 시작해요.'
+            : '요메나이 기록이 없어 왼쪽이 비어 있어요. 요메나이의 진입 진단을 마치면 칠해지기 시작해요.'}
       </p>
       <p className="start-links">
         {!has.yomenai && (
@@ -46,7 +46,7 @@ function Start({ has }: { has: Snapshot['has'] }) {
           </a>
         )}
       </p>
-      <p className="quiet">홈 화면에 설치한 앱의 기록은 아직 읽지 못한다. 같은 브라우저에서 푼 것만 보인다.</p>
+      <p className="quiet">홈 화면에 설치한 앱의 기록은 아직 못 읽어요. 같은 브라우저에서 푼 것만 보여요.</p>
     </section>
   )
 }

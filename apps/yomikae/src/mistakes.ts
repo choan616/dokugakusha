@@ -5,15 +5,15 @@ import type { ReviewEvent } from './events.ts'
 export type Mistake = 'neighbor' | 'onyomi' | 'boundary' | 'sound' | 'voice' | 'tail' | 'homophone' | 'other' | 'blank'
 
 export const MISTAKE: Record<Mistake, { name: string; why: string }> = {
-  neighbor: { name: '이웃 꼬리와 헷갈림', why: '같은 한자에 다른 꼬리가 붙은 말과 바꿨다.' },
-  onyomi: { name: '음독에 끌림', why: '숙어에서 쓰는 음으로 읽었다. 꼬리가 붙으면 거의 훈독이다.' },
-  boundary: { name: '꼬리와의 경계', why: '한자가 맡는 읽기와 꼬리 사이를 잘못 끊었다.' },
-  sound: { name: '탁음·촉음·장음', why: '거의 맞았으나 소리 하나가 다르다.' },
-  voice: { name: '자동사와 타동사', why: '저절로 되는 말과 무엇을 하는 말을 바꿨다.' },
-  tail: { name: '꼬리의 길이', why: '한자 밖으로 내보낼 가나의 길이가 다르다.' },
-  homophone: { name: '소리가 같은 말', why: '소리는 같으나 뜻이 다른 한자를 골랐다.' },
-  other: { name: '다른 읽기', why: '이 한자에서 나오지 않는 읽기를 댔다.' },
-  blank: { name: '모르겠다', why: '답을 내지 않았다.' },
+  neighbor: { name: '이웃 꼬리와 헷갈림', why: '같은 한자에 다른 꼬리가 붙은 말과 바뀌었어요.' },
+  onyomi: { name: '음독에 끌림', why: '숙어에서 쓰는 음으로 읽었어요. 꼬리가 붙으면 거의 훈독이에요.' },
+  boundary: { name: '꼬리와의 경계', why: '한자가 맡는 읽기와 꼬리 사이를 다른 데서 끊었어요.' },
+  sound: { name: '탁음·촉음·장음', why: '거의 맞았는데 소리 하나가 달라요.' },
+  voice: { name: '자동사와 타동사', why: '저절로 되는 말과 무엇을 하는 말이 바뀌었어요.' },
+  tail: { name: '꼬리의 길이', why: '한자 밖으로 내보내는 가나의 길이가 달라요.' },
+  homophone: { name: '소리가 같은 말', why: '소리는 같은데 뜻이 다른 한자예요.' },
+  other: { name: '다른 읽기', why: '이 한자에는 없는 읽기예요.' },
+  blank: { name: '넘김', why: '답을 내지 않고 넘겼어요.' },
 }
 
 /** 탁점, 촉음, 장음을 걷어 낸 모양 */

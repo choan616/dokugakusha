@@ -56,7 +56,7 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
       {first.length === 0 ? (
         <>
           <h1>{TITLE[of.kind]}</h1>
-          <p>{of.kind === 'again' ? '못 읽는 말이 남아 있지 않다.' : '이 책에 담은 말이 없다.'}</p>
+          <p>{of.kind === 'again' ? '못 읽는 말이 남아 있지 않아요.' : '이 책에는 아직 담은 말이 없어요.'}</p>
         </>
       ) : word ? (
         <Question
@@ -77,13 +77,13 @@ function Session({ dict, of, onAgain }: { dict: Dict; of: ReadingOf; onAgain: ()
         <>
           <h1>{of.kind === 'list' && of.name ? of.name : TITLE[of.kind]}</h1>
           <div className="summary">
-            <p className="lead">{missed.length === 0 ? `${first.length}개를 모두 한 번에 맞혔다.` : `${first.length}개 중 ${first.length - missed.length}개를 한 번에 맞혔다.`}</p>
+            <p className="lead">{missed.length === 0 ? `${first.length}개를 모두 한 번에 맞혔어요.` : `${first.length}개 중 ${first.length - missed.length}개를 한 번에 맞혔어요.`}</p>
             <div className="meter" aria-hidden="true">
               <span style={{ width: `${(100 * (first.length - missed.length)) / first.length}%` }} />
             </div>
           </div>
-          <MissedList title="틀린 말. 다음 연습에 먼저 나온다" missed={missed} />
-          {!saved && <p role="alert">이 브라우저가 저장을 막아 기록이 남지 않는다.</p>}
+          <MissedList title="틀린 말이에요. 다음 연습에 먼저 나와요" missed={missed} />
+          {!saved && <p role="alert">이 브라우저가 저장을 막고 있어 기록이 남지 않아요.</p>}
           <Upcoming dict={dict} />
           <div className="next">
             <button type="button" onClick={onAgain}>
@@ -108,7 +108,7 @@ function Upcoming({ dict }: { dict: Dict }) {
   }, [pool, log, now])
   return (
     <p className="quiet">
-      오늘 더 볼 말 {today}개, 내일 {tomorrow}개.{' '}
+      오늘 더 볼 말 {today}개, 내일 {tomorrow}개예요.{' '}
       <a href={REPORT_HREF} className="inline-link">
         리포트
       </a>

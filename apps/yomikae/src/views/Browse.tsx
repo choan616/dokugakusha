@@ -39,7 +39,7 @@ export function Browse({ dict, of }: { dict: Dict; of: BrowseOf }) {
         </span>
       </nav>
       {items.length === 0 ? (
-        <p>넘겨 볼 말이 없다.</p>
+        <p>아직 다시 볼 게 없어요.</p>
       ) : (
         <ul
           className="track"
@@ -84,7 +84,7 @@ function Slide({ card, word, answers, ko }: { card: KanjiCard; word: Word; answe
           {shown && <SpeakButton reading={word.reading} />}
         </div>
       </div>
-      {!shown && <p className="quiet">읽기를 떠올리고 한자를 누른다</p>}
+      {!shown && <p className="quiet">읽기를 떠올린 뒤 한자를 눌러 보세요.</p>}
       {shown && others.length > 0 && (
         <ul className="pair" lang="ja">
           {others.slice(0, 3).map((w) => (
