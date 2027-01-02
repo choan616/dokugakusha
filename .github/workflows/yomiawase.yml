@@ -1,0 +1,42 @@
+# PR 마다 yomiawase 의 테스트와 빌드를 확인한다. 두 앱의 사전을 읽으므로 그쪽 사전이 바뀌어도 돌린다
+name: yomiawase
+
+on:
+  pull_request:
+    paths: ['apps/yomiawase/**', 'apps/yomenai/public/dict/**', 'apps/yomikae/public/dict/**', 'package-lock.json', 'package.json', '.github/workflows/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yomiawase-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # 배포(deploy.yml)와 같은 Node 20 으로 빌드한다
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w apps/yomiawase
+
+  # 테스트는 .ts 를 node 로 바로 돌리므로 Node 22 가 필요하다
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint -w apps/yomiawase
+      - run: npm test -w apps/yomiawase
