@@ -28,6 +28,7 @@
 - `kanjidic2-en-*.json.tgz` — 상용한자 여부. 압축을 푼다
 - `fonts/NotoSansJP-Bold.otf` — notofonts/noto-cjk 의 `Sans/SubsetOTF/JP`
 - `fonts/Pretendard-Regular.woff2`, `Pretendard-Bold.woff2` — orioncactus/pretendard 의 `web/static/woff2`. 폰트 셋은 글자가 늘어 다시 만들 때만 필요하다
+- `fonts/MPLUSRounded1c-Black.ttf` — google/fonts 의 `ofl/mplusrounded1c` (SIL OFL 1.1). 아이콘의 む 를 다시 그릴 때만 필요하다
 
 앞의 둘은 jmdict-simplified 저장소(scriptin/jmdict-simplified)의 릴리스에 있다. 지금 `data/words.json` 은
 릴리스 `3.6.2+20261221203755` 로 만들었다.
@@ -43,7 +44,7 @@ npm run build -w apps/yomikae
 npm run build:words -w apps/yomikae      # data/raw → data/words.json
 npm run build:dict -w apps/yomikae       # words.json + meanings.json → public/dict/words.json
 npm run build:fonts -w apps/yomikae      # 화면에 나오는 글자만 담은 폰트
-npm run build:icon -w apps/yomikae       # public/icons/icon.svg. PNG 는 이것을 브라우저로 그려 만든다
+npm run build:icon -w apps/yomikae       # favicon 과 public/icons/*.svg. PNG 는 이것을 브라우저로 그려 만든다
 ```
 
 ## 오프라인

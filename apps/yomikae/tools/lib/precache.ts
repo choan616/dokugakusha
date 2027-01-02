@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
 
 /** 오프라인에 필요 없는 파일 */
-const SKIP = /(^|\/)(sw\.js|LICENSES\.txt|icon-512\.png|.*\.map)$/
+const SKIP = /(^|\/)(sw\.js|LICENSES\.txt|icon-.*512\.png|icons\/.*\.svg|.*\.map)$/
 
 export function precacheFiles(dist: string): string[] {
   return readdirSync(dist, { recursive: true, withFileTypes: true })
